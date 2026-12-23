@@ -1,0 +1,10 @@
+{
+  "region": "us-east-1",
+  "userPoolId": "",
+  "clientId": "",
+  "cognitoDomain": "",
+  "apiUrl": "",
+  "redirectUri": "",
+  "appleEnabled": false,
+  "siteUrl": "https://study.tenacioushumans.com"
+}
