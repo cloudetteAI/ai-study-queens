@@ -25,33 +25,81 @@
         "Google exams are being updated for Google Cloud Next '26 product names. Use current exam-guide names such as Gemini Enterprise, Agent Platform, Agent Search, and Agent Studio, and recheck the official exam guide before sitting."
     },
 
+    skills: {
+      name: "Google Skills",
+      formerName: "formerly Cloud Skills Boost",
+      pathUrl: "https://www.skills.google/paths/1951",
+      note: "This is the week-by-week path for this study group. Lessons are free with a Google account; some labs may require credits."
+    },
+
     weeks: [
       {
         id: "week-1",
         label: "Week 1",
-        title: "Fundamentals",
+        title: "Foundations & Landscape",
         weight: "~30%",
-        summary: "Courses 1–3 plus the Fundamentals chapter of the 11-page study guide.",
+        skillsTime: "3h 45m",
+        skillsLabel: "Skills Boost Courses 1–3 · 3h 45m total",
+        domainAlign: "Domain 1 · Fundamentals of Gen AI (~30%)",
+        summary: "Complete Google Skills Courses 1–3, then lock in Domain 1 language before Week 2.",
+        discussionPrompt:
+          "Which create, summarize, discover, or automate use case would help a team first, and what data quality or security check should happen before that pilot?",
         securityLens:
           "Treat security as a model-selection criterion alongside cost and performance. Handle training data and prompt data with the same care as production data.",
+        practice: [
+          { label: "Practice Week 1 Fundamentals quiz", view: "quiz", quizFilter: "d1" },
+          { label: "Review Week 1 flashcards", view: "cards" }
+        ],
+        lessons: [
+          {
+            id: "course-1",
+            kind: "course",
+            courseId: "course-1",
+            kicker: "Course 1",
+            title: "Gen AI: Beyond the Chatbot",
+            duration: "1h 30m",
+            url: "https://www.skills.google/paths/1951/course_templates/1268",
+            focus: "Focus on business use cases that create, summarize, discover, and automate, and on why gen AI is more than a chat window."
+          },
+          {
+            id: "course-2",
+            kind: "course",
+            courseId: "course-2",
+            kicker: "Course 2",
+            title: "Gen AI: Unlock Foundational Concepts",
+            duration: "1h",
+            url: "https://www.skills.google/paths/1951/course_templates/1265",
+            focus: "Focus on AI, ML, NLP, foundation models, LLMs, prompt engineering, and supervised / unsupervised / reinforcement learning."
+          },
+          {
+            id: "course-3",
+            kind: "course",
+            courseId: "course-3",
+            kicker: "Course 3",
+            title: "Gen AI: Navigate the Landscape",
+            duration: "1h 15m",
+            url: "https://www.skills.google/paths/1951/course_templates/1261",
+            focus: "Focus on the five landscape layers and Google foundation models: Gemini, Gemma, Imagen, and Veo."
+          }
+        ],
         days: [
           {
             id: "w1-mon",
             when: "Monday",
             title: "Exam guide + start Course 1",
-            detail: "Read the official exam guide, then begin Gen AI: Beyond the Chatbot."
+            detail: "Read the official exam guide, then launch Gen AI: Beyond the Chatbot on Google Skills."
           },
           {
             id: "w1-tue",
             when: "Tuesday",
             title: "Finish Course 1",
-            detail: "Complete Gen AI: Beyond the Chatbot and note create / summarize / discover / automate use cases."
+            detail: "Complete Beyond the Chatbot and note create / summarize / discover / automate examples."
           },
           {
             id: "w1-wed",
             when: "Wednesday",
             title: "Course 2 · Unlock Foundational Concepts",
-            detail: "Cover AI, ML, NLP, foundation models, LLMs, and learning approaches."
+            detail: "Finish Course 2 and write plain-language definitions for foundation model, LLM, and prompt engineering."
           },
           {
             id: "w1-thu",
@@ -62,8 +110,8 @@
           {
             id: "w1-fri",
             when: "Friday",
-            title: "Finish Course 3 + Section 1 check",
-            detail: "Finish Navigate the Landscape and self-check Domain 1 objectives 1.1–1.4."
+            title: "Finish Course 3 + Domain 1 check",
+            detail: "Finish Navigate the Landscape and self-check objectives 1.1–1.4."
           },
           {
             id: "w1-weekend",
@@ -76,40 +124,131 @@
       {
         id: "week-2",
         label: "Week 2",
-        title: "Google Cloud Offerings",
+        title: "Google Cloud Offerings & Building Apps",
         weight: "~35%",
-        summary: "Courses 4–5 plus prompting and grounding practice with current product names.",
+        skillsTime: "~3h",
+        skillsLabel: "Skills Boost Course 4 + Start Course 5 · ~3h total",
+        domainAlign: "Domain 2 · Google Cloud's Gen AI Offerings (~35%)",
+        summary: "Finish Course 4, start Course 5, and practice current product names for employee, customer, and builder offerings.",
+        discussionPrompt:
+          "A team needs employee help in Workspace, customer search over its own catalog, and a later custom agent. Which Google offering fits each need, and why is the least-custom option usually the better first answer?",
         securityLens:
           "Review data governance, first-party versus third-party and world grounding, and least-privilege tool scoping for agents.",
-        days: [
+        practice: [
+          { label: "Practice Week 2 Offerings quiz", view: "quiz", quizFilter: "d2" }
+        ],
+        lessons: [
           {
-            id: "w2-monwed",
-            when: "Mon–Wed",
-            title: "Course 4 · Transform Your Work",
-            detail: "Study Gemini app, Gemini Advanced, Gems, Gemini Enterprise, Gemini Notebook, and Gemini for Workspace."
+            id: "course-4",
+            kind: "course",
+            courseId: "course-4",
+            kicker: "Course 4",
+            title: "Gen AI Apps: Transform Your Work",
+            duration: "1h 45m",
+            url: "https://www.skills.google/paths/1951/course_templates/1266",
+            focus: "Focus on Gemini app, Gemini Advanced, Gems, Gemini Enterprise, Gemini Notebook, multimodal search, and Gemini for Workspace."
           },
           {
-            id: "w2-thufri",
-            when: "Thu–Fri",
-            title: "Start Course 5 · Transform Your Organization",
-            detail: "Begin agents, Agent Platform, customer experience offerings, and agent tooling."
+            id: "course-5-part-1",
+            kind: "course-part",
+            courseId: "course-5",
+            kicker: "Course 5 · Part 1",
+            title: "Gen AI Agents: Transform Your Organization",
+            duration: "first ~1h 15m of 2h 15m",
+            url: "https://www.skills.google/paths/1951/course_templates/1267",
+            focus: "Start Course 5. Focus on agents, Agent Platform, Agent Search, customer experience offerings, and how agents use tools."
+          }
+        ],
+        days: [
+          {
+            id: "w2-mon",
+            when: "Monday",
+            title: "Start Course 4 · Transform Your Work",
+            detail: "Launch Course 4 and compare the Gemini app, Gemini Advanced, and Gems."
+          },
+          {
+            id: "w2-tue",
+            when: "Tuesday",
+            title: "Continue Course 4",
+            detail: "Study Gemini Enterprise, Gemini Notebook, and multimodal search."
+          },
+          {
+            id: "w2-wed",
+            when: "Wednesday",
+            title: "Finish Course 4",
+            detail: "Finish Transform Your Work and note when Gemini for Workspace is the better employee fit."
+          },
+          {
+            id: "w2-thu",
+            when: "Thursday",
+            title: "Start Course 5 · Part 1",
+            detail: "Begin Gen AI Agents: Transform Your Organization and map Agent Platform, Model Garden, and Agent Search."
+          },
+          {
+            id: "w2-fri",
+            when: "Friday",
+            title: "Continue Course 5 · Part 1",
+            detail: "Cover Customer Engagement Suite pieces and agent tools: extensions, functions, data stores, and plugins."
           },
           {
             id: "w2-weekend",
             when: "Weekend",
-            title: "Continue Course 5 + Offerings chapter",
-            detail: "Continue Course 5, read the Offerings chapter of the study guide, and practice Gemini Enterprise / Agent Platform / Agent Search / Agent Studio / Model Garden names."
+            title: "Offerings chapter + product names",
+            detail: "Finish Course 5 Part 1, read the Offerings chapter, and practice Gemini Enterprise / Agent Platform / Agent Search / Agent Studio / Model Garden names."
           }
         ]
       },
       {
         id: "week-3",
         label: "Week 3",
-        title: "Output, Strategy & Exam",
+        title: "Agents, Output Tuning, Strategy & Exam Prep",
         weight: "~35% combined",
-        summary: "Finish Course 5, cover Domains 3–4, take sample questions, and sit the exam.",
+        skillsTime: "~1h remaining",
+        skillsLabel: "Finish Course 5 + Official Study Guide + Sample Questions",
+        domainAlign: "Domain 3 · Output (~20%) and Domain 4 · Strategy (~15%)",
+        summary: "Finish Course 5, review output and strategy chapters, take official sample questions, and prepare to sit the exam.",
+        discussionPrompt:
+          "Where should a high-stakes workflow keep a human in the loop, and how would SAIF, IAM, privacy, and explainability change the launch checklist?",
         securityLens:
           "Study Google's Secure AI Framework (SAIF), ML lifecycle security, IAM, Security Command Center, and responsible AI: privacy, anonymization, bias, fairness, accountability, and explainability.",
+        practice: [
+          { label: "Take the full practice quiz", view: "quiz", quizFilter: "all" }
+        ],
+        lessons: [
+          {
+            id: "course-5-part-2",
+            kind: "course-part",
+            courseId: "course-5",
+            kicker: "Course 5 · Part 2",
+            title: "Gen AI Agents: Transform Your Organization",
+            duration: "remaining ~1h",
+            url: "https://www.skills.google/paths/1951/course_templates/1267",
+            focus: "Finish Course 5. Focus on custom agents, Agent Studio versus Google AI Studio, and how agents act with tools."
+          }
+        ],
+        tasks: [
+          {
+            id: "w3-study-guide",
+            title: "Official 11-page Study Guide review",
+            detail: "Review the Output and Strategy chapters: prompting, grounding, sampling, SAIF, responsible AI, privacy, and HITL.",
+            url: "https://services.google.com/fh/files/misc/generative_ai_leader_study_guide_english.pdf",
+            linkLabel: "Open study guide"
+          },
+          {
+            id: "w3-sample-questions",
+            title: "Official Sample Questions",
+            detail: "Work through Google's sample questions to learn the exam format. They are not a full practice exam.",
+            url: "https://forms.gle/soztS7Q74AXBncATA",
+            linkLabel: "Open sample questions"
+          },
+          {
+            id: "w3-exam-registration",
+            title: "Exam Registration",
+            detail: "Register or confirm your exam appointment in CertMetrics after you recheck the official exam guide.",
+            url: "https://cp.certmetrics.com/google/en/login",
+            linkLabel: "Open CertMetrics"
+          }
+        ],
         days: [
           {
             id: "w3-mon",
@@ -374,7 +513,7 @@
     ],
 
     coursesNote:
-      "Total: 7h 45m. Google Skills lists this path as partially free; sign in with a Google account to start.",
+      "Total: 7h 45m. Google Skills (formerly Cloud Skills Boost): lessons are free with a Google account; some labs may require credits. Checking a course here also updates the weekly syllabus.",
 
     quiz: [
       {
