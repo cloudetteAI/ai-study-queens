@@ -49,11 +49,11 @@
         ],
         extras: [
           { label: "Baseline pre-test", total: "20m" },
-          { label: "Women & Wine Exam Prep", total: "1h" }
+          { label: "Women & Wine", total: "1h" }
         ]
       },
       prepCall: {
-        title: "Women & Wine Exam Prep",
+        title: "Women & Wine",
         date: "",
         time: "",
         timezone: "",
@@ -273,7 +273,7 @@
           {
             id: "w3-prep-call",
             kind: "prep-call",
-            title: "Women & Wine Exam Prep",
+            title: "Women & Wine",
             detail: "Join the live exam-prep session at the end of Week 3, right before the certification exam."
           },
           {
@@ -312,8 +312,8 @@
           {
             id: "w3-fri",
             when: "Friday",
-            title: "Women & Wine Exam Prep, then book or sit",
-            detail: "Join Women & Wine Exam Prep at the end of Week 3, then book the exam or sit it if you are ready. Recheck the official exam guide first."
+            title: "Women & Wine, then book or sit",
+            detail: "Join Women & Wine at the end of Week 3, then book the exam or sit it if you are ready. Recheck the official exam guide first."
           },
           {
             id: "w3-weekend",

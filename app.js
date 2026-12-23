@@ -428,7 +428,7 @@
 
       var zoom = el("article", { className: "overview-card" }, [
         el("p", { className: "section-kicker", text: "End of Week 3 · before the exam" }),
-        el("h3", { text: call.title || "Women & Wine Exam Prep" }),
+        el("h3", { text: call.title || "Women & Wine" }),
         el("p", { text: "One live prep session at the end of Week 3, right before the certification exam." })
       ]);
       if (prepCallReady(call)) {

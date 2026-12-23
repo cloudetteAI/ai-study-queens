@@ -4,7 +4,7 @@
 
 Signed-out visitors land on a welcome page with federated Google sign-in, an optional Apple button when configured, Course 1 preview, and invite tools. The brand header returns to that landing page at any time.
 
-Course 1 highlights the official certification page, estimated study hours, the **Women & Wine Exam Prep** Zoom session at the end of Week 3 (`date`, `time`, `timezone`, `zoomUrl` in the course data), and a Start Here baseline pre-test. The public privacy page is [`privacy.html`](privacy.html).
+Course 1 highlights the official certification page, estimated study hours, the **Women & Wine** Zoom session at the end of Week 3 (`date`, `time`, `timezone`, `zoomUrl` in the course data), and a Start Here baseline pre-test. The public privacy page is [`privacy.html`](privacy.html).
 
 ## Local preview
 
