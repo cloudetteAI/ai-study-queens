@@ -28,7 +28,9 @@
     weekId: "week-1",
     toolbarOpen: false,
     editingCommentId: null,
-    saveTimer: null
+    saveTimer: null,
+    view: "landing",
+    inviteOpen: false
   };
 
   function el(tag, attrs, children) {
@@ -230,6 +232,7 @@
     state.profile = bag.profile;
     renderChrome();
     renderToolbar();
+    showHub();
     setStatus("Preview session started. AWS is not configured, so this stays in this browser.");
   }
 
@@ -481,7 +484,14 @@
     if (node) node.textContent = message || "";
   }
 
-  function renderAuthButtons(container) {
+  function appleSignInVisible(options) {
+    if (options && options.landing) {
+      return Boolean(state.config && state.config.appleEnabled);
+    }
+    return true;
+  }
+
+  function renderAuthButtons(container, options) {
     if (!container) return;
     while (container.firstChild) container.removeChild(container.firstChild);
     if (state.session) {
@@ -501,12 +511,14 @@
       "data-platform": "sign-google",
       text: "Sign in with Google"
     }));
-    container.appendChild(el("button", {
-      type: "button",
-      className: "btn btn-apple",
-      "data-platform": "sign-apple",
-      text: "Sign in with Apple"
-    }));
+    if (appleSignInVisible(options)) {
+      container.appendChild(el("button", {
+        type: "button",
+        className: "btn btn-apple",
+        "data-platform": "sign-apple",
+        text: "Sign in with Apple"
+      }));
+    }
   }
 
   function renderChrome() {
@@ -514,6 +526,8 @@
     if (preview) preview.hidden = !state.previewMode;
     renderAuthButtons(document.getElementById("auth-actions"));
     renderAuthButtons(document.getElementById("auth-actions-toolbar"));
+    renderAuthButtons(document.getElementById("auth-actions-landing"), { landing: true });
+    applyView();
     var switcher = document.getElementById("course-switcher");
     if (switcher) {
       while (switcher.firstChild) switcher.removeChild(switcher.firstChild);
@@ -662,6 +676,13 @@
     if (action === "sign-google") startFederatedLogin("Google");
     if (action === "sign-apple") startFederatedLogin("SignInWithApple");
     if (action === "sign-out") signOut();
+    if (action === "show-landing") showLanding();
+    if (action === "explore-course") showHub();
+    if (action === "open-invite") openInvite();
+    if (action === "close-invite") closeInvite();
+    if (action === "email-invite") sendEmailInvite(target);
+    if (action === "copy-invite-link") copyInviteLink(target);
+    if (action === "copy-invite-message") copyInviteMessage(target);
     if (action === "check-in") checkIn();
     if (action === "select-week") {
       state.weekId = target.getAttribute("data-week");
@@ -709,15 +730,195 @@
     }
   }
 
+  function siteUrl() {
+    var configured = state.config && typeof state.config.siteUrl === "string" ? state.config.siteUrl.trim() : "";
+    if (configured) return configured.replace(/\/$/, "") + "/";
+    return window.location.origin + "/";
+  }
+
+  function inviteMessage() {
+    return "Join me on Aerameli — to make honey from air. We're studying Google Cloud Generative AI Leader with the Google Skills Boost track: " + siteUrl();
+  }
+
+  function inviteEmailBody() {
+    return [
+      "Hi,",
+      "",
+      "I'm studying with a small group on Aerameli (\"to make honey from air\").",
+      "Course 1 is Google Cloud Generative AI Leader, following the Google Skills Boost track over three weeks.",
+      "",
+      "Join us here: " + siteUrl(),
+      "",
+      "See you in the study group."
+    ].join("\n");
+  }
+
+  function inviteRoot(target) {
+    return target && target.closest ? target.closest("[data-invite-root]") : null;
+  }
+
+  function inviteEmailValue(target) {
+    var rootNode = inviteRoot(target);
+    var input = rootNode ? rootNode.querySelector(".invite-email") : null;
+    return input ? input.value.trim() : "";
+  }
+
+  function setInviteFeedback(target, message) {
+    var rootNode = inviteRoot(target);
+    var note = rootNode ? rootNode.querySelector(".invite-feedback") : null;
+    if (note) note.textContent = message || "";
+  }
+
+  function looksLikeEmail(value) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  }
+
+  function sendEmailInvite(target) {
+    var email = inviteEmailValue(target);
+    if (email && !looksLikeEmail(email)) {
+      setInviteFeedback(target, "Enter a valid friend email, or leave it blank.");
+      return;
+    }
+    var href = "mailto:" + (email ? encodeURIComponent(email) : "") +
+      "?subject=" + encodeURIComponent("Join me on Aerameli — Generative AI Leader study group") +
+      "&body=" + encodeURIComponent(inviteEmailBody());
+    window.location.href = href;
+    setInviteFeedback(target, "Opening your mail app with a ready-to-send invite.");
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.className = "offscreen-copy";
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand("copy");
+    document.body.removeChild(area);
+  }
+
+  async function copyInviteLink(target) {
+    try {
+      await copyText(siteUrl());
+      setInviteFeedback(target, "Invite link copied.");
+    } catch (err) {
+      setInviteFeedback(target, "Could not copy the invite link.");
+    }
+  }
+
+  async function copyInviteMessage(target) {
+    try {
+      await copyText(inviteMessage());
+      setInviteFeedback(target, "Invite message copied.");
+    } catch (err) {
+      setInviteFeedback(target, "Could not copy the invite message.");
+    }
+  }
+
+  function hashView() {
+    var hash = (window.location.hash || "").replace(/^#/, "");
+    if (hash === "home" || hash === "landing") return "landing";
+    if (hash === "course" || hash === "hub") return "hub";
+    return null;
+  }
+
+  function resolveView() {
+    var hashed = hashView();
+    if (hashed) return hashed;
+    if (state.session) return "hub";
+    return "landing";
+  }
+
+  function applyView() {
+    var landing = state.view === "landing";
+    document.body.classList.toggle("is-landing", landing);
+    document.body.classList.toggle("is-hub", !landing);
+    var landingView = document.getElementById("landing-view");
+    if (landingView) landingView.hidden = !landing;
+    var skip = document.getElementById("skip-link");
+    if (skip) {
+      skip.setAttribute("href", landing ? "#landing-main" : "#main");
+      skip.textContent = landing ? "Skip to welcome" : "Skip to course content";
+    }
+    document.title = landing
+      ? "Aerameli · to make honey from air"
+      : "Aerameli · Generative AI Leader Study Course";
+    var dialog = document.getElementById("invite-dialog");
+    if (dialog) dialog.hidden = !state.inviteOpen;
+  }
+
+  function setHash(next) {
+    var hash = next === "landing" ? "#home" : "#course";
+    if (window.location.hash !== hash) {
+      window.history.replaceState({}, document.title, window.location.pathname + window.location.search + hash);
+    }
+  }
+
+  function showLanding() {
+    state.view = "landing";
+    state.inviteOpen = false;
+    setHash("landing");
+    applyView();
+    window.scrollTo(0, 0);
+  }
+
+  function showHub() {
+    state.view = "hub";
+    state.inviteOpen = false;
+    setHash("hub");
+    applyView();
+    window.scrollTo(0, 0);
+  }
+
+  function openInvite() {
+    if (state.view === "landing") {
+      var panel = document.getElementById("invite-title");
+      if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      var email = document.getElementById("invite-email");
+      if (email) email.focus();
+      return;
+    }
+    state.inviteOpen = true;
+    applyView();
+    var dialogEmail = document.getElementById("invite-email-dialog");
+    if (dialogEmail) dialogEmail.focus();
+  }
+
+  function closeInvite() {
+    state.inviteOpen = false;
+    applyView();
+  }
+
   async function boot() {
     await loadConfig();
     await finishOAuthCallback();
     await loadSessionAndProfile();
+    state.view = resolveView();
+    if (state.session && !hashView()) state.view = "hub";
     renderChrome();
     renderToolbar();
     await loadFeed();
     document.addEventListener("click", onPlatformClick);
     window.addEventListener("resize", renderToolbar);
+    window.addEventListener("hashchange", function () {
+      var hashed = hashView();
+      if (!hashed) return;
+      state.view = hashed;
+      applyView();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && state.inviteOpen) closeInvite();
+    });
+    var inviteDialog = document.getElementById("invite-dialog");
+    if (inviteDialog) {
+      inviteDialog.addEventListener("click", function (event) {
+        if (event.target === inviteDialog) closeInvite();
+      });
+    }
     if (root.CourseApp && typeof root.CourseApp.start === "function") {
       var course = root.StudyCatalog.get(state.courseId);
       root.CourseApp.start(course, loadLocalProgress(state.courseId));

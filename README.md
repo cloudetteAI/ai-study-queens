@@ -1,6 +1,8 @@
-# Tenacious Humans Study Group Platform
+# Aerameli Study Group Platform
 
-Mobile-first multi-course study group app. **Course 1** is Google Cloud Generative AI Leader, including the weekly Google Skills syllabus, exam domains, practice quiz, and flashcards.
+**Aerameli** — *to make honey from air*. Mobile-first multi-course study group app. **Course 1** is Google Cloud Generative AI Leader, including the weekly Google Skills Boost syllabus, exam domains, practice quiz, and flashcards.
+
+Signed-out visitors land on a welcome page with federated Google sign-in, an optional Apple button when configured, Course 1 preview, and invite tools. The brand header returns to that landing page at any time.
 
 ## Local preview
 
