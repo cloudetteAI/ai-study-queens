@@ -986,6 +986,10 @@ a {
     padding-bottom: 32px;
   }
 
+  .site-footer {
+    width: min(1120px, calc(100% - 48px));
+  }
+
   .app-shell,
   .landing-view {
     width: min(1120px, calc(100% - 48px));
@@ -1546,6 +1550,69 @@ body.is-landing .toolbar-backdrop {
 
 body.is-hub .landing-view {
   display: none !important;
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+  width: min(1120px, calc(100% - 24px));
+  margin: 8px auto 20px;
+  padding: 14px 4px 8px;
+  color: var(--ink-soft);
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+.site-footer a {
+  font-weight: 800;
+  color: var(--honey-deep);
+}
+
+.privacy-page {
+  padding-bottom: 32px;
+}
+
+.privacy-shell {
+  width: min(860px, calc(100% - 24px));
+  margin: 0 auto;
+  padding: 16px 0 24px;
+}
+
+.privacy-card {
+  margin-top: 16px;
+}
+
+.privacy-card h2 {
+  margin: 0 0 8px;
+  font-family: var(--brand-font);
+}
+
+.privacy-card p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.privacy-card p + p,
+.privacy-list {
+  margin-top: 12px;
+}
+
+.privacy-list {
+  padding-left: 1.15rem;
+  color: var(--ink-soft);
+}
+
+.privacy-list li + li {
+  margin-top: 6px;
+}
+
+.prep-call-card .tba-note {
+  margin: 0;
 }
 
 @media (min-width: 1100px) {

@@ -427,8 +427,9 @@
       hoursCard.appendChild(hoursList);
 
       var zoom = el("article", { className: "overview-card" }, [
-        el("p", { className: "section-kicker", text: "One scheduled session" }),
-        el("h3", { text: call.title || "Live Prep Zoom Call" })
+        el("p", { className: "section-kicker", text: "End of Week 3 · before the exam" }),
+        el("h3", { text: call.title || "Women & Wine Exam Prep" }),
+        el("p", { text: "One live prep session at the end of Week 3, right before the certification exam." })
       ]);
       if (prepCallReady(call)) {
         zoom.appendChild(el("p", { text: call.date + " · " + call.time + " · " + call.timezone }));
@@ -499,7 +500,38 @@
     ]);
   }
 
+  function renderPrepCallCard(task) {
+    var call = overviewConfig().prepCall || {};
+    var done = state.tasks[task.id] === true;
+    var card = el("article", { className: "lesson-card prep-call-card" + (done ? " is-done" : "") }, [
+      el("div", { className: "course-top" }, [
+        el("button", {
+          type: "button",
+          className: "check-btn",
+          "aria-pressed": done ? "true" : "false",
+          "aria-label": (done ? "Mark incomplete: " : "Mark complete: ") + (call.title || task.title),
+          "data-action": "toggle-task",
+          "data-id": task.id,
+          text: "✓"
+        }),
+        el("div", {}, [
+          el("p", { className: "day-when", text: "End of Week 3 · before the exam" }),
+          el("h3", { text: call.title || task.title }),
+          el("p", { text: task.detail })
+        ])
+      ])
+    ]);
+    if (prepCallReady(call)) {
+      card.appendChild(el("p", { className: "course-meta", text: call.date + " · " + call.time + " · " + call.timezone }));
+      card.appendChild(externalLink(call.zoomUrl, "Join Zoom call"));
+    } else {
+      card.appendChild(el("p", { className: "tba-note", text: "Date & Zoom link TBA — coming soon" }));
+    }
+    return card;
+  }
+
   function renderTaskCard(task) {
+    if (task.kind === "prep-call") return renderPrepCallCard(task);
     var done = state.tasks[task.id] === true;
     return el("article", { className: "lesson-card" + (done ? " is-done" : "") }, [
       el("div", { className: "course-top" }, [

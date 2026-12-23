@@ -49,11 +49,11 @@
         ],
         extras: [
           { label: "Baseline pre-test", total: "20m" },
-          { label: "Live prep Zoom call", total: "1h" }
+          { label: "Women & Wine Exam Prep", total: "1h" }
         ]
       },
       prepCall: {
-        title: "Live Prep Zoom Call",
+        title: "Women & Wine Exam Prep",
         date: "",
         time: "",
         timezone: "",
@@ -271,6 +271,12 @@
             linkLabel: "Open sample questions"
           },
           {
+            id: "w3-prep-call",
+            kind: "prep-call",
+            title: "Women & Wine Exam Prep",
+            detail: "Join the live exam-prep session at the end of Week 3, right before the certification exam."
+          },
+          {
             id: "w3-exam-registration",
             title: "Exam Registration",
             detail: "Register or confirm your exam appointment in CertMetrics after you recheck the official exam guide.",
@@ -306,8 +312,8 @@
           {
             id: "w3-fri",
             when: "Friday",
-            title: "Light review + book or sit exam",
-            detail: "Keep review light. Book the exam or sit it if you are ready. Recheck the official exam guide first."
+            title: "Women & Wine Exam Prep, then book or sit",
+            detail: "Join Women & Wine Exam Prep at the end of Week 3, then book the exam or sit it if you are ready. Recheck the official exam guide first."
           },
           {
             id: "w3-weekend",
