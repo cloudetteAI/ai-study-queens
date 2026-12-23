@@ -3,140 +3,201 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self' https://*.amazoncognito.com https://cognito-idp.us-east-1.amazonaws.com https://*.execute-api.us-east-1.amazonaws.com; object-src 'none'; base-uri 'self'; form-action 'self' https://*.amazoncognito.com;">
   <meta name="referrer" content="no-referrer">
-  <title>Generative AI Leader Study Course</title>
+  <title>Tenacious Humans Study Group</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
-  <script src="data.js" defer></script>
+  <script src="js/catalog.js" defer></script>
+  <script src="js/course-genai-leader.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="js/platform.js" defer></script>
+  <script src="js/main.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to course content</a>
 
-  <div class="app-shell">
-    <header class="hero">
-      <p class="eyebrow" id="hero-kicker">3-week study group · Kickoff December 24, 2026</p>
-      <h1>Generative AI Leader Study Course</h1>
-      <p class="hero-lead">A mobile-first study companion for the Google Cloud Generative AI Leader exam, built around Google Skills (formerly Cloud Skills Boost). Follow the weekly syllabus, drill the four domains, and practice with original study-group questions.</p>
-      <dl class="fact-grid" id="fact-grid"></dl>
-      <div class="callout" id="naming-callout"></div>
-    </header>
-
-    <section class="progress-panel" aria-labelledby="progress-title">
-      <div class="progress-head">
-        <div>
-          <p class="section-kicker">Live progress</p>
-          <h2 id="progress-title">Overall study progress</h2>
-        </div>
-        <div class="progress-meter">
-          <svg class="progress-ring" viewBox="0 0 72 72" aria-hidden="true">
-            <circle class="progress-ring-track" cx="36" cy="36" r="30"></circle>
-            <circle class="progress-ring-value" id="progress-ring-value" cx="36" cy="36" r="30"></circle>
-          </svg>
-          <div class="progress-pct" id="progress-pct">0%</div>
-        </div>
-      </div>
-      <div class="bar" role="progressbar" aria-labelledby="progress-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
-        <span id="progress-fill"></span>
-      </div>
-      <div class="metric-grid">
-        <div class="metric"><span>Courses</span><strong id="metric-courses">0 / 5</strong></div>
-        <div class="metric"><span>Weekly milestones</span><strong id="metric-days">0 / 21</strong></div>
-        <div class="metric"><span>Flashcards mastered</span><strong id="metric-cards">0 / 18</strong></div>
-        <div class="metric"><span>Quiz score</span><strong id="metric-quiz">Not started</strong></div>
-      </div>
-      <div class="privacy-row">
-        <p class="privacy-note">Progress is saved only on this device in your browser.</p>
-        <button type="button" class="btn btn-danger" id="reset-btn">Reset my progress</button>
-      </div>
-    </section>
-
-    <nav class="desktop-nav" id="desktop-nav" aria-label="Course sections"></nav>
-
-    <main id="main">
-      <section class="section" id="view-plan" data-view="plan">
-        <div class="section-head">
-          <div>
-            <p class="section-kicker">Google Skills syllabus</p>
-            <h2 class="section-title">Weekly Skills Boost curriculum</h2>
-            <p class="section-copy">Week-by-week Google Skills (formerly Cloud Skills Boost) lessons, pacing, and study-group prompts. Checkmarks stay on this device and sync with the Courses tab.</p>
-          </div>
-        </div>
-        <div class="seg" id="week-tabs" role="tablist" aria-label="Study weeks"></div>
-        <div id="week-panel"></div>
-      </section>
-
-      <section class="section hidden" id="view-domains" data-view="domains">
-        <div class="section-head">
-          <div>
-            <p class="section-kicker">Exam map</p>
-            <h2 class="section-title">4 exam domains</h2>
-            <p class="section-copy">Weights follow the official exam guide. Open a domain to review every sub-objective.</p>
-          </div>
-        </div>
-        <div class="card">
-          <div class="weight-chart" id="weight-chart"></div>
-          <div class="seg" id="domain-tabs" role="tablist" aria-label="Exam domains"></div>
-          <div id="domain-panel"></div>
-        </div>
-      </section>
-
-      <section class="section hidden" id="view-courses" data-view="courses">
-        <div class="section-head">
-          <div>
-            <p class="section-kicker">Google Skills (formerly Cloud Skills Boost)</p>
-            <h2 class="section-title">5 official courses</h2>
-            <p class="section-copy" id="courses-note"></p>
-          </div>
-        </div>
-        <div class="stack" id="course-list"></div>
-      </section>
-
-      <section class="section hidden" id="view-quiz" data-view="quiz">
-        <div class="section-head">
-          <div>
-            <p class="section-kicker">Practice</p>
-            <h2 class="section-title">Study-group quiz</h2>
-            <p class="section-copy">Original practice questions for this study group. These are not official Google exam questions.</p>
-          </div>
-        </div>
-        <div class="chip-row" id="quiz-filters" role="group" aria-label="Quiz domain filters"></div>
-        <div class="card" id="quiz-panel"></div>
-      </section>
-
-      <section class="section hidden" id="view-cards" data-view="cards">
-        <div class="section-head">
-          <div>
-            <p class="section-kicker">Terms</p>
-            <h2 class="section-title">Flashcards &amp; glossary</h2>
-            <p class="section-copy">Tap a card to flip it. Mark “Got it” when the term feels solid.</p>
-          </div>
-        </div>
-        <label class="hidden" for="glossary-search">Search glossary</label>
-        <input class="search-field" id="glossary-search" type="search" maxlength="80" placeholder="Search 18 key terms" autocomplete="off">
-        <div class="card" id="flash-panel"></div>
-        <div class="glossary" id="glossary-list"></div>
-      </section>
-
-      <section class="section hidden" id="view-links" data-view="links">
-        <div class="section-head">
-          <div>
-            <p class="section-kicker">Official sources</p>
-            <h2 class="section-title">Resources &amp; links</h2>
-            <p class="section-copy">Use these Google and Pearson pages for the exam guide, registration, and testing rules.</p>
-          </div>
-        </div>
-        <div class="stack" id="resource-list"></div>
-      </section>
-    </main>
+  <div class="preview-banner" id="preview-banner" hidden>
+    Preview mode: AWS runtime config is empty, so sign-in, check-ins, comments, and progress stay in this browser.
   </div>
+
+  <div class="platform-top">
+    <div class="platform-brand">
+      <p class="eyebrow">Tenacious Humans</p>
+      <strong>Study Group Platform</strong>
+    </div>
+    <div class="course-switcher" id="course-switcher" aria-label="Course catalog"></div>
+    <div class="auth-actions" id="auth-actions"></div>
+    <button type="button" class="btn btn-primary toolbar-toggle" data-platform="toggle-toolbar">Study group</button>
+  </div>
+
+  <div class="layout-shell">
+    <div class="app-shell">
+      <header class="hero">
+        <p class="eyebrow" id="hero-kicker">3-week study group · Kickoff December 24, 2026</p>
+        <h1>Generative AI Leader Study Course</h1>
+        <p class="hero-lead">A mobile-first study companion for the Google Cloud Generative AI Leader exam, built around Google Skills (formerly Cloud Skills Boost). Follow the weekly syllabus, drill the four domains, and practice with original study-group questions.</p>
+        <dl class="fact-grid" id="fact-grid"></dl>
+        <div class="callout" id="naming-callout"></div>
+      </header>
+
+      <section class="progress-panel" aria-labelledby="progress-title">
+        <div class="progress-head">
+          <div>
+            <p class="section-kicker">Live progress</p>
+            <h2 id="progress-title">Overall study progress</h2>
+          </div>
+          <div class="progress-meter">
+            <svg class="progress-ring" viewBox="0 0 72 72" aria-hidden="true">
+              <circle class="progress-ring-track" cx="36" cy="36" r="30"></circle>
+              <circle class="progress-ring-value" id="progress-ring-value" cx="36" cy="36" r="30"></circle>
+            </svg>
+            <div class="progress-pct" id="progress-pct">0%</div>
+          </div>
+        </div>
+        <div class="bar" role="progressbar" aria-labelledby="progress-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+          <span id="progress-fill"></span>
+        </div>
+        <div class="metric-grid">
+          <div class="metric"><span>Courses</span><strong id="metric-courses">0 / 5</strong></div>
+          <div class="metric"><span>Weekly milestones</span><strong id="metric-days">0 / 21</strong></div>
+          <div class="metric"><span>Flashcards mastered</span><strong id="metric-cards">0 / 18</strong></div>
+          <div class="metric"><span>Quiz score</span><strong id="metric-quiz">Not started</strong></div>
+        </div>
+        <div class="privacy-row">
+          <p class="privacy-note">Browse freely. Sign in with Google or Apple to save progress, pick a study avatar, check in, and comment. We store only an opaque account id, nickname, avatar, progress, check-ins, and comments.</p>
+          <button type="button" class="btn btn-danger" id="reset-btn">Reset my progress</button>
+        </div>
+      </section>
+
+      <nav class="desktop-nav" id="desktop-nav" aria-label="Course sections"></nav>
+
+      <main id="main">
+        <section class="section" id="view-plan" data-view="plan">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Google Skills syllabus</p>
+              <h2 class="section-title">Weekly Skills Boost curriculum</h2>
+              <p class="section-copy">Week-by-week Google Skills (formerly Cloud Skills Boost) lessons, pacing, and study-group prompts. Checkmarks sync with the Courses tab.</p>
+            </div>
+          </div>
+          <div class="seg" id="week-tabs" role="tablist" aria-label="Study weeks"></div>
+          <div id="week-panel"></div>
+        </section>
+
+        <section class="section hidden" id="view-domains" data-view="domains">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Exam map</p>
+              <h2 class="section-title">4 exam domains</h2>
+              <p class="section-copy">Weights follow the official exam guide. Open a domain to review every sub-objective.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="weight-chart" id="weight-chart"></div>
+            <div class="seg" id="domain-tabs" role="tablist" aria-label="Exam domains"></div>
+            <div id="domain-panel"></div>
+          </div>
+        </section>
+
+        <section class="section hidden" id="view-courses" data-view="courses">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Google Skills (formerly Cloud Skills Boost)</p>
+              <h2 class="section-title">5 official courses</h2>
+              <p class="section-copy" id="courses-note"></p>
+            </div>
+          </div>
+          <div class="stack" id="course-list"></div>
+        </section>
+
+        <section class="section hidden" id="view-quiz" data-view="quiz">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Practice</p>
+              <h2 class="section-title">Study-group quiz</h2>
+              <p class="section-copy">Original practice questions for this study group. These are not official Google exam questions.</p>
+            </div>
+          </div>
+          <div class="chip-row" id="quiz-filters" role="group" aria-label="Quiz domain filters"></div>
+          <div class="card" id="quiz-panel"></div>
+        </section>
+
+        <section class="section hidden" id="view-cards" data-view="cards">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Terms</p>
+              <h2 class="section-title">Flashcards &amp; glossary</h2>
+              <p class="section-copy">Tap a card to flip it. Mark “Got it” when the term feels solid.</p>
+            </div>
+          </div>
+          <label class="hidden" for="glossary-search">Search glossary</label>
+          <input class="search-field" id="glossary-search" type="search" maxlength="80" placeholder="Search 18 key terms" autocomplete="off">
+          <div class="card" id="flash-panel"></div>
+          <div class="glossary" id="glossary-list"></div>
+        </section>
+
+        <section class="section hidden" id="view-links" data-view="links">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Official sources</p>
+              <h2 class="section-title">Resources &amp; links</h2>
+              <p class="section-copy">Use these Google and Pearson pages for the exam guide, registration, and testing rules.</p>
+            </div>
+          </div>
+          <div class="stack" id="resource-list"></div>
+        </section>
+      </main>
+    </div>
+
+    <aside class="study-toolbar" id="study-toolbar" aria-label="Study group toolbar">
+      <div class="toolbar-head">
+        <div>
+          <p class="section-kicker">Study group</p>
+          <h2>This week</h2>
+        </div>
+        <button type="button" class="btn btn-ghost toolbar-close" data-platform="close-toolbar">Close</button>
+      </div>
+      <p class="platform-status" id="platform-status" role="status"></p>
+      <div class="auth-actions" id="auth-actions-toolbar"></div>
+      <p class="privacy-note" id="toolbar-signin-hint">Sign in to save progress, choose an avatar, check in, and comment. Course pages stay readable without an account.</p>
+
+      <section class="toolbar-block" id="profile-editor" hidden>
+        <h3>Study avatar</h3>
+        <label for="profile-nickname">Display nickname</label>
+        <input class="search-field" id="profile-nickname" maxlength="24" autocomplete="nickname">
+        <div class="avatar-picker" id="avatar-picker"></div>
+        <div class="accent-picker" id="accent-picker"></div>
+        <button type="button" class="btn btn-primary" data-platform="save-profile">Save profile</button>
+      </section>
+
+      <section class="toolbar-block">
+        <h3>Weekly check-in</h3>
+        <div class="seg" id="toolbar-weeks" role="tablist" aria-label="Check-in week"></div>
+        <button type="button" class="btn btn-primary checkin-btn" data-platform="check-in">Check in this week</button>
+        <div class="checkin-list" id="toolbar-checkins"></div>
+      </section>
+
+      <section class="toolbar-block">
+        <h3>Week comments</h3>
+        <div id="toolbar-comments"></div>
+        <div id="comment-composer" hidden>
+          <label class="hidden" for="comment-input">Write a comment</label>
+          <textarea class="comment-input" id="comment-input" maxlength="500" placeholder="Share a note for this week"></textarea>
+          <button type="button" class="btn btn-primary" data-platform="post-comment">Post comment</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="toolbar-backdrop" id="toolbar-backdrop" data-platform="close-toolbar" hidden></div>
 
   <nav class="bottom-nav" id="bottom-nav" aria-label="Course sections"></nav>
 
   <div class="dialog-backdrop" id="reset-dialog" hidden>
     <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-copy">
       <h2 id="reset-title">Reset progress on this device?</h2>
-      <p id="reset-copy">This clears completed days, courses, mastered flashcards, and quiz results stored in this browser. Official links and course content stay the same.</p>
+      <p id="reset-copy">This clears completed days, courses, mastered flashcards, and quiz results stored for this course. Official links and course content stay the same.</p>
       <div class="dialog-actions">
         <button type="button" class="btn btn-ghost" id="reset-cancel">Keep progress</button>
         <button type="button" class="btn btn-danger" id="reset-confirm">Reset my progress</button>

@@ -1,8 +1,8 @@
-(function () {
+(function (root) {
   "use strict";
 
   var data = window.COURSE_DATA;
-  if (!data) return;
+  var started = false;
 
   var NAV = [
     { id: "plan", label: "Plan" },
@@ -67,7 +67,7 @@
     search: ""
   };
 
-  var state = loadState();
+  var state = emptyState();
 
   function emptyState() {
     return {
@@ -116,6 +116,9 @@
       localStorage.setItem(data.meta.storageKey, JSON.stringify(state));
     } catch (err) {
       /* Private mode or quota: keep working in memory. */
+    }
+    if (root.StudyPlatform && typeof root.StudyPlatform.saveProgress === "function") {
+      root.StudyPlatform.saveProgress(data.meta.courseId || "genai-leader", state);
     }
   }
 
@@ -780,6 +783,7 @@
     if (action === "week") {
       ui.weekId = target.getAttribute("data-week");
       renderWeeks();
+      if (root.StudyPlatform && root.StudyPlatform.setWeek) root.StudyPlatform.setWeek(ui.weekId);
       return;
     }
     if (action === "domain") {
@@ -943,21 +947,55 @@
     ui.cardIndex = 0;
     ui.cardFlipped = false;
     try { localStorage.removeItem(data.meta.storageKey); } catch (err) {}
+    saveState();
     closeReset();
     renderAll();
   }
 
-  document.addEventListener("click", onClick);
-  els.search.addEventListener("input", onSearch);
-  els.resetBtn.addEventListener("click", openReset);
-  els.resetCancel.addEventListener("click", closeReset);
-  els.resetConfirm.addEventListener("click", confirmReset);
-  els.resetDialog.addEventListener("click", function (event) {
-    if (event.target === els.resetDialog) closeReset();
-  });
-  document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape" && !els.resetDialog.hidden) closeReset();
-  });
+  function applyLoadedState(progress) {
+    if (progress) {
+      try {
+        localStorage.setItem(data.meta.storageKey, JSON.stringify(progress));
+      } catch (err) {}
+    }
+    state = loadState();
+  }
 
-  renderAll();
-})();
+  function start(course, progress) {
+    if (course && course.data) data = course.data;
+    if (!data) return;
+    applyLoadedState(progress);
+    if (!started) {
+      document.addEventListener("click", onClick);
+      els.search.addEventListener("input", onSearch);
+      els.resetBtn.addEventListener("click", openReset);
+      els.resetCancel.addEventListener("click", closeReset);
+      els.resetConfirm.addEventListener("click", confirmReset);
+      els.resetDialog.addEventListener("click", function (event) {
+        if (event.target === els.resetDialog) closeReset();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !els.resetDialog.hidden) closeReset();
+      });
+      started = true;
+    }
+    ui.weekId = data.weeks[0].id;
+    ui.domainId = data.domains[0].id;
+    renderAll();
+  }
+
+  root.CourseApp = {
+    start: start,
+    loadCourse: function (course) {
+      start(course, root.StudyPlatform ? root.StudyPlatform.loadLocalProgress(course.id) : null);
+    },
+    applyProgress: function (progress) {
+      applyLoadedState(progress);
+      if (started) renderAll();
+    },
+    setWeek: function (weekId) {
+      ui.weekId = weekId;
+      if (started) renderWeeks();
+    }
+  };
+})(window);

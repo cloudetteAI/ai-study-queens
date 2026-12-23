@@ -1,0 +1,10 @@
+{
+  "name": "ai-study-queens",
+  "private": true,
+  "type": "module",
+  "description": "Multi-course Study Group Platform with Google Cloud Generative AI Leader as Course 1",
+  "scripts": {
+    "test": "node --test infra/tests/*.test.mjs",
+    "serve": "python3 -m http.server 8080"
+  }
+}

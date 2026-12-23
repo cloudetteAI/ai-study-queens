@@ -1,0 +1,140 @@
+const NICKNAME_RE = /^[A-Za-z0-9][A-Za-z0-9 _.-]{1,23}$/;
+const ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
+const COMMENT_MAX = 500;
+
+export const AVATAR_IDS = [
+  "owl",
+  "fox",
+  "cat",
+  "panda",
+  "rocket",
+  "book",
+  "star",
+  "leaf"
+];
+
+export const ACCENT_COLORS = [
+  "teal",
+  "blue",
+  "amber",
+  "rose",
+  "navy",
+  "violet"
+];
+
+export function isSafeId(value) {
+  return typeof value === "string" && ID_RE.test(value);
+}
+
+export function sanitizeNickname(value) {
+  if (typeof value !== "string") return null;
+  const nickname = value.trim().replace(/\s+/g, " ");
+  if (!NICKNAME_RE.test(nickname)) return null;
+  if (nickname.includes("@")) return null;
+  return nickname;
+}
+
+export function sanitizeAvatarId(value) {
+  return AVATAR_IDS.includes(value) ? value : null;
+}
+
+export function sanitizeAccent(value) {
+  return ACCENT_COLORS.includes(value) ? value : null;
+}
+
+export function sanitizeCommentBody(value) {
+  if (typeof value !== "string") return null;
+  const body = value.trim();
+  if (!body || body.length > COMMENT_MAX) return null;
+  return body;
+}
+
+function sanitizeFlagMap(input) {
+  const out = {};
+  if (!input || typeof input !== "object" || Array.isArray(input)) return out;
+  Object.keys(input).forEach((key) => {
+    if (isSafeId(key) && input[key] === true) out[key] = true;
+  });
+  return out;
+}
+
+export function sanitizeProgress(input) {
+  const progress = {
+    days: {},
+    courses: {},
+    parts: {},
+    tasks: {},
+    mastered: {},
+    quiz: {
+      answers: {},
+      completed: false,
+      score: 0,
+      total: 0
+    }
+  };
+  if (!input || typeof input !== "object") return progress;
+  progress.days = sanitizeFlagMap(input.days);
+  progress.courses = sanitizeFlagMap(input.courses);
+  progress.parts = sanitizeFlagMap(input.parts);
+  progress.tasks = sanitizeFlagMap(input.tasks);
+  progress.mastered = sanitizeFlagMap(input.mastered);
+  const quiz = input.quiz && typeof input.quiz === "object" ? input.quiz : {};
+  const answers = {};
+  if (quiz.answers && typeof quiz.answers === "object") {
+    Object.keys(quiz.answers).forEach((qid) => {
+      const choice = quiz.answers[qid];
+      if (isSafeId(qid) && Number.isInteger(choice) && choice >= 0 && choice < 12) {
+        answers[qid] = choice;
+      }
+    });
+  }
+  progress.quiz.answers = answers;
+  progress.quiz.completed = quiz.completed === true;
+  progress.quiz.total = Number.isInteger(quiz.total) && quiz.total >= 0 && quiz.total <= 200 ? quiz.total : 0;
+  progress.quiz.score = Number.isInteger(quiz.score) && quiz.score >= 0 && quiz.score <= 200 ? quiz.score : 0;
+  return progress;
+}
+
+export function defaultProfile(sub) {
+  return {
+    sub,
+    nickname: "Study Member",
+    avatarId: "owl",
+    accentColor: "teal",
+    updatedAt: null
+  };
+}
+
+export function publicProfile(profile) {
+  return {
+    sub: profile.sub,
+    nickname: profile.nickname,
+    avatarId: profile.avatarId,
+    accentColor: profile.accentColor,
+    updatedAt: profile.updatedAt || null
+  };
+}
+
+export function publicComment(comment) {
+  return {
+    id: comment.id,
+    sub: comment.sub,
+    nickname: comment.nickname,
+    avatarId: comment.avatarId,
+    accentColor: comment.accentColor,
+    body: comment.body,
+    createdAt: comment.createdAt,
+    updatedAt: comment.updatedAt,
+    edited: comment.edited === true || Boolean(comment.updatedAt && comment.updatedAt !== comment.createdAt)
+  };
+}
+
+export function publicCheckin(checkin) {
+  return {
+    sub: checkin.sub,
+    nickname: checkin.nickname,
+    avatarId: checkin.avatarId,
+    accentColor: checkin.accentColor,
+    checkedInAt: checkin.checkedInAt
+  };
+}

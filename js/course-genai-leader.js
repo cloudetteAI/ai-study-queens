@@ -3,13 +3,14 @@
 (function (root) {
   "use strict";
 
-  root.COURSE_DATA = {
+  var COURSE_DATA = {
     meta: {
       title: "Generative AI Leader Study Course",
       subtitle: "3-week study group guide",
       kickoff: "December 24, 2026",
-      storageKey: "genaiLeaderStudy.v1",
-      searchMaxLength: 80
+      storageKey: "studyGroup.genaiLeader.v1",
+      searchMaxLength: 80,
+      courseId: "genai-leader"
     },
 
     exam: {
@@ -896,4 +897,16 @@
       }
     ]
   };
+
+  root.COURSE_DATA = COURSE_DATA;
+  root.StudyCatalog = root.StudyCatalog || { courses: [] };
+  root.StudyCatalog.courses.push({
+    id: "genai-leader",
+    number: 1,
+    title: "Google Cloud Generative AI Leader",
+    shortTitle: "Gen AI Leader",
+    kicker: "Course 1",
+    summary: "3-week Google Skills syllabus, exam domains, practice quiz, and flashcards.",
+    data: COURSE_DATA
+  });
 })(window);
