@@ -73,6 +73,8 @@
     return {
       days: {},
       courses: {},
+      parts: {},
+      tasks: {},
       mastered: {},
       quiz: {
         answers: {},
@@ -90,12 +92,20 @@
       if (!raw) return fallback;
       var parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== "object") return fallback;
-      return {
+      var loaded = {
         days: sanitizeFlags(parsed.days, dayIds()),
         courses: sanitizeFlags(parsed.courses, courseIds()),
+        parts: sanitizeFlags(parsed.parts, partIds()),
+        tasks: sanitizeFlags(parsed.tasks, taskIds()),
         mastered: sanitizeFlags(parsed.mastered, cardIds()),
         quiz: sanitizeQuiz(parsed.quiz)
       };
+      if (loaded.courses["course-5"] && !loaded.parts["course-5-part-1"] && !loaded.parts["course-5-part-2"]) {
+        loaded.parts["course-5-part-1"] = true;
+        loaded.parts["course-5-part-2"] = true;
+      }
+      syncCourse5(loaded);
+      return loaded;
     } catch (err) {
       return fallback;
     }
@@ -147,6 +157,55 @@
     return data.courses.map(function (course) { return course.id; });
   }
 
+  function partIds() {
+    return ["course-5-part-1", "course-5-part-2"];
+  }
+
+  function taskIds() {
+    var ids = [];
+    data.weeks.forEach(function (week) {
+      (week.tasks || []).forEach(function (task) { ids.push(task.id); });
+    });
+    return ids;
+  }
+
+  function milestoneIds() {
+    return dayIds().concat(taskIds());
+  }
+
+  function milestoneCount() {
+    return countTrue(state.days, dayIds()) + countTrue(state.tasks, taskIds());
+  }
+
+  function syncCourse5(target) {
+    var bag = target || state;
+    if (bag.parts["course-5-part-1"] && bag.parts["course-5-part-2"]) {
+      bag.courses["course-5"] = true;
+    } else {
+      delete bag.courses["course-5"];
+    }
+  }
+
+  function setCourseDone(courseId, done) {
+    if (done) state.courses[courseId] = true;
+    else delete state.courses[courseId];
+    if (courseId === "course-5") {
+      if (done) {
+        state.parts["course-5-part-1"] = true;
+        state.parts["course-5-part-2"] = true;
+      } else {
+        delete state.parts["course-5-part-1"];
+        delete state.parts["course-5-part-2"];
+      }
+    }
+  }
+
+  function refreshStudyViews() {
+    persistAndRefresh();
+    renderWeeks();
+    renderCourses();
+  }
+
   function cardIds() {
     return data.flashcards.map(function (card) { return card.id; });
   }
@@ -166,10 +225,10 @@
 
   function overallPercent() {
     var courses = countTrue(state.courses, courseIds()) / data.courses.length;
-    var days = countTrue(state.days, dayIds()) / dayIds().length;
+    var milestones = milestoneCount() / milestoneIds().length;
     var cards = countTrue(state.mastered, cardIds()) / data.flashcards.length;
     var quiz = quizPercent() / 100;
-    return Math.round(((courses + days + cards + quiz) / 4) * 100);
+    return Math.round(((courses + milestones + cards + quiz) / 4) * 100);
   }
 
   function el(tag, attrs, children) {
@@ -250,7 +309,7 @@
 
   function renderProgress() {
     var pct = overallPercent();
-    var daysTotal = dayIds().length;
+    var daysTotal = milestoneIds().length;
     els.progressPct.textContent = pct + "%";
     els.progressFill.style.width = pct + "%";
     els.progressBar.setAttribute("aria-valuenow", String(pct));
@@ -262,13 +321,64 @@
       ring.style.strokeDashoffset = String(circ - (pct / 100) * circ);
     }
     els.metricCourses.textContent = countTrue(state.courses, courseIds()) + " / " + data.courses.length;
-    els.metricDays.textContent = countTrue(state.days, dayIds()) + " / " + daysTotal;
+    els.metricDays.textContent = milestoneCount() + " / " + daysTotal;
     els.metricCards.textContent = countTrue(state.mastered, cardIds()) + " / " + data.flashcards.length;
     if (!state.quiz.completed && Object.keys(state.quiz.answers).length === 0) {
       els.metricQuiz.textContent = "Not started";
     } else {
       els.metricQuiz.textContent = state.quiz.score + " / " + data.quiz.length;
     }
+  }
+
+  function lessonDone(lesson) {
+    if (lesson.kind === "course-part") return state.parts[lesson.id] === true;
+    return state.courses[lesson.courseId] === true;
+  }
+
+  function renderLessonCard(lesson) {
+    var done = lessonDone(lesson);
+    var action = lesson.kind === "course-part" ? "toggle-part" : "toggle-course";
+    return el("article", { className: "lesson-card" + (done ? " is-done" : "") }, [
+      el("div", { className: "course-top" }, [
+        el("button", {
+          type: "button",
+          className: "check-btn",
+          "aria-pressed": done ? "true" : "false",
+          "aria-label": (done ? "Mark incomplete: " : "Mark complete: ") + lesson.title,
+          "data-action": action,
+          "data-id": lesson.kind === "course-part" ? lesson.id : lesson.courseId,
+          text: "✓"
+        }),
+        el("div", {}, [
+          el("p", { className: "day-when", text: lesson.kicker + " · " + lesson.duration }),
+          el("h3", { text: lesson.title }),
+          el("p", { text: lesson.focus })
+        ])
+      ]),
+      externalLink(lesson.url, "Launch on Google Skills")
+    ]);
+  }
+
+  function renderTaskCard(task) {
+    var done = state.tasks[task.id] === true;
+    return el("article", { className: "lesson-card" + (done ? " is-done" : "") }, [
+      el("div", { className: "course-top" }, [
+        el("button", {
+          type: "button",
+          className: "check-btn",
+          "aria-pressed": done ? "true" : "false",
+          "aria-label": (done ? "Mark incomplete: " : "Mark complete: ") + task.title,
+          "data-action": "toggle-task",
+          "data-id": task.id,
+          text: "✓"
+        }),
+        el("div", {}, [
+          el("h3", { text: task.title }),
+          el("p", { text: task.detail })
+        ])
+      ]),
+      externalLink(task.url, task.linkLabel)
+    ]);
   }
 
   function renderWeeks() {
@@ -282,21 +392,38 @@
         "aria-selected": week.id === ui.weekId ? "true" : "false",
         "data-action": "week",
         "data-week": week.id,
-        text: week.label + " · " + week.title
+        text: week.label
       });
       els.weekTabs.appendChild(tab);
     });
 
     var week = data.weeks.filter(function (item) { return item.id === ui.weekId; })[0];
     clear(els.weekPanel);
-    els.weekPanel.appendChild(el("div", { className: "week-banner" }, [
-      el("div", {}, [
-        el("h3", { text: week.label + " · " + week.title }),
-        el("p", { className: "section-copy", text: week.summary })
-      ]),
-      el("span", { className: "weight-badge", text: week.weight })
+    els.weekPanel.appendChild(el("aside", { className: "skills-note" }, [
+      el("strong", { text: data.skills.name + " (" + data.skills.formerName + ")" }),
+      el("p", { text: data.skills.note })
+    ]));
+    els.weekPanel.appendChild(el("div", { className: "week-header card" }, [
+      el("p", { className: "section-kicker", text: week.label }),
+      el("h3", { text: week.label + " · " + week.title }),
+      el("p", { className: "section-copy", text: week.summary }),
+      el("div", { className: "week-meta" }, [
+        el("span", { className: "weight-badge", text: week.skillsLabel }),
+        el("span", { className: "domain-badge", text: week.domainAlign })
+      ])
     ]));
 
+    els.weekPanel.appendChild(el("h3", { className: "block-title", text: "Google Skills lessons this week" }));
+    var lessons = el("div", { className: "stack" });
+    (week.lessons || []).forEach(function (lesson) {
+      lessons.appendChild(renderLessonCard(lesson));
+    });
+    (week.tasks || []).forEach(function (task) {
+      lessons.appendChild(renderTaskCard(task));
+    });
+    els.weekPanel.appendChild(lessons);
+
+    els.weekPanel.appendChild(el("h3", { className: "block-title", text: "Day-by-day pacing" }));
     var list = el("div", { className: "stack" });
     week.days.forEach(function (day) {
       var done = state.days[day.id] === true;
@@ -319,10 +446,27 @@
       list.appendChild(card);
     });
     els.weekPanel.appendChild(list);
+    els.weekPanel.appendChild(el("aside", { className: "discussion-prompt" }, [
+      el("strong", { text: week.label + " Study Group Discussion Prompt" }),
+      el("p", { text: week.discussionPrompt })
+    ]));
     els.weekPanel.appendChild(el("aside", { className: "security-lens" }, [
       el("strong", { text: "Security Lens" }),
       el("p", { text: week.securityLens })
     ]));
+
+    var jumps = el("div", { className: "jump-row" });
+    (week.practice || []).forEach(function (item) {
+      jumps.appendChild(el("button", {
+        type: "button",
+        className: "btn btn-primary",
+        "data-action": "jump-practice",
+        "data-jump-view": item.view,
+        "data-filter": item.quizFilter || "",
+        text: item.label
+      }));
+    });
+    els.weekPanel.appendChild(jumps);
   }
 
   function renderDomains() {
@@ -653,10 +797,38 @@
     }
     if (action === "toggle-course") {
       var courseId = target.getAttribute("data-id");
-      if (state.courses[courseId]) delete state.courses[courseId];
-      else state.courses[courseId] = true;
+      setCourseDone(courseId, state.courses[courseId] !== true);
+      refreshStudyViews();
+      return;
+    }
+    if (action === "toggle-part") {
+      var partId = target.getAttribute("data-id");
+      if (state.parts[partId]) delete state.parts[partId];
+      else state.parts[partId] = true;
+      syncCourse5();
+      refreshStudyViews();
+      return;
+    }
+    if (action === "toggle-task") {
+      var taskId = target.getAttribute("data-id");
+      if (state.tasks[taskId]) delete state.tasks[taskId];
+      else state.tasks[taskId] = true;
       persistAndRefresh();
-      renderCourses();
+      renderWeeks();
+      return;
+    }
+    if (action === "jump-practice") {
+      var nextView = target.getAttribute("data-jump-view");
+      var filter = target.getAttribute("data-filter");
+      if (nextView === "quiz") {
+        ui.quizFilter = filter || "all";
+        ui.quizIndex = 0;
+        ui.quizLocked = false;
+        ui.quizChoice = null;
+        ui.retryMode = false;
+        renderQuiz();
+      }
+      showView(nextView, true);
       return;
     }
     if (action === "quiz-filter") {
