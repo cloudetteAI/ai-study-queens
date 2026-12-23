@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self' https://*.amazoncognito.com https://cognito-idp.us-east-1.amazonaws.com https://*.execute-api.us-east-1.amazonaws.com; object-src 'none'; base-uri 'self'; form-action 'self' https://*.amazoncognito.com;">
   <meta name="referrer" content="no-referrer">
-  <title>Tenacious Humans Study Group</title>
+  <title>Aerameli · to make honey from air</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <script src="js/catalog.js" defer></script>
@@ -14,24 +14,96 @@
   <script src="js/platform.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
-<body>
-  <a class="skip-link" href="#main">Skip to course content</a>
+<body class="is-landing">
+  <a class="skip-link" id="skip-link" href="#landing-main">Skip to welcome</a>
 
   <div class="preview-banner" id="preview-banner" hidden>
     Preview mode: AWS runtime config is empty, so sign-in, check-ins, comments, and progress stay in this browser.
   </div>
 
   <div class="platform-top">
-    <div class="platform-brand">
-      <p class="eyebrow">Tenacious Humans</p>
-      <strong>Study Group Platform</strong>
-    </div>
-    <div class="course-switcher" id="course-switcher" aria-label="Course catalog"></div>
-    <div class="auth-actions" id="auth-actions"></div>
-    <button type="button" class="btn btn-primary toolbar-toggle" data-platform="toggle-toolbar">Study group</button>
+    <button type="button" class="platform-brand brand-home" data-platform="show-landing" aria-label="Aerameli home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" focusable="false">
+          <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#e0a825"></polygon>
+          <polygon points="32,14 48,23 48,41 32,50 16,41 16,23" fill="#fff8e8"></polygon>
+          <circle cx="32" cy="32" r="6" fill="#c98412"></circle>
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <strong>Aerameli</strong>
+        <em>to make honey from air</em>
+      </span>
+    </button>
+    <div class="course-switcher hub-only" id="course-switcher" aria-label="Course catalog"></div>
+    <div class="auth-actions hub-only" id="auth-actions"></div>
+    <button type="button" class="btn btn-ghost invite-toggle hub-only" data-platform="open-invite">Forward invite</button>
+    <button type="button" class="btn btn-primary toolbar-toggle hub-only" data-platform="toggle-toolbar">Study group</button>
   </div>
 
-  <div class="layout-shell">
+  <section class="landing-view" id="landing-view" aria-labelledby="landing-title">
+    <div class="landing-hero">
+      <p class="eyebrow">Study group platform</p>
+      <h1 id="landing-title">Aerameli</h1>
+      <p class="landing-tagline">to make honey from air</p>
+      <p class="hero-lead">A warm, focused place for friends to study together. Sign in with Google, invite someone you trust, and start Course 1 whenever you are ready.</p>
+      <div class="landing-hero-actions">
+        <button type="button" class="btn btn-primary" data-platform="explore-course">Explore Course 1</button>
+        <button type="button" class="btn btn-ghost" data-platform="open-invite">Forward the invite</button>
+      </div>
+    </div>
+
+    <div class="landing-grid" id="landing-main">
+      <section class="card landing-card" aria-labelledby="signin-title">
+        <p class="section-kicker">Welcome in</p>
+        <h2 id="signin-title">Sign in</h2>
+        <p class="section-copy">Use a federated Google account. We never create a password here, and we never store your email or legal name.</p>
+        <div class="auth-actions landing-auth" id="auth-actions-landing"></div>
+        <p class="privacy-note">Browse Course 1 without an account. Sign in to save progress, pick a study avatar, check in, and comment.</p>
+        <button type="button" class="btn btn-primary landing-explore" data-platform="explore-course">Explore Course 1</button>
+      </section>
+
+      <section class="card landing-card" aria-labelledby="invite-title">
+        <p class="section-kicker">Study together</p>
+        <h2 id="invite-title">Forward the invite</h2>
+        <p class="section-copy">Share Aerameli with a friend. Email stays on this device and only opens your mail app.</p>
+        <div class="invite-panel" data-invite-root>
+          <label for="invite-email">Friend's email <span class="optional-label">(optional)</span></label>
+          <input class="search-field invite-email" id="invite-email" type="email" maxlength="120" placeholder="friend@example.com" autocomplete="off" inputmode="email">
+          <div class="invite-actions">
+            <button type="button" class="btn btn-primary" data-platform="email-invite">Email Invite</button>
+            <button type="button" class="btn btn-ghost" data-platform="copy-invite-link">Copy Invite Link</button>
+            <button type="button" class="btn btn-ghost" data-platform="copy-invite-message">Copy Invite Message</button>
+          </div>
+          <p class="invite-feedback" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+    </div>
+
+    <section class="card course-showcase" aria-labelledby="course1-title">
+      <p class="section-kicker">Now studying</p>
+      <h2 id="course1-title">Course 1: Google Cloud Generative AI Leader</h2>
+      <p class="section-copy">The learning track is <strong>Google Skills Boost</strong> (Google Skills, formerly Cloud Skills Boost). Follow the Week 1–3 syllabus, drill the four exam domains, and practice with original study-group questions, flashcards, and weekly check-ins.</p>
+      <div class="course-overview" id="landing-overview" data-course-overview></div>
+      <ul class="showcase-points">
+        <li>3-week study group · Kickoff December 24, 2026</li>
+        <li>Google Skills Boost path with weekly pacing and discussion prompts</li>
+        <li>Exam domains, practice quiz, flashcards, and a collapsible study-group toolbar</li>
+      </ul>
+      <div class="landing-hero-actions">
+        <button type="button" class="btn btn-primary" data-platform="start-pretest">Take the Pre-Test</button>
+        <button type="button" class="btn btn-ghost" data-platform="explore-course">Open Course 1 hub</button>
+      </div>
+    </section>
+
+    <section class="card future-courses" aria-labelledby="future-title">
+      <p class="section-kicker">Growing hive</p>
+      <h2 id="future-title">More study groups can land here</h2>
+      <p class="section-copy">Aerameli is a multi-course platform. Course 1 is open now; later courses can join the catalog without changing how friends sign in, invite each other, or keep weekly notes.</p>
+    </section>
+  </section>
+
+  <div class="layout-shell hub-only" id="hub-shell">
     <div class="app-shell">
       <header class="hero">
         <p class="eyebrow" id="hero-kicker">3-week study group · Kickoff December 24, 2026</p>
@@ -40,6 +112,17 @@
         <dl class="fact-grid" id="fact-grid"></dl>
         <div class="callout" id="naming-callout"></div>
       </header>
+
+      <section class="course-overview-panel" aria-labelledby="course-overview-title">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Start here</p>
+            <h2 class="section-title" id="course-overview-title">Course 1 overview</h2>
+            <p class="section-copy">Take the baseline pre-test first, then follow the weekly Skills Boost plan. Official certification details, estimated hours, and the live prep call stay on this page.</p>
+          </div>
+        </div>
+        <div class="course-overview" id="course-overview" data-course-overview></div>
+      </section>
 
       <section class="progress-panel" aria-labelledby="progress-title">
         <div class="progress-head">
@@ -63,6 +146,7 @@
           <div class="metric"><span>Weekly milestones</span><strong id="metric-days">0 / 21</strong></div>
           <div class="metric"><span>Flashcards mastered</span><strong id="metric-cards">0 / 18</strong></div>
           <div class="metric"><span>Quiz score</span><strong id="metric-quiz">Not started</strong></div>
+          <div class="metric"><span>Baseline pre-test</span><strong id="metric-pretest">Not started</strong></div>
         </div>
         <div class="privacy-row">
           <p class="privacy-note">Browse freely. Sign in with Google or Apple to save progress, pick a study avatar, check in, and comment. We store only an opaque account id, nickname, avatar, progress, check-ins, and comments.</p>
@@ -190,9 +274,14 @@
     </aside>
   </div>
 
-  <div class="toolbar-backdrop" id="toolbar-backdrop" data-platform="close-toolbar" hidden></div>
+  <div class="toolbar-backdrop hub-only" id="toolbar-backdrop" data-platform="close-toolbar" hidden></div>
 
-  <nav class="bottom-nav" id="bottom-nav" aria-label="Course sections"></nav>
+  <nav class="bottom-nav hub-only" id="bottom-nav" aria-label="Course sections"></nav>
+
+  <footer class="site-footer">
+    <p>Aerameli · to make honey from air</p>
+    <a href="privacy.html">Privacy</a>
+  </footer>
 
   <div class="dialog-backdrop" id="reset-dialog" hidden>
     <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-copy">
@@ -201,6 +290,26 @@
       <div class="dialog-actions">
         <button type="button" class="btn btn-ghost" id="reset-cancel">Keep progress</button>
         <button type="button" class="btn btn-danger" id="reset-confirm">Reset my progress</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="dialog-backdrop" id="invite-dialog" hidden>
+    <div class="dialog invite-dialog" role="dialog" aria-modal="true" aria-labelledby="invite-dialog-title">
+      <h2 id="invite-dialog-title">Forward the invite</h2>
+      <p>Share Aerameli with a friend. Email stays on this device and only opens your mail app.</p>
+      <div class="invite-panel" data-invite-root>
+        <label for="invite-email-dialog">Friend's email <span class="optional-label">(optional)</span></label>
+        <input class="search-field invite-email" id="invite-email-dialog" type="email" maxlength="120" placeholder="friend@example.com" autocomplete="off" inputmode="email">
+        <div class="invite-actions">
+          <button type="button" class="btn btn-primary" data-platform="email-invite">Email Invite</button>
+          <button type="button" class="btn btn-ghost" data-platform="copy-invite-link">Copy Invite Link</button>
+          <button type="button" class="btn btn-ghost" data-platform="copy-invite-message">Copy Invite Message</button>
+        </div>
+        <p class="invite-feedback" role="status" aria-live="polite"></p>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-platform="close-invite">Close</button>
       </div>
     </div>
   </div>

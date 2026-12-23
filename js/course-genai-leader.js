@@ -33,6 +33,34 @@
       note: "This is the week-by-week path for this study group. Lessons are free with a Google account; some labs may require credits."
     },
 
+    overview: {
+      certificationUrl: "https://cloud.google.com/learn/certification/generative-ai-leader",
+      sampleQuestionsUrl: "https://forms.gle/soztS7Q74AXBncATA",
+      pretestQuestionIds: ["q1", "q2", "q6", "q7", "q12", "q13", "q17", "q18"],
+      studyHours: {
+        totalLabel: "13h 50m",
+        skillsLabel: "7h 45m",
+        prepLabel: "6h 5m",
+        note: "Skills Boost course time plus practice, review, a baseline pre-test, and one live prep call.",
+        weeks: [
+          { id: "week-1", label: "Week 1", skills: "3h 45m", prep: "1h 30m", total: "5h 15m" },
+          { id: "week-2", label: "Week 2", skills: "3h", prep: "1h 15m", total: "4h 15m" },
+          { id: "week-3", label: "Week 3", skills: "1h", prep: "2h", total: "3h" }
+        ],
+        extras: [
+          { label: "Baseline pre-test", total: "20m" },
+          { label: "Women & Wine", total: "1h" }
+        ]
+      },
+      prepCall: {
+        title: "Women & Wine",
+        date: "",
+        time: "",
+        timezone: "",
+        zoomUrl: ""
+      }
+    },
+
     weeks: [
       {
         id: "week-1",
@@ -243,6 +271,12 @@
             linkLabel: "Open sample questions"
           },
           {
+            id: "w3-prep-call",
+            kind: "prep-call",
+            title: "Women & Wine",
+            detail: "Join the live exam-prep session at the end of Week 3, right before the certification exam."
+          },
+          {
             id: "w3-exam-registration",
             title: "Exam Registration",
             detail: "Register or confirm your exam appointment in CertMetrics after you recheck the official exam guide.",
@@ -278,8 +312,8 @@
           {
             id: "w3-fri",
             when: "Friday",
-            title: "Light review + book or sit exam",
-            detail: "Keep review light. Book the exam or sit it if you are ready. Recheck the official exam guide first."
+            title: "Women & Wine, then book or sit",
+            detail: "Join Women & Wine at the end of Week 3, then book the exam or sit it if you are ready. Recheck the official exam guide first."
           },
           {
             id: "w3-weekend",

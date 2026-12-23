@@ -32,6 +32,7 @@
     metricDays: document.getElementById("metric-days"),
     metricCards: document.getElementById("metric-cards"),
     metricQuiz: document.getElementById("metric-quiz"),
+    metricPretest: document.getElementById("metric-pretest"),
     desktopNav: document.getElementById("desktop-nav"),
     bottomNav: document.getElementById("bottom-nav"),
     weekTabs: document.getElementById("week-tabs"),
@@ -62,6 +63,7 @@
     quizLocked: false,
     quizChoice: null,
     retryMode: false,
+    pretestMode: false,
     cardIndex: 0,
     cardFlipped: false,
     search: ""
@@ -81,8 +83,29 @@
         completed: false,
         score: 0,
         total: 0
+      },
+      pretest: {
+        answers: {},
+        completed: false,
+        score: 0,
+        total: 0
       }
     };
+  }
+
+  function sanitizeScoreBag(input, fallbackTotal) {
+    var bag = { answers: {}, completed: false, score: 0, total: fallbackTotal || 0 };
+    if (!input || typeof input !== "object") return bag;
+    var answers = {};
+    Object.keys(input.answers || {}).forEach(function (qid) {
+      var value = input.answers[qid];
+      if (Number.isInteger(value) && value >= 0 && value < 12) answers[qid] = value;
+    });
+    bag.answers = answers;
+    bag.completed = input.completed === true;
+    bag.total = Number.isInteger(input.total) && input.total >= 0 ? input.total : (fallbackTotal || 0);
+    bag.score = Number.isInteger(input.score) && input.score >= 0 ? input.score : 0;
+    return bag;
   }
 
   function loadState() {
@@ -98,7 +121,8 @@
         parts: sanitizeFlags(parsed.parts, partIds()),
         tasks: sanitizeFlags(parsed.tasks, taskIds()),
         mastered: sanitizeFlags(parsed.mastered, cardIds()),
-        quiz: sanitizeQuiz(parsed.quiz)
+        quiz: sanitizeQuiz(parsed.quiz),
+        pretest: sanitizeScoreBag(parsed.pretest, pretestQuestions().length)
       };
       if (loaded.courses["course-5"] && !loaded.parts["course-5-part-1"] && !loaded.parts["course-5-part-2"]) {
         loaded.parts["course-5-part-1"] = true;
@@ -221,6 +245,15 @@
     return data.quiz.filter(function (q) { return answers[q.id] === q.answer; }).length;
   }
 
+  function pretestQuestions() {
+    var ids = (data.overview && data.overview.pretestQuestionIds) || [];
+    return data.quiz.filter(function (q) { return ids.indexOf(q.id) !== -1; });
+  }
+
+  function pretestScoreFromAnswers(answers) {
+    return pretestQuestions().filter(function (q) { return answers[q.id] === q.answer; }).length;
+  }
+
   function quizPercent() {
     if (!state.quiz.completed && Object.keys(state.quiz.answers).length === 0) return 0;
     return Math.round((state.quiz.score / data.quiz.length) * 100);
@@ -331,6 +364,111 @@
     } else {
       els.metricQuiz.textContent = state.quiz.score + " / " + data.quiz.length;
     }
+    if (els.metricPretest) {
+      if (!state.pretest.completed && Object.keys(state.pretest.answers).length === 0) {
+        els.metricPretest.textContent = "Not started";
+      } else {
+        els.metricPretest.textContent = state.pretest.score + " / " + (state.pretest.total || pretestQuestions().length);
+      }
+    }
+  }
+
+  function overviewConfig() {
+    return data.overview || {};
+  }
+
+  function prepCallReady(call) {
+    return Boolean(
+      call &&
+      call.date &&
+      call.time &&
+      call.timezone &&
+      typeof call.zoomUrl === "string" &&
+      call.zoomUrl.indexOf("https://") === 0
+    );
+  }
+
+  function renderOverview() {
+    var overview = overviewConfig();
+    var hours = overview.studyHours || {};
+    var call = overview.prepCall || {};
+    document.querySelectorAll("[data-course-overview]").forEach(function (rootNode) {
+      clear(rootNode);
+
+      var cert = el("article", { className: "overview-card" }, [
+        el("p", { className: "section-kicker", text: "Official certification" }),
+        el("h3", { text: "Google Cloud Generative AI Leader" }),
+        el("p", { text: "Open the official certification page for exam format, domains, and registration steps." })
+      ]);
+      if (overview.certificationUrl) {
+        cert.appendChild(externalLink(overview.certificationUrl, "Open official certification page"));
+      }
+
+      var hoursCard = el("article", { className: "overview-card" }, [
+        el("p", { className: "section-kicker", text: "Estimated study hours" }),
+        el("h3", { text: "3-week Course 1 plan" }),
+        el("div", { className: "hours-badge", text: (hours.totalLabel || "TBA") + " total" }),
+        el("p", { text: hours.note || "" })
+      ]);
+      var hoursList = el("ul", { className: "hours-list" });
+      (hours.weeks || []).forEach(function (week) {
+        hoursList.appendChild(el("li", {
+          text: week.label + ": " + week.total + " · Skills Boost " + week.skills + " + practice/prep " + week.prep
+        }));
+      });
+      (hours.extras || []).forEach(function (extra) {
+        hoursList.appendChild(el("li", { text: extra.label + ": " + extra.total }));
+      });
+      if (hours.skillsLabel || hours.prepLabel) {
+        hoursList.appendChild(el("li", {
+          text: "Skills Boost " + (hours.skillsLabel || "") + " · Practice & prep " + (hours.prepLabel || "")
+        }));
+      }
+      hoursCard.appendChild(hoursList);
+
+      var zoom = el("article", { className: "overview-card" }, [
+        el("p", { className: "section-kicker", text: "End of Week 3 · before the exam" }),
+        el("h3", { text: call.title || "Women & Wine" }),
+        el("p", { text: "One live prep session at the end of Week 3, right before the certification exam." })
+      ]);
+      if (prepCallReady(call)) {
+        zoom.appendChild(el("p", { text: call.date + " · " + call.time + " · " + call.timezone }));
+        zoom.appendChild(externalLink(call.zoomUrl, "Join Zoom call"));
+      } else {
+        zoom.appendChild(el("p", { className: "tba-note", text: "Date & Zoom link TBA — coming soon" }));
+        zoom.appendChild(el("p", { text: "Christie will add the exact date, time, timezone, and Zoom link in the course data when they are set." }));
+      }
+
+      var pretest = el("article", { className: "overview-card" }, [
+        el("p", { className: "section-kicker", text: "Start here" }),
+        el("h3", { text: "Take the Pre-Test" }),
+        el("p", { text: "Take a short baseline diagnostic before Week 1. Your score is saved so you can compare it with the later practice quiz." })
+      ]);
+      if (state.pretest.completed) {
+        var compare = "Baseline: " + state.pretest.score + " / " + (state.pretest.total || pretestQuestions().length);
+        if (state.quiz.completed) {
+          compare += " · Later quiz: " + state.quiz.score + " / " + data.quiz.length;
+        }
+        pretest.appendChild(el("p", { className: "tba-note", text: compare }));
+      }
+      var pretestActions = el("div", { className: "overview-actions" });
+      pretestActions.appendChild(el("button", {
+        type: "button",
+        className: "btn btn-primary",
+        "data-action": "start-pretest",
+        "data-platform": "start-pretest",
+        text: state.pretest.completed ? "Retake Pre-Test" : "Take the Pre-Test"
+      }));
+      if (overview.sampleQuestionsUrl) {
+        pretestActions.appendChild(externalLink(overview.sampleQuestionsUrl, "Official sample questions"));
+      }
+      pretest.appendChild(pretestActions);
+
+      rootNode.appendChild(cert);
+      rootNode.appendChild(hoursCard);
+      rootNode.appendChild(zoom);
+      rootNode.appendChild(pretest);
+    });
   }
 
   function lessonDone(lesson) {
@@ -362,7 +500,38 @@
     ]);
   }
 
+  function renderPrepCallCard(task) {
+    var call = overviewConfig().prepCall || {};
+    var done = state.tasks[task.id] === true;
+    var card = el("article", { className: "lesson-card prep-call-card" + (done ? " is-done" : "") }, [
+      el("div", { className: "course-top" }, [
+        el("button", {
+          type: "button",
+          className: "check-btn",
+          "aria-pressed": done ? "true" : "false",
+          "aria-label": (done ? "Mark incomplete: " : "Mark complete: ") + (call.title || task.title),
+          "data-action": "toggle-task",
+          "data-id": task.id,
+          text: "✓"
+        }),
+        el("div", {}, [
+          el("p", { className: "day-when", text: "End of Week 3 · before the exam" }),
+          el("h3", { text: call.title || task.title }),
+          el("p", { text: task.detail })
+        ])
+      ])
+    ]);
+    if (prepCallReady(call)) {
+      card.appendChild(el("p", { className: "course-meta", text: call.date + " · " + call.time + " · " + call.timezone }));
+      card.appendChild(externalLink(call.zoomUrl, "Join Zoom call"));
+    } else {
+      card.appendChild(el("p", { className: "tba-note", text: "Date & Zoom link TBA — coming soon" }));
+    }
+    return card;
+  }
+
   function renderTaskCard(task) {
+    if (task.kind === "prep-call") return renderPrepCallCard(task);
     var done = state.tasks[task.id] === true;
     return el("article", { className: "lesson-card" + (done ? " is-done" : "") }, [
       el("div", { className: "course-top" }, [
@@ -543,6 +712,13 @@
   }
 
   function filteredQuiz() {
+    if (ui.pretestMode) {
+      var pretestPool = pretestQuestions();
+      if (!ui.retryMode) return pretestPool;
+      return pretestPool.filter(function (q) {
+        return state.pretest.answers[q.id] !== undefined && state.pretest.answers[q.id] !== q.answer;
+      });
+    }
     var pool = data.quiz.filter(function (q) {
       return ui.quizFilter === "all" || q.domain === ui.quizFilter;
     });
@@ -550,6 +726,10 @@
     return pool.filter(function (q) {
       return state.quiz.answers[q.id] !== undefined && state.quiz.answers[q.id] !== q.answer;
     });
+  }
+
+  function activeScoreBag() {
+    return ui.pretestMode ? state.pretest : state.quiz;
   }
 
   function domainLabel(id) {
@@ -573,8 +753,17 @@
 
   function renderQuiz() {
     renderQuizFilters();
+    if (els.quizFilters) els.quizFilters.hidden = ui.pretestMode;
     clear(els.quizPanel);
     var questions = filteredQuiz();
+    var bag = activeScoreBag();
+
+    if (ui.pretestMode) {
+      els.quizPanel.appendChild(el("div", { className: "pretest-banner" }, [
+        el("strong", { text: "Baseline Pre-Test" }),
+        el("p", { text: "Eight original study-group questions, two from each exam domain. This is a starting snapshot, not an official Google exam." })
+      ]));
+    }
 
     if (ui.retryMode && questions.length === 0) {
       els.quizPanel.appendChild(el("div", { className: "score-box" }, [
@@ -591,11 +780,17 @@
     }
 
     if (ui.quizIndex >= questions.length) {
-      var correct = questions.filter(function (q) { return state.quiz.answers[q.id] === q.answer; }).length;
+      var correct = questions.filter(function (q) { return bag.answers[q.id] === q.answer; }).length;
+      var summaryCopy = ui.pretestMode
+        ? "Baseline saved. After Week 3, compare this score with the full practice quiz."
+        : "Study-group practice score for this set. Official sample questions live in Resources.";
+      if (!ui.pretestMode && state.pretest.completed) {
+        summaryCopy = "Later quiz: " + correct + " / " + questions.length + ". Baseline pre-test: " + state.pretest.score + " / " + (state.pretest.total || pretestQuestions().length) + ".";
+      }
       els.quizPanel.appendChild(el("div", { className: "score-box" }, [
-        el("p", { className: "section-kicker", text: ui.retryMode ? "Retry summary" : "Score summary" }),
+        el("p", { className: "section-kicker", text: ui.pretestMode ? "Baseline score" : (ui.retryMode ? "Retry summary" : "Score summary") }),
         el("strong", { text: correct + " / " + questions.length }),
-        el("p", { text: "Study-group practice score for this set. Official sample questions live in Resources." })
+        el("p", { text: summaryCopy })
       ]));
       els.quizPanel.appendChild(quizActionRow(true));
       return;
@@ -753,8 +948,20 @@
     });
   }
 
+  function startPretest() {
+    ui.pretestMode = true;
+    ui.quizFilter = "all";
+    ui.quizIndex = 0;
+    ui.quizLocked = false;
+    ui.quizChoice = null;
+    ui.retryMode = false;
+    renderQuiz();
+    showView("quiz", true);
+  }
+
   function renderAll() {
     renderFacts();
+    renderOverview();
     renderNav();
     renderProgress();
     renderWeeks();
@@ -777,6 +984,10 @@
     var action = target.getAttribute("data-action");
 
     if (action === "view") {
+      if (target.getAttribute("data-view") === "quiz") {
+        ui.pretestMode = false;
+        renderQuiz();
+      }
       showView(target.getAttribute("data-view"), true);
       return;
     }
@@ -821,10 +1032,15 @@
       renderWeeks();
       return;
     }
+    if (action === "start-pretest") {
+      startPretest();
+      return;
+    }
     if (action === "jump-practice") {
       var nextView = target.getAttribute("data-jump-view");
       var filter = target.getAttribute("data-filter");
       if (nextView === "quiz") {
+        ui.pretestMode = false;
         ui.quizFilter = filter || "all";
         ui.quizIndex = 0;
         ui.quizLocked = false;
@@ -836,6 +1052,7 @@
       return;
     }
     if (action === "quiz-filter") {
+      ui.pretestMode = false;
       ui.quizFilter = target.getAttribute("data-filter");
       ui.quizIndex = 0;
       ui.quizLocked = false;
@@ -848,11 +1065,17 @@
       var questions = filteredQuiz();
       var question = questions[ui.quizIndex];
       if (!question) return;
+      var bag = activeScoreBag();
       ui.quizChoice = Number(target.getAttribute("data-index"));
       ui.quizLocked = true;
-      state.quiz.answers[question.id] = ui.quizChoice;
-      state.quiz.score = scoreFromAnswers(state.quiz.answers);
-      state.quiz.total = data.quiz.length;
+      bag.answers[question.id] = ui.quizChoice;
+      if (ui.pretestMode) {
+        state.pretest.score = pretestScoreFromAnswers(state.pretest.answers);
+        state.pretest.total = pretestQuestions().length;
+      } else {
+        state.quiz.score = scoreFromAnswers(state.quiz.answers);
+        state.quiz.total = data.quiz.length;
+      }
       persistAndRefresh();
       renderQuiz();
       return;
@@ -863,27 +1086,39 @@
       ui.quizChoice = null;
       var remaining = filteredQuiz();
       if (ui.quizIndex >= remaining.length) {
-        state.quiz.completed = true;
-        state.quiz.score = scoreFromAnswers(state.quiz.answers);
+        if (ui.pretestMode) {
+          state.pretest.completed = true;
+          state.pretest.score = pretestScoreFromAnswers(state.pretest.answers);
+          state.pretest.total = pretestQuestions().length;
+        } else {
+          state.quiz.completed = true;
+          state.quiz.score = scoreFromAnswers(state.quiz.answers);
+        }
         persistAndRefresh();
+        renderOverview();
       }
       renderQuiz();
       return;
     }
     if (action === "quiz-restart") {
-      var restartPool = data.quiz.filter(function (q) {
-        return ui.quizFilter === "all" || q.domain === ui.quizFilter;
-      });
-      restartPool.forEach(function (q) {
-        delete state.quiz.answers[q.id];
-      });
-      state.quiz.score = scoreFromAnswers(state.quiz.answers);
-      state.quiz.completed = Object.keys(state.quiz.answers).length === data.quiz.length;
+      if (ui.pretestMode) {
+        state.pretest = { answers: {}, completed: false, score: 0, total: pretestQuestions().length };
+      } else {
+        var restartPool = data.quiz.filter(function (q) {
+          return ui.quizFilter === "all" || q.domain === ui.quizFilter;
+        });
+        restartPool.forEach(function (q) {
+          delete state.quiz.answers[q.id];
+        });
+        state.quiz.score = scoreFromAnswers(state.quiz.answers);
+        state.quiz.completed = Object.keys(state.quiz.answers).length === data.quiz.length;
+      }
       persistAndRefresh();
       ui.retryMode = false;
       ui.quizIndex = 0;
       ui.quizLocked = false;
       ui.quizChoice = null;
+      renderOverview();
       renderQuiz();
       return;
     }
@@ -946,6 +1181,7 @@
     ui.retryMode = false;
     ui.cardIndex = 0;
     ui.cardFlipped = false;
+    ui.pretestMode = false;
     try { localStorage.removeItem(data.meta.storageKey); } catch (err) {}
     saveState();
     closeReset();
@@ -996,6 +1232,9 @@
     setWeek: function (weekId) {
       ui.weekId = weekId;
       if (started) renderWeeks();
+    },
+    startPretest: function () {
+      if (started) startPretest();
     }
   };
 })(window);
