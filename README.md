@@ -4,6 +4,8 @@
 
 Signed-out visitors land on a welcome page with federated Google sign-in, an optional Apple button when configured, Course 1 preview, and invite tools. The brand header returns to that landing page at any time.
 
+Course 1 highlights the official certification page, estimated study hours, a configurable Live Prep Zoom Call (`date`, `time`, `timezone`, `zoomUrl` in the course data), and a Start Here baseline pre-test.
+
 ## Local preview
 
 ```bash

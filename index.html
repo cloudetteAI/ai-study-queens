@@ -84,12 +84,16 @@
       <p class="section-kicker">Now studying</p>
       <h2 id="course1-title">Course 1: Google Cloud Generative AI Leader</h2>
       <p class="section-copy">The learning track is <strong>Google Skills Boost</strong> (Google Skills, formerly Cloud Skills Boost). Follow the Week 1–3 syllabus, drill the four exam domains, and practice with original study-group questions, flashcards, and weekly check-ins.</p>
+      <div class="course-overview" id="landing-overview" data-course-overview></div>
       <ul class="showcase-points">
         <li>3-week study group · Kickoff December 24, 2026</li>
         <li>Google Skills Boost path with weekly pacing and discussion prompts</li>
         <li>Exam domains, practice quiz, flashcards, and a collapsible study-group toolbar</li>
       </ul>
-      <button type="button" class="btn btn-primary" data-platform="explore-course">Open Course 1 hub</button>
+      <div class="landing-hero-actions">
+        <button type="button" class="btn btn-primary" data-platform="start-pretest">Take the Pre-Test</button>
+        <button type="button" class="btn btn-ghost" data-platform="explore-course">Open Course 1 hub</button>
+      </div>
     </section>
 
     <section class="card future-courses" aria-labelledby="future-title">
@@ -108,6 +112,17 @@
         <dl class="fact-grid" id="fact-grid"></dl>
         <div class="callout" id="naming-callout"></div>
       </header>
+
+      <section class="course-overview-panel" aria-labelledby="course-overview-title">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Start here</p>
+            <h2 class="section-title" id="course-overview-title">Course 1 overview</h2>
+            <p class="section-copy">Take the baseline pre-test first, then follow the weekly Skills Boost plan. Official certification details, estimated hours, and the live prep call stay on this page.</p>
+          </div>
+        </div>
+        <div class="course-overview" id="course-overview" data-course-overview></div>
+      </section>
 
       <section class="progress-panel" aria-labelledby="progress-title">
         <div class="progress-head">
@@ -131,6 +146,7 @@
           <div class="metric"><span>Weekly milestones</span><strong id="metric-days">0 / 21</strong></div>
           <div class="metric"><span>Flashcards mastered</span><strong id="metric-cards">0 / 18</strong></div>
           <div class="metric"><span>Quiz score</span><strong id="metric-quiz">Not started</strong></div>
+          <div class="metric"><span>Baseline pre-test</span><strong id="metric-pretest">Not started</strong></div>
         </div>
         <div class="privacy-row">
           <p class="privacy-note">Browse freely. Sign in with Google or Apple to save progress, pick a study avatar, check in, and comment. We store only an opaque account id, nickname, avatar, progress, check-ins, and comments.</p>

@@ -678,6 +678,10 @@
     if (action === "sign-out") signOut();
     if (action === "show-landing") showLanding();
     if (action === "explore-course") showHub();
+    if (action === "start-pretest") {
+      showHub();
+      if (root.CourseApp && root.CourseApp.startPretest) root.CourseApp.startPretest();
+    }
     if (action === "open-invite") openInvite();
     if (action === "close-invite") closeInvite();
     if (action === "email-invite") sendEmailInvite(target);
@@ -788,8 +792,12 @@
 
   async function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(text);
-      return;
+      try {
+        await navigator.clipboard.writeText(text);
+        return;
+      } catch (err) {
+        /* Fall through to a selection-based copy when clipboard permission is blocked. */
+      }
     }
     var area = document.createElement("textarea");
     area.value = text;
@@ -797,8 +805,9 @@
     area.className = "offscreen-copy";
     document.body.appendChild(area);
     area.select();
-    document.execCommand("copy");
+    var copied = document.execCommand("copy");
     document.body.removeChild(area);
+    if (!copied) throw new Error("copy failed");
   }
 
   async function copyInviteLink(target) {

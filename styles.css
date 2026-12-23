@@ -306,6 +306,12 @@ a {
   margin-top: 14px;
 }
 
+@media (max-width: 759px) {
+  .metric-grid .metric:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
 .metric {
   background: var(--cream);
   border: 1px solid var(--line);
@@ -725,6 +731,10 @@ a {
   margin-bottom: 12px;
 }
 
+.chip-row[hidden] {
+  display: none !important;
+}
+
 .chip {
   padding: 0 14px;
   border-radius: 999px;
@@ -992,7 +1002,15 @@ a {
   }
 
   .metric-grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .metric-grid .metric:last-child {
+    grid-column: auto;
+  }
+
+  .course-overview {
+    grid-template-columns: 1fr 1fr;
   }
 
   .desktop-nav {
@@ -1416,10 +1434,84 @@ a {
 }
 
 .course-showcase,
-.future-courses {
+.future-courses,
+.course-overview-panel {
   position: relative;
   overflow: hidden;
   margin-top: 16px;
+}
+
+.course-overview-panel {
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.course-overview {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.overview-card {
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px;
+}
+
+.overview-card h3 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+}
+
+.overview-card p,
+.hours-list {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.hours-badge {
+  display: inline-flex;
+  align-items: center;
+  margin: 8px 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--teal-soft);
+  color: var(--honey-deep);
+  font-weight: 800;
+}
+
+.hours-list {
+  padding-left: 1.15rem;
+}
+
+.hours-list li + li {
+  margin-top: 4px;
+}
+
+.overview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.tba-note {
+  margin-top: 8px;
+  font-weight: 800;
+  color: var(--honey-deep);
+}
+
+.pretest-banner {
+  margin-bottom: 12px;
+  background: #fff6dc;
+  border: 1px solid #e8d08a;
+  color: #6b4a16;
+  border-radius: 18px;
+  padding: 12px 14px;
 }
 
 .showcase-points {
@@ -1459,6 +1551,18 @@ body.is-hub .landing-view {
 @media (min-width: 1100px) {
   body.is-hub {
     padding-right: 380px;
+  }
+
+  body.is-hub .platform-top {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  body.is-hub .auth-actions .btn,
+  body.is-hub .invite-toggle,
+  body.is-hub .course-chip {
+    padding: 0 12px;
+    font-size: 0.9rem;
   }
 
   .layout-shell {

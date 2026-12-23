@@ -43,13 +43,20 @@ describe("study group API handlers", () => {
         avatarId: "owl",
         accentColor: "teal",
         courseId: "genai-leader",
-        progress: { days: { "w1-mon": true }, quiz: { answers: { q1: 1 }, completed: false, score: 1, total: 18 } }
+        progress: {
+          days: { "w1-mon": true },
+          quiz: { answers: { q1: 1 }, completed: false, score: 1, total: 18 },
+          pretest: { answers: { q1: 1, q6: 0 }, completed: true, score: 5, total: 8 }
+        }
       }
     });
     assert.equal(saved.status, 200);
     assert.equal(saved.body.profile.sub, "user-aaa");
     assert.equal(saved.body.profile.nickname, "Cloud Owl");
     assert.equal(saved.body.progress.days["w1-mon"], true);
+    assert.equal(saved.body.progress.pretest.completed, true);
+    assert.equal(saved.body.progress.pretest.score, 5);
+    assert.equal(saved.body.progress.pretest.total, 8);
 
     const rejected = await invoke(handler, {
       method: "PUT",

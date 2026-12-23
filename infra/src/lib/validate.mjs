@@ -70,6 +70,12 @@ export function sanitizeProgress(input) {
       completed: false,
       score: 0,
       total: 0
+    },
+    pretest: {
+      answers: {},
+      completed: false,
+      score: 0,
+      total: 0
     }
   };
   if (!input || typeof input !== "object") return progress;
@@ -78,7 +84,19 @@ export function sanitizeProgress(input) {
   progress.parts = sanitizeFlagMap(input.parts);
   progress.tasks = sanitizeFlagMap(input.tasks);
   progress.mastered = sanitizeFlagMap(input.mastered);
-  const quiz = input.quiz && typeof input.quiz === "object" ? input.quiz : {};
+  progress.quiz = sanitizeScoreBag(input.quiz);
+  progress.pretest = sanitizeScoreBag(input.pretest);
+  return progress;
+}
+
+function sanitizeScoreBag(input) {
+  const bag = {
+    answers: {},
+    completed: false,
+    score: 0,
+    total: 0
+  };
+  const quiz = input && typeof input === "object" ? input : {};
   const answers = {};
   if (quiz.answers && typeof quiz.answers === "object") {
     Object.keys(quiz.answers).forEach((qid) => {
@@ -88,11 +106,11 @@ export function sanitizeProgress(input) {
       }
     });
   }
-  progress.quiz.answers = answers;
-  progress.quiz.completed = quiz.completed === true;
-  progress.quiz.total = Number.isInteger(quiz.total) && quiz.total >= 0 && quiz.total <= 200 ? quiz.total : 0;
-  progress.quiz.score = Number.isInteger(quiz.score) && quiz.score >= 0 && quiz.score <= 200 ? quiz.score : 0;
-  return progress;
+  bag.answers = answers;
+  bag.completed = quiz.completed === true;
+  bag.total = Number.isInteger(quiz.total) && quiz.total >= 0 && quiz.total <= 200 ? quiz.total : 0;
+  bag.score = Number.isInteger(quiz.score) && quiz.score >= 0 && quiz.score <= 200 ? quiz.score : 0;
+  return bag;
 }
 
 export function defaultProfile(sub) {

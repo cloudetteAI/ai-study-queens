@@ -33,6 +33,34 @@
       note: "This is the week-by-week path for this study group. Lessons are free with a Google account; some labs may require credits."
     },
 
+    overview: {
+      certificationUrl: "https://cloud.google.com/learn/certification/generative-ai-leader",
+      sampleQuestionsUrl: "https://forms.gle/soztS7Q74AXBncATA",
+      pretestQuestionIds: ["q1", "q2", "q6", "q7", "q12", "q13", "q17", "q18"],
+      studyHours: {
+        totalLabel: "13h 50m",
+        skillsLabel: "7h 45m",
+        prepLabel: "6h 5m",
+        note: "Skills Boost course time plus practice, review, a baseline pre-test, and one live prep call.",
+        weeks: [
+          { id: "week-1", label: "Week 1", skills: "3h 45m", prep: "1h 30m", total: "5h 15m" },
+          { id: "week-2", label: "Week 2", skills: "3h", prep: "1h 15m", total: "4h 15m" },
+          { id: "week-3", label: "Week 3", skills: "1h", prep: "2h", total: "3h" }
+        ],
+        extras: [
+          { label: "Baseline pre-test", total: "20m" },
+          { label: "Live prep Zoom call", total: "1h" }
+        ]
+      },
+      prepCall: {
+        title: "Live Prep Zoom Call",
+        date: "",
+        time: "",
+        timezone: "",
+        zoomUrl: ""
+      }
+    },
+
     weeks: [
       {
         id: "week-1",
