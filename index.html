@@ -1,696 +1,147 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Personal Values Checklist • Clickable Edition</title>
-<style>
-  :root {
-    --bg-page: #f8fafc;
-    --card-bg: #ffffff;
-    --text-primary: #0f172a;
-    --text-muted: #64748b;
-    --border-subtle: #cbd5e1;
-    --v-color: #15803d;
-    --q-color: #b45309;
-    --n-color: #475569;
-  }
-  *, *::before, *::after {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", -system-ui, sans-serif;
-    background-color: var(--bg-page);
-    color: var(--text-primary);
-    margin: 0;
-    padding: 14px 12px 120px 12px;
-    -webkit-font-smoothing: antialiased;
-  }
-  .app-header {
-    background: #0f172a;
-    color: #ffffff;
-    padding: 18px 16px;
-    border-radius: 14px;
-    margin-bottom: 12px;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.15);
-  }
-  .app-header h1 {
-    font-size: 19px;
-    font-weight: 700;
-    letter-spacing: -0.2px;
-    margin: 0 0 4px 0;
-  }
-  .app-header p {
-    font-size: 13px;
-    color: #94a3b8;
-    margin: 0;
-    line-height: 1.35;
-  }
-  .sticky-bar {
-    position: sticky;
-    top: 10px;
-    z-index: 40;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--border-subtle);
-    border-radius: 12px;
-    padding: 8px 14px;
-    margin-bottom: 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
-  }
-  .v-limit-badge {
-    font-size: 13px;
-    font-weight: 800;
-    padding: 5px 12px;
-    border-radius: 20px;
-    background: #dcfce7;
-    color: var(--v-color);
-    border: 1px solid #86efac;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-  }
-  .v-limit-badge.limit-reached {
-    background: #fef08a;
-    color: #854d0e;
-    border-color: #facc15;
-  }
-  .counts-group {
-    display: flex;
-    gap: 6px;
-  }
-  .count-pill {
-    font-size: 12px;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 20px;
-  }
-  .pill-q { background: #fef3c7; color: var(--q-color); }
-  .pill-n { background: #e2e8f0; color: var(--n-color); }
-
-  /* Fully Selectable Value Card */
-  .value-card {
-    background: var(--card-bg);
-    border: 2px solid var(--border-subtle);
-    border-radius: 14px;
-    padding: 14px;
-    margin-bottom: 12px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    transition: all 0.15s ease;
-    cursor: pointer;
-  }
-  .value-card:active {
-    transform: scale(0.99);
-  }
-  .value-card.card-selected-v {
-    border-color: #16a34a;
-    background: #f0fdf4;
-    box-shadow: 0 3px 10px rgba(22, 163, 74, 0.15);
-  }
-  .value-card.card-selected-q {
-    border-color: #d97706;
-    background: #fffbeb;
-    box-shadow: 0 3px 10px rgba(217, 119, 6, 0.15);
-  }
-  .value-card.card-selected-n {
-    border-color: #64748b;
-    background: #f1f5f9;
-    box-shadow: 0 3px 10px rgba(100, 116, 139, 0.15);
-  }
-
-  .card-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 5px;
-  }
-  .title-area {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-  }
-  .val-num {
-    font-size: 13px;
-    font-weight: 800;
-    color: #94a3b8;
-  }
-  .val-title {
-    font-size: 16.5px;
-    font-weight: 700;
-    color: var(--text-primary);
-  }
-  .status-tag {
-    font-size: 11px;
-    font-weight: 800;
-    padding: 3px 8px;
-    border-radius: 6px;
-    text-transform: uppercase;
-    display: none;
-  }
-  .tag-v { display: inline-block; background: #15803d; color: #fff; }
-  .tag-q { display: inline-block; background: #b45309; color: #fff; }
-  .tag-n { display: inline-block; background: #475569; color: #fff; }
-
-  .val-desc {
-    font-size: 13.5px;
-    color: #475569;
-    line-height: 1.35;
-    margin-bottom: 12px;
-  }
-
-  /* Explicit Option Selector Pills */
-  .button-group {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 8px;
-  }
-  .choice-box {
-    font: inherit;
-    border: 1.8px solid var(--border-subtle);
-    background: #ffffff;
-    padding: 10px 4px;
-    border-radius: 10px;
-    text-align: center;
-    cursor: pointer;
-    user-select: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.12s ease;
-  }
-  .choice-box:active {
-    transform: scale(0.95);
-  }
-  .box-letter {
-    font-size: 17px;
-    font-weight: 800;
-    line-height: 1;
-    margin-bottom: 2px;
-  }
-  .box-label {
-    font-size: 11px;
-    font-weight: 600;
-  }
-
-  .box-v { color: var(--v-color); }
-  .box-q { color: var(--q-color); }
-  .box-n { color: var(--n-color); }
-
-  .choice-box.selected-v {
-    background: #15803d;
-    border-color: #15803d;
-    color: #ffffff;
-    box-shadow: 0 4px 10px rgba(21, 128, 61, 0.35);
-  }
-  .choice-box.selected-q {
-    background: #b45309;
-    border-color: #b45309;
-    color: #ffffff;
-    box-shadow: 0 4px 10px rgba(180, 83, 9, 0.35);
-  }
-  .choice-box.selected-n {
-    background: #475569;
-    border-color: #475569;
-    color: #ffffff;
-    box-shadow: 0 4px 10px rgba(71, 85, 105, 0.35);
-  }
-
-  .custom-field {
-    width: 100%;
-    padding: 8px 10px;
-    border: 1.5px solid var(--border-subtle);
-    border-radius: 8px;
-    font-size: 13.5px;
-    margin-bottom: 8px;
-    background: #f8fafc;
-  }
-
-  /* Sticky Footer */
-  .footer-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 12px)) 14px;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-top: 1px solid var(--border-subtle);
-    display: flex;
-    gap: 10px;
-    z-index: 50;
-  }
-  .footer-btn {
-    flex: 1;
-    border-radius: 12px;
-    padding: 14px 10px;
-    font-size: 15px;
-    font-weight: 700;
-    border: none;
-    cursor: pointer;
-    text-align: center;
-  }
-  .btn-export {
-    background: #0f172a;
-    color: #ffffff;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
-  }
-  .btn-reset {
-    flex: 0.35;
-    background: #f1f5f9;
-    color: #475569;
-    border: 1px solid var(--border-subtle);
-  }
-
-  /* Swap Modal Overlay */
-  .modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(15, 23, 42, 0.65);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    z-index: 100;
-    display: none;
-    align-items: flex-end;
-  }
-  .modal-sheet {
-    background: #ffffff;
-    border-radius: 20px 20px 0 0;
-    width: 100%;
-    max-height: 85vh;
-    padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 14px)) 16px;
-    box-shadow: 0 -8px 24px rgba(0,0,0,0.2);
-    overflow-y: auto;
-    animation: slideUp 0.25s ease-out;
-  }
-  @keyframes slideUp {
-    from { transform: translateY(100%); }
-    to { transform: translateY(0); }
-  }
-  .sheet-header {
-    text-align: center;
-    margin-bottom: 16px;
-    border-bottom: 1px solid #e2e8f0;
-    padding-bottom: 12px;
-  }
-  .sheet-title {
-    font-size: 17px;
-    font-weight: 800;
-    color: #0f172a;
-    margin: 0 0 4px 0;
-  }
-  .sheet-subtitle {
-    font-size: 13px;
-    color: #64748b;
-    margin: 0;
-    line-height: 1.4;
-  }
-  .candidate-banner {
-    background: #f0fdf4;
-    border: 1.5px solid #86efac;
-    border-radius: 10px;
-    padding: 10px 12px;
-    margin-bottom: 14px;
-    font-size: 13px;
-    color: #166534;
-  }
-  .swap-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-bottom: 16px;
-  }
-  .swap-item {
-    background: #f8fafc;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 12px;
-    padding: 12px 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    cursor: pointer;
-  }
-  .swap-item:active {
-    background: #fee2e2;
-    border-color: #ef4444;
-  }
-  .swap-info-title {
-    font-size: 15px;
-    font-weight: 700;
-    color: #0f172a;
-  }
-  .swap-info-desc {
-    font-size: 11.5px;
-    color: #64748b;
-    margin-top: 2px;
-  }
-  .swap-btn-label {
-    background: #ffffff;
-    border: 1.5px solid #ef4444;
-    color: #dc2626;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 6px 12px;
-    border-radius: 8px;
-    white-space: nowrap;
-    margin-left: 10px;
-  }
-  .sheet-cancel {
-    background: #f1f5f9;
-    border: 1px solid #cbd5e1;
-    color: #475569;
-    width: 100%;
-    padding: 13px;
-    font-size: 14px;
-    font-weight: 700;
-    border-radius: 10px;
-    cursor: pointer;
-  }
-
-  @media print {
-    .sticky-bar, .footer-nav, .modal-overlay { display: none !important; }
-    body { padding: 0; background: #fff; }
-    .value-card { break-inside: avoid; border: 1px solid #cbd5e1 !important; box-shadow: none; margin-bottom: 8px; }
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self';">
+  <meta name="referrer" content="no-referrer">
+  <title>Generative AI Leader Study Course</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to course content</a>
 
-<div class="app-header">
-  <h1>Personal Values Checklist</h1>
-  <p>Tap any card to select as Very Important (V), or select Q / N. Limit of 5 "V" priorities with instant swap.</p>
-</div>
+  <div class="app-shell">
+    <header class="hero">
+      <p class="eyebrow" id="hero-kicker">3-week study group · Kickoff December 24, 2026</p>
+      <h1>Generative AI Leader Study Course</h1>
+      <p class="hero-lead">A mobile-first study companion for the Google Cloud Generative AI Leader exam. Track the 3-week plan, drill the four domains, and practice with original study-group questions.</p>
+      <dl class="fact-grid" id="fact-grid"></dl>
+      <div class="callout" id="naming-callout"></div>
+    </header>
 
-<div class="sticky-bar">
-  <div class="v-limit-badge" id="v-badge">V: 0 / 5 Max</div>
-  <div class="counts-group">
-    <div class="count-pill pill-q" id="stat-q">Q: 0</div>
-    <div class="count-pill pill-n" id="stat-n">N: 0</div>
-  </div>
-</div>
-
-<div id="values-list"></div>
-
-<div class="footer-nav">
-  <button class="footer-btn btn-reset" onclick="resetAll()">Reset</button>
-  <button class="footer-btn btn-export" onclick="window.print()">Export to PDF</button>
-</div>
-
-<!-- Bottom Sheet Modal for Swapping V items -->
-<div class="modal-overlay" id="swap-modal">
-  <div class="modal-sheet">
-    <div class="sheet-header">
-      <div class="sheet-title">5 "Very Important" Limit Reached</div>
-      <div class="sheet-subtitle">Select which value to demote to <strong>Quite Important (Q)</strong> so the new value can be added.</div>
-    </div>
-    <div class="candidate-banner" id="candidate-banner">
-      Adding: <strong id="candidate-name"></strong>
-    </div>
-    <div class="swap-list" id="swap-list"></div>
-    <button class="sheet-cancel" onclick="closeSwapModal()">Keep Current 5 (Cancel)</button>
-  </div>
-</div>
-
-<div id="top5-panel" style="max-width:900px;margin:16px auto;padding:16px 20px;border-radius:14px;background:#fff7e6;border:2px solid #f0b429;font-family:inherit">
-  <div style="font-weight:800;font-size:1.1em;margin-bottom:8px">My Top 5 Values</div>
-  <ol id="top5-list" style="margin:0;padding-left:22px"></ol>
-  <div id="save-note" style="font-size:.8em;color:#777;margin-top:8px">Saved automatically on this device.</div>
-</div>
-<script>
-  // [name, description] — trusted constants, rendered once via innerHTML below.
-  const VALUES = [
-    ["Acceptance", "to be open to and accepting of myself, others, life etc"],
-    ["Adventure", "to be adventurous; to actively seek, create, or explore novel or stimulating experiences"],
-    ["Assertiveness", "to respectfully stand up for my rights and request what I want"],
-    ["Authenticity", "to be authentic, genuine, real; to be true to myself"],
-    ["Beauty", "to appreciate, create, nurture or cultivate beauty in myself, others, the environment etc"],
-    ["Caring", "to be caring towards myself, others, the environment etc"],
-    ["Challenge", "to keep challenging myself to grow, learn, improve"],
-    ["Compassion", "to act with kindness towards those who are suffering"],
-    ["Connection", "to engage fully in whatever I am doing, and be fully present with others"],
-    ["Contribution", "to contribute, help, assist, or make a positive difference to myself or others"],
-    ["Conformity", "to be respectful and obedient of rules and obligations"],
-    ["Cooperation", "to be cooperative and collaborative with others"],
-    ["Courage", "to be courageous or brave; to persist in the face of fear, threat, or difficulty"],
-    ["Creativity", "to be creative or innovative"],
-    ["Curiosity", "to be curious, open-minded and interested; to explore and discover"],
-    ["Encouragement", "to encourage and reward behaviour that I value in myself or others"],
-    ["Equality", "to treat others as equal to myself, and vice-versa"],
-    ["Excitement", "to seek, create and engage in activities that are exciting, stimulating or thrilling"],
-    ["Fairness", "to be fair to myself or others"],
-    ["Fitness", "to maintain or improve my fitness; to look after my physical and mental health and wellbeing"],
-    ["Flexibility", "to adjust and adapt readily to changing circumstances"],
-    ["Freedom", "to live freely; to choose how I live and behave, or help others do likewise"],
-    ["Friendliness", "to be friendly, companionable, or agreeable towards others"],
-    ["Forgiveness", "to be forgiving towards myself or others"],
-    ["Fun", "to be fun-loving; to seek, create, and engage in fun-filled activities"],
-    ["Generosity", "to be generous, sharing and giving, to myself or others"],
-    ["Gratitude", "to be grateful for and appreciative of the positive aspects of myself, others and life"],
-    ["Honesty", "to be honest, truthful, and sincere with myself and others"],
-    ["Humour", "to see and appreciate the humorous side of life"],
-    ["Humility", "to be humble or modest; to let my achievements speak for themselves"],
-    ["Industry", "to be industrious, hard-working, dedicated"],
-    ["Independence", "to be self-supportive, and choose my own way of doing things"],
-    ["Intimacy", "to open up, reveal, and share myself -- emotionally or physically \u2013 in my close personal relationships"],
-    ["Justice", "to uphold justice and fairness"],
-    ["Kindness", "to be kind, compassionate, considerate, nurturing or caring towards myself or others"],
-    ["Love", "to act lovingly or affectionately towards myself or others"],
-    ["Mindfulness", "to be conscious of, open to, and curious about my here-and-now experience"],
-    ["Order", "to be orderly and organized"],
-    ["Open-mindedness", "to think things through, see things from other\u2019s points of view, and weigh evidence fairly"],
-    ["Patience", "to wait calmly for what I want"],
-    ["Persistence", "to continue resolutely, despite problems or difficulties"],
-    ["Pleasure", "to create and give pleasure to myself or others"],
-    ["Power", "to strongly influence or wield authority over others, e.g. taking charge, leading, organizing"],
-    ["Reciprocity", "to build relationships in which there is a fair balance of giving and taking"],
-    ["Respect", "to be respectful towards myself or others; to be polite, considerate and show positive regard"],
-    ["Responsibility", "to be responsible and accountable for my actions"],
-    ["Romance", "to be romantic; to display and express love or strong affection"],
-    ["Safety", "to secure, protect, or ensure safety of myself or others"],
-    ["Self-awareness", "to be aware of my own thoughts, feelings and actions"],
-    ["Self-care", "to look after my health and wellbeing, and get my needs met"],
-    ["Self-development", "to keep growing, advancing or improving in knowledge, skills, character, or life experience"],
-    ["Self-control", "to act in accordance with my own ideals"],
-    ["Sensuality", "to create, explore and enjoy experiences that stimulate the five senses"],
-    ["Sexuality", "to explore or express my sexuality"],
-    ["Spirituality", "to connect with things bigger than myself"],
-    ["Skilfulness", "to continually practice and improve my skills, and apply myself fully when using them"],
-    ["Supportiveness", "to be supportive, helpful, encouraging, and available to myself or others"],
-    ["Trust", "to be trustworthy; to be loyal, faithful, sincere, and reliable"]
-  ];
-  const CUSTOM_COUNT = 2;
-  const TOTAL = VALUES.length + CUSTOM_COUNT;
-  const V_LIMIT = 5;
-  const LETTERS = ['V', 'Q', 'N'];
-  const LABEL = { V: 'Very', Q: 'Quite', N: 'Not' };
-  const STORE_KEY = 'valuesChecklist.v1';
-
-  const selections = {};
-  const el = id => document.getElementById(id);
-  const customTitle = n => el(`custom-title-${n}`);
-  const customDesc = n => el(`custom-desc-${n}`);
-  const isCustom = n => n > VALUES.length;
-
-  function nameOf(n) {
-    if (!isCustom(n)) return VALUES[n - 1][0];
-    return customTitle(n).value.trim() || `Custom Value ${n - VALUES.length}`;
-  }
-
-  function buttonsHtml(n) {
-    return LETTERS.map(l => `
-      <button type="button" class="choice-box box-${l.toLowerCase()}" id="box-${n}-${l}" data-letter="${l}" aria-pressed="false">
-        <span class="box-letter">${l}</span>
-        <span class="box-label">${LABEL[l]}</span>
-      </button>`).join('');
-  }
-
-  function cardHtml(n) {
-    const num = String(n).padStart(2, '0');
-    const title = isCustom(n)
-      ? `<input type="text" class="custom-field" id="custom-title-${n}" placeholder="Custom Value ${n - VALUES.length} Name" style="font-weight:700; margin-bottom:0;">`
-      : `<span class="val-title">${VALUES[n - 1][0]}</span>`;
-    const desc = isCustom(n)
-      ? `<input type="text" class="custom-field" id="custom-desc-${n}" placeholder="Define behavior or description..." style="margin-top:6px;">`
-      : `<div class="val-desc">${VALUES[n - 1][1]}</div>`;
-    return `
-  <div class="value-card" id="card-${n}" data-num="${n}">
-    <div class="card-top">
-      <div class="title-area"${isCustom(n) ? ' style="width:80%;"' : ''}>
-        <span class="val-num">${num}</span>
-        ${title}
+    <section class="progress-panel" aria-labelledby="progress-title">
+      <div class="progress-head">
+        <div>
+          <p class="section-kicker">Live progress</p>
+          <h2 id="progress-title">Overall study progress</h2>
+        </div>
+        <div class="progress-meter">
+          <svg class="progress-ring" viewBox="0 0 72 72" aria-hidden="true">
+            <circle class="progress-ring-track" cx="36" cy="36" r="30"></circle>
+            <circle class="progress-ring-value" id="progress-ring-value" cx="36" cy="36" r="30"></circle>
+          </svg>
+          <div class="progress-pct" id="progress-pct">0%</div>
+        </div>
       </div>
-      <span class="status-tag" id="tag-${n}"></span>
+      <div class="bar" role="progressbar" aria-labelledby="progress-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+        <span id="progress-fill"></span>
+      </div>
+      <div class="metric-grid">
+        <div class="metric"><span>Courses</span><strong id="metric-courses">0 / 5</strong></div>
+        <div class="metric"><span>Weekly milestones</span><strong id="metric-days">0 / 15</strong></div>
+        <div class="metric"><span>Flashcards mastered</span><strong id="metric-cards">0 / 18</strong></div>
+        <div class="metric"><span>Quiz score</span><strong id="metric-quiz">Not started</strong></div>
+      </div>
+      <div class="privacy-row">
+        <p class="privacy-note">Progress is saved only on this device in your browser.</p>
+        <button type="button" class="btn btn-danger" id="reset-btn">Reset my progress</button>
+      </div>
+    </section>
+
+    <nav class="desktop-nav" id="desktop-nav" aria-label="Course sections"></nav>
+
+    <main id="main">
+      <section class="section" id="view-plan" data-view="plan">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Study plan</p>
+            <h2 class="section-title">Interactive 3-week plan</h2>
+            <p class="section-copy">Tap a day when you finish it. Checkmarks stay on this device.</p>
+          </div>
+        </div>
+        <div class="seg" id="week-tabs" role="tablist" aria-label="Study weeks"></div>
+        <div id="week-panel"></div>
+      </section>
+
+      <section class="section hidden" id="view-domains" data-view="domains">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Exam map</p>
+            <h2 class="section-title">4 exam domains</h2>
+            <p class="section-copy">Weights follow the official exam guide. Open a domain to review every sub-objective.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="weight-chart" id="weight-chart"></div>
+          <div class="seg" id="domain-tabs" role="tablist" aria-label="Exam domains"></div>
+          <div id="domain-panel"></div>
+        </div>
+      </section>
+
+      <section class="section hidden" id="view-courses" data-view="courses">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Google Skills</p>
+            <h2 class="section-title">5 official courses</h2>
+            <p class="section-copy" id="courses-note"></p>
+          </div>
+        </div>
+        <div class="stack" id="course-list"></div>
+      </section>
+
+      <section class="section hidden" id="view-quiz" data-view="quiz">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Practice</p>
+            <h2 class="section-title">Study-group quiz</h2>
+            <p class="section-copy">Original practice questions for this study group. These are not official Google exam questions.</p>
+          </div>
+        </div>
+        <div class="chip-row" id="quiz-filters" role="group" aria-label="Quiz domain filters"></div>
+        <div class="card" id="quiz-panel"></div>
+      </section>
+
+      <section class="section hidden" id="view-cards" data-view="cards">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Terms</p>
+            <h2 class="section-title">Flashcards &amp; glossary</h2>
+            <p class="section-copy">Tap a card to flip it. Mark “Got it” when the term feels solid.</p>
+          </div>
+        </div>
+        <label class="hidden" for="glossary-search">Search glossary</label>
+        <input class="search-field" id="glossary-search" type="search" maxlength="80" placeholder="Search 18 key terms" autocomplete="off">
+        <div class="card" id="flash-panel"></div>
+        <div class="glossary" id="glossary-list"></div>
+      </section>
+
+      <section class="section hidden" id="view-links" data-view="links">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Official sources</p>
+            <h2 class="section-title">Resources &amp; links</h2>
+            <p class="section-copy">Use these Google and Pearson pages for the exam guide, registration, and testing rules.</p>
+          </div>
+        </div>
+        <div class="stack" id="resource-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Course sections"></nav>
+
+  <div class="dialog-backdrop" id="reset-dialog" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-copy">
+      <h2 id="reset-title">Reset progress on this device?</h2>
+      <p id="reset-copy">This clears completed days, courses, mastered flashcards, and quiz results stored in this browser. Official links and course content stay the same.</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="reset-cancel">Keep progress</button>
+        <button type="button" class="btn btn-danger" id="reset-confirm">Reset my progress</button>
+      </div>
     </div>
-    ${desc}
-    <div class="button-group">${buttonsHtml(n)}
-    </div>
-  </div>`;
-  }
-
-  function renderCards() {
-    const list = el('values-list');
-    list.innerHTML = Array.from({ length: TOTAL }, (_, i) => cardHtml(i + 1)).join('\n');
-    list.addEventListener('click', e => {
-      const card = e.target.closest('.value-card');
-      if (!card) return;
-      const n = +card.dataset.num;
-      const box = e.target.closest('.choice-box');
-      if (box) return setChoice(n, box.dataset.letter);
-      if (e.target.closest('input')) return;
-      setChoice(n, 'V');
-    });
-    list.addEventListener('input', e => {
-      if (e.target.closest('.custom-field')) saveState();
-    });
-  }
-
-  function getVList() {
-    return Object.keys(selections).map(Number).filter(n => selections[n] === 'V');
-  }
-
-  function setChoice(n, letter) {
-    if (selections[n] === letter) {
-      delete selections[n];
-    } else if (letter === 'V' && getVList().length >= V_LIMIT) {
-      return openSwapModal(n);
-    } else {
-      selections[n] = letter;
-    }
-    applyCardUI(n, selections[n] || null);
-    updateTally();
-  }
-
-  function applyCardUI(n, letter) {
-    const suffix = letter ? letter.toLowerCase() : '';
-    el(`card-${n}`).className = 'value-card' + (letter ? ` card-selected-${suffix}` : '');
-    const tag = el(`tag-${n}`);
-    tag.className = 'status-tag' + (letter ? ` tag-${suffix}` : '');
-    tag.textContent = letter ? LABEL[letter] : '';
-    LETTERS.forEach(l => {
-      const box = el(`box-${n}-${l}`);
-      box.classList.toggle(`selected-${l.toLowerCase()}`, l === letter);
-      box.setAttribute('aria-pressed', String(l === letter));
-    });
-  }
-
-  function updateTally() {
-    const counts = { V: 0, Q: 0, N: 0 };
-    Object.values(selections).forEach(l => counts[l]++);
-    const badge = el('v-badge');
-    badge.textContent = `V: ${counts.V} / ${V_LIMIT} Max`;
-    badge.classList.toggle('limit-reached', counts.V >= V_LIMIT);
-    el('stat-q').textContent = `Q: ${counts.Q}`;
-    el('stat-n').textContent = `N: ${counts.N}`;
-    saveState();
-  }
-
-  function openSwapModal(candidate) {
-    el('candidate-name').textContent = nameOf(candidate);
-    const list = el('swap-list');
-    list.innerHTML = '';
-    getVList().forEach(existing => {
-      const item = document.createElement('div');
-      item.className = 'swap-item';
-      const info = document.createElement('div');
-      const title = document.createElement('div');
-      title.className = 'swap-info-title';
-      title.textContent = nameOf(existing);
-      const desc = document.createElement('div');
-      desc.className = 'swap-info-desc';
-      desc.textContent = 'Demote to "Quite Important" (Q)';
-      info.append(title, desc);
-      const label = document.createElement('div');
-      label.className = 'swap-btn-label';
-      label.textContent = 'Swap Out';
-      item.append(info, label);
-      item.onclick = () => executeSwap(existing, candidate);
-      list.appendChild(item);
-    });
-    el('swap-modal').style.display = 'flex';
-  }
-
-  function closeSwapModal() {
-    el('swap-modal').style.display = 'none';
-  }
-
-  function executeSwap(oldV, newV) {
-    selections[oldV] = 'Q';
-    applyCardUI(oldV, 'Q');
-    selections[newV] = 'V';
-    applyCardUI(newV, 'V');
-    closeSwapModal();
-    updateTally();
-    el(`card-${newV}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-
-  function resetAll() {
-    if (!confirm('Reset all selections back to blank?')) return;
-    Object.keys(selections).forEach(k => {
-      delete selections[k];
-      applyCardUI(+k, null);
-    });
-    updateTally();
-  }
-
-  function saveState() {
-    const custom = {};
-    for (let n = VALUES.length + 1; n <= TOTAL; n++) custom[n] = { t: customTitle(n).value, d: customDesc(n).value };
-    try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({ selections, custom }));
-    } catch (e) {
-      el('save-note').textContent = 'Could not save in this browser.';
-    }
-    renderTop5();
-  }
-
-  function renderTop5() {
-    const ol = el('top5-list');
-    ol.innerHTML = '';
-    const v = getVList().sort((a, b) => a - b);
-    if (!v.length) {
-      ol.innerHTML = '<li style="list-style:none;margin-left:-22px;color:#888">Tap V on up to five values.</li>';
-      return;
-    }
-    v.forEach(n => {
-      const li = document.createElement('li');
-      li.textContent = nameOf(n);
-      ol.appendChild(li);
-    });
-  }
-
-  function loadState() {
-    let s = null;
-    try { s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) {}
-    if (s && typeof s === 'object') {
-      Object.entries(s.custom || {}).forEach(([k, c]) => {
-        const n = +k;
-        if (!isCustom(n) || n > TOTAL || !c) return;
-        customTitle(n).value = String(c.t || '');
-        customDesc(n).value = String(c.d || '');
-      });
-      // Stored data is untrusted: only accept real cards, real letters, and at most V_LIMIT V's.
-      Object.entries(s.selections || {}).forEach(([k, l]) => {
-        const n = +k;
-        if (!Number.isInteger(n) || n < 1 || n > TOTAL || !LETTERS.includes(l)) return;
-        if (l === 'V' && getVList().length >= V_LIMIT) return;
-        selections[n] = l;
-        applyCardUI(n, l);
-      });
-    }
-    updateTally();
-  }
-
-  renderCards();
-  loadState();
-</script>
+  </div>
 </body>
 </html>

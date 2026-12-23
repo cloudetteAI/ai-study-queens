@@ -1,0 +1,760 @@
+/* Generative AI Leader Study Course — trusted local content.
+   Rendered by app.js with createElement / textContent only. */
+(function (root) {
+  "use strict";
+
+  root.COURSE_DATA = {
+    meta: {
+      title: "Generative AI Leader Study Course",
+      subtitle: "3-week study group guide",
+      kickoff: "December 24, 2026",
+      storageKey: "genaiLeaderStudy.v1",
+      searchMaxLength: 80
+    },
+
+    exam: {
+      facts: [
+        { label: "Fee", value: "$99 (+ tax)" },
+        { label: "Length", value: "90 minutes" },
+        { label: "Questions", value: "50–60 multiple-choice" },
+        { label: "Validity", value: "3 years" },
+        { label: "Prerequisites", value: "None" },
+        { label: "Delivery", value: "Online-proctored or test center" }
+      ],
+      namingCallout:
+        "Google exams are being updated for Google Cloud Next '26 product names. Use current exam-guide names such as Gemini Enterprise, Agent Platform, Agent Search, and Agent Studio, and recheck the official exam guide before sitting."
+    },
+
+    weeks: [
+      {
+        id: "week-1",
+        label: "Week 1",
+        title: "Fundamentals",
+        weight: "~30%",
+        summary: "Courses 1–3 plus the Fundamentals chapter of the 11-page study guide.",
+        securityLens:
+          "Treat security as a model-selection criterion alongside cost and performance. Handle training data and prompt data with the same care as production data.",
+        days: [
+          {
+            id: "w1-mon",
+            when: "Monday",
+            title: "Exam guide + start Course 1",
+            detail: "Read the official exam guide, then begin Gen AI: Beyond the Chatbot."
+          },
+          {
+            id: "w1-tue",
+            when: "Tuesday",
+            title: "Finish Course 1",
+            detail: "Complete Gen AI: Beyond the Chatbot and note create / summarize / discover / automate use cases."
+          },
+          {
+            id: "w1-wed",
+            when: "Wednesday",
+            title: "Course 2 · Unlock Foundational Concepts",
+            detail: "Cover AI, ML, NLP, foundation models, LLMs, and learning approaches."
+          },
+          {
+            id: "w1-thu",
+            when: "Thursday",
+            title: "Start Course 3 · Navigate the Landscape",
+            detail: "Map infrastructure, models, platforms, agents, and applications."
+          },
+          {
+            id: "w1-fri",
+            when: "Friday",
+            title: "Finish Course 3 + Section 1 check",
+            detail: "Finish Navigate the Landscape and self-check Domain 1 objectives 1.1–1.4."
+          },
+          {
+            id: "w1-weekend",
+            when: "Weekend",
+            title: "Study guide + catch-up + terms",
+            detail: "Read the Fundamentals chapter of the 11-page study guide, catch up on Courses 1–3, and drill key terms."
+          }
+        ]
+      },
+      {
+        id: "week-2",
+        label: "Week 2",
+        title: "Google Cloud Offerings",
+        weight: "~35%",
+        summary: "Courses 4–5 plus prompting and grounding practice with current product names.",
+        securityLens:
+          "Review data governance, first-party versus third-party and world grounding, and least-privilege tool scoping for agents.",
+        days: [
+          {
+            id: "w2-monwed",
+            when: "Mon–Wed",
+            title: "Course 4 · Transform Your Work",
+            detail: "Study Gemini app, Gemini Advanced, Gems, Gemini Enterprise, Gemini Notebook, and Gemini for Workspace."
+          },
+          {
+            id: "w2-thufri",
+            when: "Thu–Fri",
+            title: "Start Course 5 · Transform Your Organization",
+            detail: "Begin agents, Agent Platform, customer experience offerings, and agent tooling."
+          },
+          {
+            id: "w2-weekend",
+            when: "Weekend",
+            title: "Continue Course 5 + Offerings chapter",
+            detail: "Continue Course 5, read the Offerings chapter of the study guide, and practice Gemini Enterprise / Agent Platform / Agent Search / Agent Studio / Model Garden names."
+          }
+        ]
+      },
+      {
+        id: "week-3",
+        label: "Week 3",
+        title: "Output, Strategy & Exam",
+        weight: "~35% combined",
+        summary: "Finish Course 5, cover Domains 3–4, take sample questions, and sit the exam.",
+        securityLens:
+          "Study Google's Secure AI Framework (SAIF), ML lifecycle security, IAM, Security Command Center, and responsible AI: privacy, anonymization, bias, fairness, accountability, and explainability.",
+        days: [
+          {
+            id: "w3-mon",
+            when: "Monday",
+            title: "Finish Course 5 + studio comparison",
+            detail: "Finish Gen AI Agents: Transform Your Organization and compare Agent Studio with Google AI Studio."
+          },
+          {
+            id: "w3-tue",
+            when: "Tuesday",
+            title: "Study guide · output, sampling, SAIF, RAI",
+            detail: "Read study-guide chapters on output techniques, sampling parameters, SAIF, responsible AI, privacy, and HITL."
+          },
+          {
+            id: "w3-wed",
+            when: "Wednesday",
+            title: "Official Google sample questions",
+            detail: "Work through the official sample questions to learn the exam format. They are not a full practice exam."
+          },
+          {
+            id: "w3-thu",
+            when: "Thursday",
+            title: "Review weak domains",
+            detail: "Revisit missed quiz items, unmarked flashcards, and any Domain 1–4 objectives that still feel thin."
+          },
+          {
+            id: "w3-fri",
+            when: "Friday",
+            title: "Light review + book or sit exam",
+            detail: "Keep review light. Book the exam or sit it if you are ready. Recheck the official exam guide first."
+          },
+          {
+            id: "w3-weekend",
+            when: "Weekend",
+            title: "Final pass & sit exam",
+            detail: "Do a final pass of product names, sampling settings, SAIF, and responsible AI, then sit the exam."
+          }
+        ]
+      }
+    ],
+
+    domains: [
+      {
+        id: "d1",
+        short: "Fundamentals",
+        title: "Domain 1: Fundamentals of Gen AI",
+        weight: 30,
+        weightLabel: "~30%",
+        color: "teal",
+        objectives: [
+          {
+            id: "1.1",
+            title: "Core gen AI concepts & use cases",
+            points: [
+              "Define AI, machine learning, NLP, generative AI, foundation models, multimodal foundation models, diffusion models, LLMs, prompt engineering, and prompt tuning.",
+              "Describe supervised, unsupervised, and reinforcement learning.",
+              "Identify ML lifecycle stages: data ingestion, data preparation, model training, model deployment, and model management.",
+              "Choose a foundation model using modality, context window, security, availability and reliability, cost, performance, fine-tuning, and customization.",
+              "Match business use cases that create, summarize, discover, and automate: text, image, code, and video generation, data analysis, and personalized experiences."
+            ]
+          },
+          {
+            id: "1.2",
+            title: "Data types & business implications",
+            points: [
+              "Explain data quality and accessibility: completeness, consistency, relevance, availability, cost, and format.",
+              "Distinguish structured data (organized, often in tables) from unstructured data (documents, images, audio, video).",
+              "Distinguish labeled data (tagged examples) from unlabeled data (raw information without tags)."
+            ]
+          },
+          {
+            id: "1.3",
+            title: "Layers of the gen AI landscape",
+            points: [
+              "Infrastructure: compute, storage, GPUs, TPUs, and the software that runs models.",
+              "Models: algorithms trained on large datasets that generate or predict.",
+              "Platforms: APIs, data tools, and deployment that connect models to builders.",
+              "Agents: software that pursues a goal using a model, tools, and a reasoning loop.",
+              "Applications: the user-facing layer people actually use."
+            ]
+          },
+          {
+            id: "1.4",
+            title: "Google's foundation models",
+            points: [
+              "Gemini: multimodal understanding, conversation, content creation, and question answering.",
+              "Gemma: lightweight, customizable models suited to local or specialized deployments.",
+              "Imagen: text-to-image diffusion model for high-quality images from descriptions.",
+              "Veo: video generation from text descriptions or still images."
+            ]
+          }
+        ]
+      },
+      {
+        id: "d2",
+        short: "Offerings",
+        title: "Domain 2: Google Cloud's Gen AI Offerings",
+        weight: 35,
+        weightLabel: "~35%",
+        color: "blue",
+        objectives: [
+          {
+            id: "2.1",
+            title: "Google Cloud strengths",
+            points: [
+              "AI-first approach and ongoing innovation across Google products.",
+              "Enterprise-ready platform: responsible, secure, private, reliable, and scalable.",
+              "Open approach that gives organizations model and partner choice.",
+              "AI-optimized infrastructure: AI Hypercomputer, Google TPUs, GPUs, and global data centers.",
+              "Data control, governance, and democratized development through low-code / no-code tools, pre-trained models, and APIs."
+            ]
+          },
+          {
+            id: "2.2",
+            title: "Prebuilt offerings",
+            points: [
+              "Gemini app and Gemini Advanced, including Gems as personalized assistants.",
+              "Gemini Enterprise: Gemini Notebook API, multimodal search, and custom agent capabilities.",
+              "Gemini for Google Workspace inside Gmail, Docs, Meet, and related apps."
+            ]
+          },
+          {
+            id: "2.3",
+            title: "Customer experience",
+            points: [
+              "Agent Search for Google-quality search and answers over an organization's own sites and data.",
+              "Customer Engagement Suite: Conversational Agents, Agent Assist, Conversational Insights, and Contact Center as a Service (CCaaS)."
+            ]
+          },
+          {
+            id: "2.4",
+            title: "Developer build tools",
+            points: [
+              "Agent Platform with Model Garden, Agent Search, and Agent Platform AutoML.",
+              "RAG options: prebuilt RAG with Agent Search, plus RAG APIs.",
+              "Custom agents built and governed on Agent Platform."
+            ]
+          },
+          {
+            id: "2.5",
+            title: "Agent tooling",
+            points: [
+              "Agents use extensions, functions, data stores, and plugins to act on the world.",
+              "Pre-built AI APIs and Google Cloud services (storage, databases, Cloud Run, Speech-to-Text, Translation, Document AI, Vision, and more) extend agent skills.",
+              "Choose Agent Studio for enterprise, production-oriented prompt and agent work; choose Google AI Studio for fast, free Gemini API prototyping."
+            ]
+          }
+        ]
+      },
+      {
+        id: "d3",
+        short: "Output",
+        title: "Domain 3: Techniques to Improve Model Output",
+        weight: 20,
+        weightLabel: "~20%",
+        color: "amber",
+        objectives: [
+          {
+            id: "3.1",
+            title: "Overcome limitations",
+            points: [
+              "Know common limits: data dependency, knowledge cutoff, bias, fairness, hallucinations, and edge cases.",
+              "Address them with grounding, RAG, prompting, fine-tuning, and human-in-the-loop (HITL) review.",
+              "Monitor continuously: versioning, drift monitoring, patches and updates, KPIs, and Agent Platform Feature Store."
+            ]
+          },
+          {
+            id: "3.2",
+            title: "Prompt engineering",
+            points: [
+              "Zero-shot, one-shot, and few-shot prompting.",
+              "Role prompting and prompt chaining.",
+              "Advanced techniques: chain-of-thought and ReAct (reason and act)."
+            ]
+          },
+          {
+            id: "3.3",
+            title: "Grounding & sampling settings",
+            points: [
+              "Ground with first-party enterprise data, third-party data, or world data.",
+              "Use RAG, prebuilt RAG with Agent Search, RAG APIs, and Google Search grounding.",
+              "Control behavior with token count, temperature, top-p, safety settings, and output length."
+            ]
+          }
+        ]
+      },
+      {
+        id: "d4",
+        short: "Strategy",
+        title: "Domain 4: Business Strategies",
+        weight: 15,
+        weightLabel: "~15%",
+        color: "rose",
+        objectives: [
+          {
+            id: "4.1",
+            title: "Transformational gen AI solutions",
+            points: [
+              "Recognize solution types: text, image, and code generation, and personalized user needs.",
+              "Weigh business requirements and technical constraints such as scale, latency, privacy, and skills.",
+              "Choose, integrate, and measure the impact of a gen AI solution in the organization."
+            ]
+          },
+          {
+            id: "4.2",
+            title: "Secure AI",
+            points: [
+              "Secure the full ML lifecycle, from data through deployment and monitoring.",
+              "Use Google's Secure AI Framework (SAIF) to manage AI/ML risk.",
+              "Apply secure-by-design infrastructure, IAM, Security Command Center, and workload monitoring."
+            ]
+          },
+          {
+            id: "4.3",
+            title: "Responsible AI",
+            points: [
+              "Practice transparency and protect privacy, including anonymization and pseudonymization.",
+              "Manage data quality, bias, and fairness.",
+              "Keep humans accountable and make system behavior explainable."
+            ]
+          }
+        ]
+      }
+    ],
+
+    courses: [
+      {
+        id: "course-1",
+        number: 1,
+        title: "Gen AI: Beyond the Chatbot",
+        duration: "1h 30m",
+        url: "https://www.skills.google/paths/1951/course_templates/1268"
+      },
+      {
+        id: "course-2",
+        number: 2,
+        title: "Gen AI: Unlock Foundational Concepts",
+        duration: "1h",
+        url: "https://www.skills.google/paths/1951/course_templates/1265"
+      },
+      {
+        id: "course-3",
+        number: 3,
+        title: "Gen AI: Navigate the Landscape",
+        duration: "1h 15m",
+        url: "https://www.skills.google/paths/1951/course_templates/1261"
+      },
+      {
+        id: "course-4",
+        number: 4,
+        title: "Gen AI Apps: Transform Your Work",
+        duration: "1h 45m",
+        url: "https://www.skills.google/paths/1951/course_templates/1266"
+      },
+      {
+        id: "course-5",
+        number: 5,
+        title: "Gen AI Agents: Transform Your Organization",
+        duration: "2h 15m",
+        url: "https://www.skills.google/paths/1951/course_templates/1267"
+      }
+    ],
+
+    coursesNote:
+      "Total: 7h 45m. Google Skills lists this path as partially free; sign in with a Google account to start.",
+
+    quiz: [
+      {
+        id: "q1",
+        domain: "d1",
+        prompt: "A leadership team wants one model family that can draft text, interpret charts, and discuss uploaded images. Which concept best describes that capability?",
+        choices: [
+          "A unimodal diffusion model limited to image generation",
+          "A multimodal foundation model that can work across more than one data type",
+          "A rules engine that only retrieves stored answers",
+          "An unlabeled clustering job with no generative output"
+        ],
+        answer: 1,
+        explanation: "Multimodal foundation models accept and produce more than one kind of data, such as text and images. That is the capability the team is describing."
+      },
+      {
+        id: "q2",
+        domain: "d1",
+        prompt: "Which machine learning approach trains on labeled examples so the model can predict a known type of output?",
+        choices: [
+          "Unsupervised learning",
+          "Reinforcement learning",
+          "Supervised learning",
+          "Random prompt sampling"
+        ],
+        answer: 2,
+        explanation: "Supervised learning uses labeled data. Unsupervised learning finds patterns in unlabeled data. Reinforcement learning improves through rewards and penalties."
+      },
+      {
+        id: "q3",
+        domain: "d1",
+        prompt: "Call-center recordings and scanned PDF contracts are best classified as which data type?",
+        choices: [
+          "Structured data in relational tables",
+          "Unstructured data without a predefined schema",
+          "Labeled feature-store rows only",
+          "Synthetic tokens used only for billing"
+        ],
+        answer: 1,
+        explanation: "Audio and scanned documents lack a neat table structure, so they are unstructured. Spreadsheet columns of dates and amounts would be structured."
+      },
+      {
+        id: "q4",
+        domain: "d1",
+        prompt: "In the gen AI landscape, which layer is the user-facing product that employees or customers actually open?",
+        choices: [
+          "Infrastructure",
+          "Models",
+          "Applications",
+          "TPUs"
+        ],
+        answer: 2,
+        explanation: "Applications are the user-facing layer. Infrastructure, models, platforms, and agents sit underneath that experience."
+      },
+      {
+        id: "q5",
+        domain: "d1",
+        prompt: "A studio needs short marketing clips generated from a written scene description. Which Google foundation model is the closest fit?",
+        choices: [
+          "Gemma, because it is designed only for on-device text classification",
+          "Imagen, because it generates still images from text",
+          "Veo, because it generates video from text or still images",
+          "A spreadsheet macro, because video is structured data"
+        ],
+        answer: 2,
+        explanation: "Veo generates video. Imagen generates images. Gemma is a family of lighter, customizable models. Gemini is the general multimodal family."
+      },
+      {
+        id: "q6",
+        domain: "d2",
+        prompt: "Why might a company choose Google Cloud for gen AI when it needs custom silicon and tightly integrated AI infrastructure?",
+        choices: [
+          "Google Cloud offers only CPU-only hosting with no accelerators",
+          "Google Cloud provides AI-optimized infrastructure such as AI Hypercomputer, TPUs, and GPUs",
+          "Google Cloud requires every customer to train a model from scratch",
+          "Google Cloud blocks first-party models in favor of a single closed partner"
+        ],
+        answer: 1,
+        explanation: "Domain 2 highlights Google Cloud's AI-optimized infrastructure, including AI Hypercomputer, custom TPUs, and GPUs, plus an enterprise-ready and open approach."
+      },
+      {
+        id: "q7",
+        domain: "d2",
+        prompt: "Employees need help drafting email in Gmail and summarizing meeting notes in Meet, using tools they already open every day. Which offering fits best?",
+        choices: [
+          "Agent Search on a public customer website",
+          "Gemini for Google Workspace",
+          "A custom TPU training cluster",
+          "Cloud Vision API as a standalone labeling job"
+        ],
+        answer: 1,
+        explanation: "Gemini for Google Workspace brings gen AI into familiar Workspace apps. Agent Search is aimed at search over sites and data stores, often for customers or enterprise findability."
+      },
+      {
+        id: "q8",
+        domain: "d2",
+        prompt: "A retailer wants Google-quality search and generated answers over its own product catalog and help-center articles. Which offering is the primary match?",
+        choices: [
+          "Imagen",
+          "Agent Search",
+          "Gemini Nano on a phone",
+          "A one-shot prompt with no data store"
+        ],
+        answer: 1,
+        explanation: "Agent Search provides search, recommendations, and generative answers over an organization's websites and data. Google Search grounding is different: it uses public web knowledge."
+      },
+      {
+        id: "q9",
+        domain: "d2",
+        prompt: "Live contact-center agents need suggested replies and policy snippets while they talk to customers. Which Customer Engagement Suite capability is designed for that?",
+        choices: [
+          "Agent Assist",
+          "Imagen",
+          "Gemini Notebook API only",
+          "Unsupervised clustering of unlabeled photos"
+        ],
+        answer: 0,
+        explanation: "Agent Assist supports live human agents. Conversational Agents handle customer self-service. Conversational Insights analyzes conversations after the fact."
+      },
+      {
+        id: "q10",
+        domain: "d2",
+        prompt: "Developers need a catalog of Google, partner, and open models they can evaluate before building. Where do they start on Agent Platform?",
+        choices: [
+          "Model Garden",
+          "A paper exam guide",
+          "Only the consumer Gemini mobile app",
+          "Security Command Center findings export"
+        ],
+        answer: 0,
+        explanation: "Model Garden is the Agent Platform catalog for discovering and trying models. AutoML helps train models with less ML expertise. Custom agents are a later build step."
+      },
+      {
+        id: "q11",
+        domain: "d2",
+        prompt: "When should a team prefer Agent Studio over Google AI Studio?",
+        choices: [
+          "When they want a free, fast Gemini API prototype with minimal Google Cloud setup",
+          "When they need an enterprise workspace on Agent Platform for production-oriented prompting, grounding, and governance",
+          "When they only need to generate a still image with Imagen on a phone",
+          "When they want to replace IAM with a public API key"
+        ],
+        answer: 1,
+        explanation: "Google AI Studio is for quick, free prototyping. Agent Studio is the Agent Platform workspace used for enterprise development, grounding, and production pathways."
+      },
+      {
+        id: "q12",
+        domain: "d3",
+        prompt: "A model invents a policy clause that does not exist in company documents. Which pair of practices most directly reduces that risk?",
+        choices: [
+          "Raising temperature and removing safety settings",
+          "Grounding and retrieval-augmented generation (RAG) against trusted sources",
+          "Deleting the knowledge cutoff date from the prompt",
+          "Training only on unlabeled screenshots"
+        ],
+        answer: 1,
+        explanation: "Hallucinations are fluent but unsupported outputs. Grounding and RAG connect answers to retrievable sources. HITL review adds another check for high-stakes use."
+      },
+      {
+        id: "q13",
+        domain: "d3",
+        prompt: "You give a model three labeled examples of the desired support-ticket summary before asking it to summarize a new ticket. Which prompting technique is this?",
+        choices: [
+          "Zero-shot prompting",
+          "Few-shot prompting",
+          "Role prompting only",
+          "ReAct tool use with no examples"
+        ],
+        answer: 1,
+        explanation: "Few-shot prompting supplies multiple examples. One-shot uses one example. Zero-shot uses none. Role prompting assigns a persona."
+      },
+      {
+        id: "q14",
+        domain: "d3",
+        prompt: "A planner wants the model to show intermediate reasoning steps before the final recommendation. Which technique matches that request?",
+        choices: [
+          "Chain-of-thought prompting",
+          "Lowering output length to one word",
+          "Removing the context window",
+          "Switching from Gemini to a CSV export"
+        ],
+        answer: 0,
+        explanation: "Chain-of-thought prompting asks the model to work through intermediate steps. ReAct interleaves reasoning with actions and tool use."
+      },
+      {
+        id: "q15",
+        domain: "d3",
+        prompt: "For a regulated FAQ bot, the team wants more predictable wording and a hard cap on response size. Which settings should they review first?",
+        choices: [
+          "Temperature, top-p, and output length",
+          "Only the color of the chat widget",
+          "The exam registration fee",
+          "Whether the data is stored in a slide deck"
+        ],
+        answer: 0,
+        explanation: "Temperature and top-p control randomness. Output length caps how long the reply can be. Safety settings filter harmful content. Token count measures prompt and response size."
+      },
+      {
+        id: "q16",
+        domain: "d3",
+        prompt: "An agent must look up inventory, then decide the next step, then call a shipping API. Which prompting pattern is built for that loop?",
+        choices: [
+          "Zero-shot slogan writing",
+          "ReAct (reason and act)",
+          "Image diffusion",
+          "A static FAQ with no tools"
+        ],
+        answer: 1,
+        explanation: "ReAct prompting lets a model reason, take an action such as a tool call, observe the result, and continue. That is the agent loop described here."
+      },
+      {
+        id: "q17",
+        domain: "d4",
+        prompt: "Leadership wants a repeatable way to manage AI/ML security risk across the lifecycle, not a one-time checklist. Which Google framework should they adopt?",
+        choices: [
+          "Secure AI Framework (SAIF)",
+          "A consumer photo filter",
+          "An unlabeled image folder",
+          "A higher temperature setting"
+        ],
+        answer: 0,
+        explanation: "SAIF is Google's Secure AI Framework for managing AI/ML risks. Pair it with secure-by-design infrastructure, IAM, Security Command Center, and workload monitoring."
+      },
+      {
+        id: "q18",
+        domain: "d4",
+        prompt: "A hospital assistant will process patient notes. Which responsible AI control should be in place before prompts or training data leave the clinical system?",
+        choices: [
+          "Publish raw notes to a public website for grounding",
+          "Anonymize or pseudonymize personal data and limit access with least privilege",
+          "Raise temperature so names are harder to read",
+          "Skip human review because the model is multimodal"
+        ],
+        answer: 1,
+        explanation: "Responsible AI includes privacy, anonymization, and pseudonymization. Accountability, fairness, and explainability still apply, and HITL is appropriate for high-stakes clinical use."
+      }
+    ],
+
+    flashcards: [
+      {
+        id: "foundation-model",
+        term: "Foundation model",
+        definition: "A large model trained on broad data that can be adapted to many tasks, instead of being built for only one job."
+      },
+      {
+        id: "llm",
+        term: "LLM",
+        definition: "A large language model: a foundation model specialized in understanding and generating human language."
+      },
+      {
+        id: "multimodal",
+        term: "Multimodal",
+        definition: "Able to work with more than one kind of data, such as text, images, audio, or video, in the same system."
+      },
+      {
+        id: "prompt-engineering",
+        term: "Prompt engineering",
+        definition: "The craft of writing instructions and examples so a generative model produces more useful, reliable output."
+      },
+      {
+        id: "few-shot",
+        term: "Zero-/one-/few-shot",
+        definition: "Prompting with no examples, one example, or several examples of the task you want the model to perform."
+      },
+      {
+        id: "cot",
+        term: "Chain-of-thought",
+        definition: "A prompting style that asks the model to show intermediate reasoning steps before the final answer."
+      },
+      {
+        id: "react",
+        term: "ReAct",
+        definition: "Reason and act: the model thinks, takes a tool action, reads the result, and continues until the goal is met."
+      },
+      {
+        id: "hallucination",
+        term: "Hallucination",
+        definition: "When a model produces fluent output that is inaccurate or not supported by real information."
+      },
+      {
+        id: "grounding",
+        term: "Grounding",
+        definition: "Connecting a model's answer to verifiable sources, such as company documents, partner data, or the public web."
+      },
+      {
+        id: "rag",
+        term: "RAG",
+        definition: "Retrieval-augmented generation: retrieve relevant information, add it to the prompt, then generate an answer from that context."
+      },
+      {
+        id: "sampling",
+        term: "Temperature and top-p",
+        definition: "Sampling settings that control randomness. Higher temperature or top-p usually means more varied wording; lower values are more predictable."
+      },
+      {
+        id: "fine-tuning",
+        term: "Fine-tuning",
+        definition: "Additional training that adapts a pre-trained model to a specific task, domain, or style."
+      },
+      {
+        id: "hitl",
+        term: "HITL",
+        definition: "Human in the loop: people review, correct, or approve model output, especially for sensitive or high-stakes work."
+      },
+      {
+        id: "context-window",
+        term: "Context window",
+        definition: "How much text or other input the model can consider at once. Larger windows help with long documents and cost more to run."
+      },
+      {
+        id: "agent",
+        term: "Agent",
+        definition: "Software that pursues a goal by observing, reasoning, and using tools such as APIs, functions, and data stores."
+      },
+      {
+        id: "google-models",
+        term: "Gemini / Gemma / Imagen / Veo",
+        definition: "Gemini is Google's multimodal family. Gemma is lighter and customizable. Imagen generates images. Veo generates video."
+      },
+      {
+        id: "saif",
+        term: "SAIF",
+        definition: "Google's Secure AI Framework: guidance for managing security risks across the AI and ML lifecycle."
+      },
+      {
+        id: "responsible-ai",
+        term: "Responsible AI",
+        definition: "Building and using AI so it is transparent, private, fair, accountable, and explainable, and so it does not cause harm."
+      }
+    ],
+
+    resources: [
+      {
+        id: "cert",
+        title: "Generative AI Leader Certification",
+        detail: "Official exam overview, format, and preparation steps.",
+        url: "https://cloud.google.com/learn/certification/generative-ai-leader"
+      },
+      {
+        id: "exam-guide",
+        title: "Exam Guide (PDF)",
+        detail: "Official objectives for all four domains. Recheck this before sitting.",
+        url: "https://services.google.com/fh/files/misc/generative_ai_leader_exam_guide_english.pdf"
+      },
+      {
+        id: "study-guide",
+        title: "Official Study Guide (PDF, 11 pages)",
+        detail: "Short official workbook covering fundamentals, offerings, output, and strategy.",
+        url: "https://services.google.com/fh/files/misc/generative_ai_leader_study_guide_english.pdf"
+      },
+      {
+        id: "skills-path",
+        title: "Google Skills Learning Path",
+        detail: "The five-course path. Partially free; sign in with a Google account.",
+        url: "https://www.skills.google/paths/1951"
+      },
+      {
+        id: "samples",
+        title: "Official Sample Questions",
+        detail: "Format practice from Google. These do not predict a full exam score.",
+        url: "https://forms.gle/soztS7Q74AXBncATA"
+      },
+      {
+        id: "register",
+        title: "Register for the Exam (CertMetrics)",
+        detail: "Schedule the standard or renewal exam.",
+        url: "https://cp.certmetrics.com/google/en/login"
+      },
+      {
+        id: "online-req",
+        title: "Online Testing Requirements",
+        detail: "What you need to sit the online-proctored exam.",
+        url: "https://support.google.com/cloud-certification/answer/9907853"
+      },
+      {
+        id: "pearson",
+        title: "Pearson VUE Test Centers",
+        detail: "Find an onsite test center and search for Google Cloud.",
+        url: "https://www.pearsonvue.com/us/en/test-takers/test-centers.html"
+      }
+    ]
+  };
+})(window);
