@@ -529,12 +529,12 @@
     var toolbarHint = document.getElementById("toolbar-signin-hint");
     if (signinCopy) {
       signinCopy.textContent = comingSoon
-        ? "Sign-in is coming soon. Browse Course 1, take the pre-test, and invite a friend without an account."
+        ? "Sign-in is coming soon. Browse the study hub, take the Study Group Practice Pre-Test, and invite a friend without an account."
         : "Use a federated Google account. We never create a password here, and we never store your email or legal name.";
     }
     if (signinNote) {
       signinNote.textContent = comingSoon
-        ? "Explore Course 1, the baseline pre-test, syllabus, flashcards, and quizzes without an account. Sign-in will save progress, avatars, check-ins, and comments later."
+        ? "Explore the current course, the Study Group Practice Pre-Test, syllabus, flashcards, and quizzes without an account. Sign-in will save progress, avatars, check-ins, and comments later."
         : "Browse Course 1 without an account. Sign in to save progress, pick a study avatar, check in, and comment.";
     }
     if (hubNote) {
@@ -769,7 +769,7 @@
   }
 
   function inviteMessage() {
-    return "Join me in the AI Study Group. We're studying Google Cloud Generative AI Leader with the Google Skills track: " + siteUrl();
+    return "Join me in the AI Study Group. We're currently studying for Google Cloud Generative AI Leader with the Google Skills track: " + siteUrl();
   }
 
   function inviteEmailBody() {
@@ -777,7 +777,7 @@
       "Hi,",
       "",
       "I'm studying with a small group in the AI Study Group.",
-      "Course 1 is Google Cloud Generative AI Leader, following the Google Skills track over two weeks.",
+      "We are currently studying for Google Cloud Generative AI Leader, following the Google Skills track.",
       "",
       "Join us here: " + siteUrl(),
       "",
@@ -973,6 +973,15 @@
     },
     getCourseId: function () { return state.courseId; },
     isPreview: function () { return state.previewMode; },
-    isSignedIn: function () { return Boolean(state.session); }
+    isSignedIn: function () { return Boolean(state.session); },
+    onPaceChange: function () {
+      var course = root.StudyCatalog.get(state.courseId);
+      var weeks = course && course.data && course.data.weeks ? course.data.weeks : [];
+      if (!weeks.filter(function (week) { return week.id === state.weekId; }).length) {
+        state.weekId = weeks[0] ? weeks[0].id : "week-1";
+      }
+      renderToolbar();
+      loadFeed();
+    }
   };
 })(window);

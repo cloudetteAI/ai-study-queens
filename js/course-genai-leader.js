@@ -41,14 +41,14 @@
         totalLabel: "13h 50m",
         skillsLabel: "7h 45m",
         prepLabel: "6h 5m",
-        note: "Google Skills course time plus practice, review, a baseline pre-test, and one live prep call over two weeks.",
+        note: "Google Skills course time plus practice, review, the Study Group Practice Pre-Test, and one live prep call over two weeks.",
         weeks: [
           { id: "week-1", label: "Week 1", skills: "3h 45m", prep: "1h 50m", total: "5h 35m" },
           { id: "week-2", label: "Week 2", skills: "4h", prep: "4h 15m", total: "8h 15m" }
         ],
         extras: [
-          { label: "Baseline pre-test", total: "20m" },
-          { label: "Women & Wine", total: "1h" }
+          { label: "Study Group Practice Pre-Test", total: "20m" },
+          { label: "Women & Wine Zoom #1", total: "1h" }
         ]
       },
       prepCall: {
@@ -69,7 +69,7 @@
         skillsTime: "3h 45m",
         skillsLabel: "Google Skills Courses 1–3 · 3h 45m total",
         domainAlign: "Domain 1 · Fundamentals of Gen AI (~30%)",
-        summary: "Take the 20-minute baseline pre-test, complete Google Skills Courses 1–3, then review Domain 1 and practice before Week 2.",
+        summary: "Take the 20-minute Study Group Practice Pre-Test, complete Google Skills Courses 1–3, then review Domain 1 and practice before Week 2.",
         discussionPrompt:
           "Which create, summarize, discover, or automate use case would help a team first, and what data quality or security check should happen before that pilot?",
         securityLens:
@@ -114,16 +114,16 @@
           {
             id: "w1-pretest",
             kind: "pretest",
-            title: "Baseline pre-test",
-            detail: "Take the 20-minute baseline diagnostic before or as you start Week 1. Your score is saved so you can compare it later."
+            title: "Study Group Practice Pre-Test",
+            detail: "Written for our study group based on Google's official exam domains and scored locally in your browser—not an official Google exam. About 20 minutes."
           }
         ],
         days: [
           {
             id: "w1-start",
             when: "Start",
-            title: "Baseline pre-test + Google Skills setup",
-            detail: "Sign in to Google Skills with a personal Google or Gmail account, enroll in the path or start Course 1, then take the 20-minute baseline pre-test."
+            title: "Study Group Practice Pre-Test + Google Skills setup",
+            detail: "Sign in to Google Skills with a personal Google or Gmail account, enroll in the path or start Course 1, then take the 20-minute Study Group Practice Pre-Test."
           },
           {
             id: "w1-course-1",
@@ -214,8 +214,8 @@
           {
             id: "w2-prep-call",
             kind: "prep-call",
-            title: "Women & Wine",
-            detail: "Join the live 1-hour Zoom prep call at the end of Week 2, in two weeks, to review together before booking or sitting the exam."
+            title: "Women & Wine Zoom #1",
+            detail: "Join the live 1-hour Zoom prep call in early January, about two weeks after kickoff, to review together before booking or sitting the exam."
           },
           {
             id: "w2-exam-registration",
@@ -253,8 +253,8 @@
           {
             id: "w2-wine",
             when: "End of Week 2",
-            title: "Women & Wine, then book or sit",
-            detail: "Join the live 1-hour Zoom prep call, then book the exam or sit it if you are ready. Recheck the official exam guide first."
+            title: "Women & Wine Zoom #1, then book or sit",
+            detail: "Join the live 1-hour Zoom prep call in early January, then book the exam or sit it if you are ready. Recheck the official exam guide first."
           },
           {
             id: "w2-final",
@@ -873,6 +873,264 @@
     ]
   };
 
+  var FOUR_WEEK_WEEKS = [
+    {
+      id: "week-1",
+      label: "Week 1",
+      title: "Pre-Test & First Two Courses",
+      weight: "~30%",
+      skillsTime: "~2h 15m",
+      skillsLabel: "Google Skills Courses 1 & 2 · about 2h 15m",
+      domainAlign: "Domain 1 · Fundamentals of Gen AI (~30%)",
+      summary: "Take the 20-minute Study Group Practice Pre-Test, then complete Google Skills Courses 1 and 2 at a gentler pace.",
+      discussionPrompt:
+        "Which create, summarize, discover, or automate use case would help a team first, and what data quality or security check should happen before that pilot?",
+      securityLens:
+        "Treat security as a model-selection criterion alongside cost and performance. Handle training data and prompt data with the same care as production data.",
+      practice: [
+        { label: "Practice Fundamentals quiz", view: "quiz", quizFilter: "d1" },
+        { label: "Review flashcards", view: "cards" }
+      ],
+      lessons: [
+        COURSE_DATA.weeks[0].lessons[0],
+        COURSE_DATA.weeks[0].lessons[1]
+      ],
+      tasks: [
+        {
+          id: "w1-pretest",
+          kind: "pretest",
+          title: "Study Group Practice Pre-Test",
+          detail: "Written for our study group based on Google's official exam domains and scored locally in your browser—not an official Google exam. About 20 minutes."
+        }
+      ],
+      days: [
+        {
+          id: "p4-w1-start",
+          when: "Start",
+          title: "Study Group Practice Pre-Test + Google Skills setup",
+          detail: "Sign in to Google Skills with a personal Google or Gmail account, enroll in the path or start Course 1, then take the 20-minute Study Group Practice Pre-Test."
+        },
+        {
+          id: "p4-w1-course-1",
+          when: "Course 1",
+          title: "Finish Course 1 · Beyond the Chatbot",
+          detail: "Complete Beyond the Chatbot and note create / summarize / discover / automate examples."
+        },
+        {
+          id: "p4-w1-course-2",
+          when: "Course 2",
+          title: "Finish Course 2 · Unlock Foundational Concepts",
+          detail: "Finish Course 2 and write plain-language definitions for foundation model, LLM, and prompt engineering."
+        }
+      ]
+    },
+    {
+      id: "week-2",
+      label: "Week 2",
+      title: "Landscape, Domain Review & Flashcards",
+      weight: "~30%",
+      skillsTime: "~1h 30m",
+      skillsLabel: "Google Skills Course 3 · about 1h 30m",
+      domainAlign: "Domain 1 · Fundamentals of Gen AI (~30%)",
+      summary: "Finish Google Skills Course 3, then review the domain and drill flashcards.",
+      discussionPrompt:
+        "How would you explain infrastructure, models, platforms, agents, and applications to a teammate who is new to Google Cloud?",
+      securityLens:
+        "When you compare Gemini, Gemma, Imagen, and Veo, include data handling and access control in the choice, not only output quality.",
+      practice: [
+        { label: "Review Domain 1", view: "domains" },
+        { label: "Review flashcards", view: "cards" }
+      ],
+      lessons: [
+        COURSE_DATA.weeks[0].lessons[2]
+      ],
+      days: [
+        {
+          id: "p4-w2-course-3",
+          when: "Course 3",
+          title: "Finish Course 3 · Navigate the Landscape",
+          detail: "Complete Navigate the Landscape and map infrastructure, models, platforms, agents, and applications."
+        },
+        {
+          id: "p4-w2-review",
+          when: "Review",
+          title: "Domain review and flashcards",
+          detail: "Self-check Domain 1 objectives and drill the key terms from Courses 1–3."
+        }
+      ]
+    },
+    {
+      id: "week-3",
+      label: "Week 3",
+      title: "Offerings & Practice Quizzes",
+      weight: "~35%",
+      skillsTime: "~2h",
+      skillsLabel: "Google Skills Course 4 · about 2h",
+      domainAlign: "Domain 2 · Google Cloud's Gen AI Offerings (~35%)",
+      summary: "Complete Google Skills Course 4 and use practice quizzes to check product-fit answers.",
+      discussionPrompt:
+        "A team needs employee help in Workspace, customer search over its own catalog, and a later custom agent. Which Google offering fits each need?",
+      securityLens:
+        "Review data governance and first-party versus third-party grounding when you compare Gemini, Gemini Enterprise, and Gemini for Workspace.",
+      practice: [
+        { label: "Practice Offerings quiz", view: "quiz", quizFilter: "d2" },
+        { label: "Take the full practice quiz", view: "quiz", quizFilter: "all" }
+      ],
+      lessons: [
+        COURSE_DATA.weeks[1].lessons[0]
+      ],
+      days: [
+        {
+          id: "p4-w3-course-4",
+          when: "Course 4",
+          title: "Finish Course 4 · Transform Your Work",
+          detail: "Complete Course 4 and note when Gemini, Gemini Enterprise, or Gemini for Workspace is the better fit."
+        },
+        {
+          id: "p4-w3-quiz",
+          when: "Practice",
+          title: "Practice quizzes",
+          detail: "Take the offerings quiz, then the full practice quiz, and note any weak areas."
+        }
+      ]
+    },
+    {
+      id: "week-4",
+      label: "Week 4",
+      title: "Agents, Weak-Area Drills & Women & Wine",
+      weight: "~35% combined",
+      skillsTime: "~2h",
+      skillsLabel: "Google Skills Course 5 · about 2h",
+      domainAlign: "Domains 3–4 · Output and Strategy",
+      summary: "Finish Google Skills Course 5, drill weak areas, and join Women & Wine Zoom #2 at the end of January.",
+      discussionPrompt:
+        "Where should a high-stakes workflow keep a human in the loop, and how would SAIF, privacy, and explainability change the launch checklist?",
+      securityLens:
+        "Study SAIF, least-privilege tool scoping, and responsible AI: privacy, fairness, accountability, and explainability.",
+      practice: [
+        { label: "Retry weak quiz areas", view: "quiz", quizFilter: "all" },
+        { label: "Review flashcards", view: "cards" }
+      ],
+      lessons: [
+        COURSE_DATA.weeks[1].lessons[1]
+      ],
+      tasks: [
+        {
+          id: "w4-study-guide",
+          title: "Official 11-page Study Guide review",
+          detail: "Review the Output and Strategy chapters: prompting, grounding, sampling, SAIF, responsible AI, privacy, and HITL.",
+          url: "https://services.google.com/fh/files/misc/generative_ai_leader_study_guide_english.pdf",
+          linkLabel: "Open study guide"
+        },
+        {
+          id: "w4-prep-call",
+          kind: "prep-call",
+          title: "Women & Wine Zoom #2",
+          detail: "Join the live 1-hour Zoom prep call at the end of January to review together before booking or sitting the exam."
+        },
+        {
+          id: "w4-exam-registration",
+          title: "Exam Registration",
+          detail: "Register or confirm your exam appointment in CertMetrics after Women & Wine and a recheck of the official exam guide.",
+          url: "https://cp.certmetrics.com/google/en/login",
+          linkLabel: "Open CertMetrics"
+        }
+      ],
+      days: [
+        {
+          id: "p4-w4-course-5",
+          when: "Course 5",
+          title: "Finish Course 5 · Transform Your Organization",
+          detail: "Complete Course 5 and map Agent Platform, Agent Search, Agent Studio, and how agents use tools."
+        },
+        {
+          id: "p4-w4-drills",
+          when: "Drills",
+          title: "Weak-area drills",
+          detail: "Retry missed quiz items, unmarked flashcards, and any Domain 1–4 objectives that still feel thin."
+        },
+        {
+          id: "p4-w4-wine",
+          when: "End of January",
+          title: "Women & Wine Zoom #2, then book or sit",
+          detail: "Join the live 1-hour Zoom prep call at the end of January, then book the exam or sit it if you are ready."
+        }
+      ]
+    }
+  ];
+
+  COURSE_DATA.paces = {
+    "2-week": {
+      id: "2-week",
+      label: "2-Week Pace",
+      hoursLabel: "~4 hrs/week",
+      subtitle: "2-week study group guide",
+      heroLead: "We are currently studying for Google Cloud Generative AI Leader together. Choose a 2-week or 4-week pace, start with the Study Group Practice Pre-Test, and join the Women & Wine Zoom that matches your plan.",
+      planCopy: "This 2-week pace covers the Google Skills path quickly, then meets for Women & Wine Zoom #1 in early January. If you want a slower rhythm, switch to the 4-week pace — both Zoom options stay listed so nobody feels behind.",
+      weeks: COURSE_DATA.weeks,
+      studyHours: COURSE_DATA.overview.studyHours,
+      prepCall: {
+        title: "Women & Wine Zoom #1",
+        kicker: "Early January · in two weeks",
+        summary: "One live 1-hour Zoom prep call in early January for the 2-week pace, to review together before booking or sitting the exam.",
+        date: "",
+        time: "",
+        timezone: "",
+        zoomUrl: ""
+      },
+      calendar: {
+        weeks: [
+          { start: "20261224", end: "20261231", title: "Week 1 · Pre-Test + Google Skills Courses 1–3" },
+          { start: "20261231", end: "20270107", title: "Week 2 · Google Skills Courses 4–5 + practice" }
+        ],
+        zoom: { start: "20270107", end: "20270108", title: "Women & Wine Zoom #1" }
+      }
+    },
+    "4-week": {
+      id: "4-week",
+      label: "4-Week Pace",
+      hoursLabel: "~2 hrs/week",
+      subtitle: "4-week study group guide",
+      heroLead: "We are currently studying for Google Cloud Generative AI Leader together. Choose a 2-week or 4-week pace, start with the Study Group Practice Pre-Test, and join the Women & Wine Zoom that matches your plan.",
+      planCopy: "This 4-week pace spreads the Google Skills path to about 2 hours a week, then meets for Women & Wine Zoom #2 at the end of January. If you want a faster rhythm, switch to the 2-week pace — both Zoom options stay listed so nobody feels behind.",
+      weeks: FOUR_WEEK_WEEKS,
+      studyHours: {
+        totalLabel: "about 8–10h",
+        skillsLabel: "7h 45m",
+        prepLabel: "practice + 1h Zoom",
+        note: "About 2 hours a week: Google Skills course time plus the Study Group Practice Pre-Test, practice, and one live prep call.",
+        weeks: [
+          { id: "week-1", label: "Week 1", skills: "~2h 15m", prep: "20m pre-test", total: "~2h 35m" },
+          { id: "week-2", label: "Week 2", skills: "~1h 30m", prep: "review + flashcards", total: "~2h" },
+          { id: "week-3", label: "Week 3", skills: "~2h", prep: "practice quizzes", total: "~2h 30m" },
+          { id: "week-4", label: "Week 4", skills: "~2h", prep: "drills + 1h Zoom", total: "~3h" }
+        ],
+        extras: [
+          { label: "Study Group Practice Pre-Test", total: "20m" },
+          { label: "Women & Wine Zoom #2", total: "1h" }
+        ]
+      },
+      prepCall: {
+        title: "Women & Wine Zoom #2",
+        kicker: "End of January",
+        summary: "One live 1-hour Zoom prep call at the end of January for the 4-week pace, to review together before booking or sitting the exam.",
+        date: "",
+        time: "",
+        timezone: "",
+        zoomUrl: ""
+      },
+      calendar: {
+        weeks: [
+          { start: "20261224", end: "20261231", title: "Week 1 · Pre-Test + Google Skills Courses 1 & 2" },
+          { start: "20261231", end: "20270107", title: "Week 2 · Google Skills Course 3 + domain review" },
+          { start: "20270107", end: "20270114", title: "Week 3 · Google Skills Course 4 + practice quizzes" },
+          { start: "20270114", end: "20270121", title: "Week 4 · Google Skills Course 5 + weak-area drills" }
+        ],
+        zoom: { start: "20270128", end: "20270129", title: "Women & Wine Zoom #2" }
+      }
+    }
+  };
+
   root.COURSE_DATA = COURSE_DATA;
   root.StudyCatalog = root.StudyCatalog || { courses: [] };
   root.StudyCatalog.courses.push({
@@ -880,8 +1138,8 @@
     number: 1,
     title: "Google Cloud Generative AI Leader",
     shortTitle: "Gen AI Leader",
-    kicker: "Course 1",
-    summary: "2-week Google Skills syllabus, exam domains, practice quiz, and flashcards.",
+    kicker: "Currently studying",
+    summary: "Google Skills syllabus, exam domains, practice quiz, and flashcards for the course this group is studying now.",
     data: COURSE_DATA
   });
 })(window);

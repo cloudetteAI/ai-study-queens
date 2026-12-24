@@ -413,7 +413,7 @@
 
       var hoursCard = el("article", { className: "overview-card" }, [
         el("p", { className: "section-kicker", text: "Estimated study hours" }),
-        el("h3", { text: "2-week Course 1 plan" }),
+        el("h3", { text: ((data.meta && data.meta.paceId) === "4-week" ? "4-week" : "2-week") + " study plan" }),
         el("div", { className: "hours-badge", text: (hours.totalLabel || "TBA") + " total" }),
         el("p", { text: hours.note || "" })
       ]);
@@ -434,9 +434,10 @@
       hoursCard.appendChild(hoursList);
 
       var zoom = el("article", { className: "overview-card" }, [
-        el("p", { className: "section-kicker", text: "End of Week 2 · in two weeks" }),
+        el("p", { className: "section-kicker", text: call.kicker || "Women & Wine" }),
         el("h3", { text: call.title || "Women & Wine" }),
-        el("p", { text: "One live 1-hour Zoom prep call at the end of Week 2, to review together before booking or sitting the exam." })
+        el("p", { text: call.summary || "One live 1-hour Zoom prep call to review together before booking or sitting the exam." }),
+        el("p", { text: "Zoom #1 is in early January for the 2-week pace. Zoom #2 is at the end of January for the 4-week pace." })
       ]);
       if (prepCallReady(call)) {
         zoom.appendChild(el("p", { text: call.date + " · " + call.time + " · " + call.timezone }));
@@ -448,11 +449,11 @@
 
       var pretest = el("article", { className: "overview-card" }, [
         el("p", { className: "section-kicker", text: "Start here" }),
-        el("h3", { text: "Take the Pre-Test" }),
-        el("p", { text: "Take a short 20-minute baseline diagnostic as you start Week 1. Your score is saved so you can compare it with the later practice quiz." })
+        el("h3", { text: "Study Group Practice Pre-Test" }),
+        el("p", { text: "Written for our study group based on Google's official exam domains and scored locally in your browser—not an official Google exam. About 20 minutes as you start Week 1." })
       ]);
       if (state.pretest.completed) {
-        var compare = "Baseline: " + state.pretest.score + " / " + (state.pretest.total || pretestQuestions().length);
+        var compare = "Practice pre-test: " + state.pretest.score + " / " + (state.pretest.total || pretestQuestions().length);
         if (state.quiz.completed) {
           compare += " · Later quiz: " + state.quiz.score + " / " + data.quiz.length;
         }
@@ -464,7 +465,7 @@
         className: "btn btn-primary",
         "data-action": "start-pretest",
         "data-platform": "start-pretest",
-        text: state.pretest.completed ? "Retake Pre-Test" : "Take the Pre-Test"
+        text: state.pretest.completed ? "Retake Practice Pre-Test" : "Take the Practice Pre-Test"
       }));
       if (overview.sampleQuestionsUrl) {
         pretestActions.appendChild(externalLink(overview.sampleQuestionsUrl, "Official sample questions"));
@@ -523,7 +524,7 @@
           text: "✓"
         }),
         el("div", {}, [
-          el("p", { className: "day-when", text: "End of Week 2 · in two weeks" }),
+          el("p", { className: "day-when", text: (overviewConfig().prepCall && overviewConfig().prepCall.kicker) || "Women & Wine" }),
           el("h3", { text: call.title || task.title }),
           el("p", { text: task.detail })
         ])
@@ -546,7 +547,7 @@
           type: "button",
           className: "check-btn",
           "aria-pressed": done ? "true" : "false",
-          "aria-label": (done ? "Baseline pre-test complete: " : "Start baseline pre-test: ") + task.title,
+          "aria-label": (done ? "Study Group Practice Pre-Test complete: " : "Start Study Group Practice Pre-Test: ") + task.title,
           "data-action": "start-pretest",
           "data-platform": "start-pretest",
           text: "✓"
@@ -563,7 +564,7 @@
       className: "btn btn-primary",
       "data-action": "start-pretest",
       "data-platform": "start-pretest",
-      text: state.pretest.completed ? "Retake Pre-Test" : "Take the Pre-Test"
+      text: state.pretest.completed ? "Retake Practice Pre-Test" : "Take the Practice Pre-Test"
     }));
     return card;
   }
@@ -608,7 +609,8 @@
       els.weekTabs.appendChild(tab);
     });
 
-    var week = data.weeks.filter(function (item) { return item.id === ui.weekId; })[0];
+    var week = data.weeks.filter(function (item) { return item.id === ui.weekId; })[0] || data.weeks[0];
+    if (week) ui.weekId = week.id;
     clear(els.weekPanel);
     els.weekPanel.appendChild(el("aside", { className: "skills-note" }, [
       el("strong", { text: data.skills.name + " (" + data.skills.formerName + ")" }),
@@ -799,8 +801,8 @@
 
     if (ui.pretestMode) {
       els.quizPanel.appendChild(el("div", { className: "pretest-banner" }, [
-        el("strong", { text: "Baseline Pre-Test" }),
-        el("p", { text: "Eight original study-group questions, two from each exam domain. This is a starting snapshot, not an official Google exam." })
+        el("strong", { text: "Study Group Practice Pre-Test" }),
+        el("p", { text: "Written for our study group based on Google's official exam domains and scored locally in your browser—not an official Google exam." })
       ]));
     }
 
@@ -821,13 +823,13 @@
     if (ui.quizIndex >= questions.length) {
       var correct = questions.filter(function (q) { return bag.answers[q.id] === q.answer; }).length;
       var summaryCopy = ui.pretestMode
-        ? "Baseline saved. After Week 2 practice, compare this score with the full practice quiz."
+        ? "Practice pre-test score saved locally in your browser. Compare it later with the full practice quiz."
         : "Study-group practice score for this set. Official sample questions live in Resources.";
       if (!ui.pretestMode && state.pretest.completed) {
-        summaryCopy = "Later quiz: " + correct + " / " + questions.length + ". Baseline pre-test: " + state.pretest.score + " / " + (state.pretest.total || pretestQuestions().length) + ".";
+        summaryCopy = "Later quiz: " + correct + " / " + questions.length + ". Study Group Practice Pre-Test: " + state.pretest.score + " / " + (state.pretest.total || pretestQuestions().length) + ".";
       }
       els.quizPanel.appendChild(el("div", { className: "score-box" }, [
-        el("p", { className: "section-kicker", text: ui.pretestMode ? "Baseline score" : (ui.retryMode ? "Retry summary" : "Score summary") }),
+        el("p", { className: "section-kicker", text: ui.pretestMode ? "Practice pre-test score" : (ui.retryMode ? "Retry summary" : "Score summary") }),
         el("strong", { text: correct + " / " + questions.length }),
         el("p", { text: summaryCopy })
       ]));
@@ -1274,6 +1276,13 @@
     },
     startPretest: function () {
       if (started) startPretest();
+    },
+    applyPace: function () {
+      if (root.StudyPace && root.StudyPace.apply) root.StudyPace.apply();
+      if (!data.weeks.filter(function (week) { return week.id === ui.weekId; }).length) {
+        ui.weekId = data.weeks[0].id;
+      }
+      if (started) renderAll();
     }
   };
 })(window);

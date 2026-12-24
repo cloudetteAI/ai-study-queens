@@ -1018,6 +1018,10 @@ a {
     grid-template-columns: 1fr 1fr;
   }
 
+  .plan-grid:has(article:nth-child(3)) {
+    grid-template-columns: 1fr 1fr;
+  }
+
   .desktop-nav {
     display: flex;
     gap: 8px;
@@ -1422,6 +1426,7 @@ a {
 }
 
 .landing-card h2,
+.pace-card h2,
 .start-card h2,
 .course-showcase h2,
 .future-courses h2 {
@@ -1454,6 +1459,7 @@ a {
   font-weight: 700;
 }
 
+.pace-card,
 .start-card,
 .course-showcase,
 .future-courses,
@@ -1483,6 +1489,43 @@ a {
 
 .start-steps li + li {
   margin-top: 8px;
+}
+
+.pace-card {
+  margin-top: 16px;
+}
+
+.pace-choices,
+.plan-export .invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pace-choice.is-selected,
+.pace-choice[aria-pressed="true"] {
+  background: var(--navy);
+  color: #fff;
+  border-color: var(--navy);
+}
+
+.zoom-options {
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+}
+
+.plan-export {
+  margin-top: 14px;
+}
+
+.plan-export label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.plan-export .invite-actions {
+  margin-top: 10px;
 }
 
 .plan-grid {
