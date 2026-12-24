@@ -6,7 +6,7 @@
   var COURSE_DATA = {
     meta: {
       title: "Generative AI Leader Study Course",
-      subtitle: "3-week study group guide",
+      subtitle: "2-week study group guide",
       kickoff: "December 24, 2026",
       storageKey: "studyGroup.genaiLeader.v1",
       searchMaxLength: 80,
@@ -41,11 +41,10 @@
         totalLabel: "13h 50m",
         skillsLabel: "7h 45m",
         prepLabel: "6h 5m",
-        note: "Skills Boost course time plus practice, review, a baseline pre-test, and one live prep call.",
+        note: "Google Skills course time plus practice, review, a baseline pre-test, and one live prep call over two weeks.",
         weeks: [
-          { id: "week-1", label: "Week 1", skills: "3h 45m", prep: "1h 30m", total: "5h 15m" },
-          { id: "week-2", label: "Week 2", skills: "3h", prep: "1h 15m", total: "4h 15m" },
-          { id: "week-3", label: "Week 3", skills: "1h", prep: "2h", total: "3h" }
+          { id: "week-1", label: "Week 1", skills: "3h 45m", prep: "1h 50m", total: "5h 35m" },
+          { id: "week-2", label: "Week 2", skills: "4h", prep: "4h 15m", total: "8h 15m" }
         ],
         extras: [
           { label: "Baseline pre-test", total: "20m" },
@@ -68,9 +67,9 @@
         title: "Foundations & Landscape",
         weight: "~30%",
         skillsTime: "3h 45m",
-        skillsLabel: "Skills Boost Courses 1–3 · 3h 45m total",
+        skillsLabel: "Google Skills Courses 1–3 · 3h 45m total",
         domainAlign: "Domain 1 · Fundamentals of Gen AI (~30%)",
-        summary: "Complete Google Skills Courses 1–3, then lock in Domain 1 language before Week 2.",
+        summary: "Take the 20-minute baseline pre-test, complete Google Skills Courses 1–3, then review Domain 1 and practice before Week 2.",
         discussionPrompt:
           "Which create, summarize, discover, or automate use case would help a team first, and what data quality or security check should happen before that pilot?",
         securityLens:
@@ -111,60 +110,69 @@
             focus: "Focus on the five landscape layers and Google foundation models: Gemini, Gemma, Imagen, and Veo."
           }
         ],
+        tasks: [
+          {
+            id: "w1-pretest",
+            kind: "pretest",
+            title: "Baseline pre-test",
+            detail: "Take the 20-minute baseline diagnostic before or as you start Week 1. Your score is saved so you can compare it later."
+          }
+        ],
         days: [
           {
-            id: "w1-mon",
-            when: "Monday",
-            title: "Exam guide + start Course 1",
-            detail: "Read the official exam guide, then launch Gen AI: Beyond the Chatbot on Google Skills."
+            id: "w1-start",
+            when: "Start",
+            title: "Baseline pre-test + Google Skills setup",
+            detail: "Sign in to Google Skills with a personal Google or Gmail account, enroll in the path or start Course 1, then take the 20-minute baseline pre-test."
           },
           {
-            id: "w1-tue",
-            when: "Tuesday",
-            title: "Finish Course 1",
+            id: "w1-course-1",
+            when: "Courses 1",
+            title: "Finish Course 1 · Beyond the Chatbot",
             detail: "Complete Beyond the Chatbot and note create / summarize / discover / automate examples."
           },
           {
-            id: "w1-wed",
-            when: "Wednesday",
+            id: "w1-course-2",
+            when: "Course 2",
             title: "Course 2 · Unlock Foundational Concepts",
             detail: "Finish Course 2 and write plain-language definitions for foundation model, LLM, and prompt engineering."
           },
           {
-            id: "w1-thu",
-            when: "Thursday",
-            title: "Start Course 3 · Navigate the Landscape",
-            detail: "Map infrastructure, models, platforms, agents, and applications."
+            id: "w1-course-3",
+            when: "Course 3",
+            title: "Course 3 · Navigate the Landscape",
+            detail: "Finish Navigate the Landscape and map infrastructure, models, platforms, agents, and applications."
           },
           {
-            id: "w1-fri",
-            when: "Friday",
-            title: "Finish Course 3 + Domain 1 check",
-            detail: "Finish Navigate the Landscape and self-check objectives 1.1–1.4."
+            id: "w1-review",
+            when: "Review",
+            title: "Domain review and practice",
+            detail: "Self-check Domain 1 objectives, try the fundamentals quiz, and drill Week 1 flashcards."
           },
           {
-            id: "w1-weekend",
-            when: "Weekend",
-            title: "Study guide + catch-up + terms",
-            detail: "Read the Fundamentals chapter of the 11-page study guide, catch up on Courses 1–3, and drill key terms."
+            id: "w1-catchup",
+            when: "Catch-up",
+            title: "Catch up and lock in terms",
+            detail: "Finish any leftover Courses 1–3 lessons and review key terms before Week 2."
           }
         ]
       },
       {
         id: "week-2",
         label: "Week 2",
-        title: "Google Cloud Offerings & Building Apps",
-        weight: "~35%",
-        skillsTime: "~3h",
-        skillsLabel: "Skills Boost Course 4 + Start Course 5 · ~3h total",
-        domainAlign: "Domain 2 · Google Cloud's Gen AI Offerings (~35%)",
-        summary: "Finish Course 4, start Course 5, and practice current product names for employee, customer, and builder offerings.",
+        title: "Offerings, Agents & Exam Prep",
+        weight: "~70% combined",
+        skillsTime: "~4h",
+        skillsLabel: "Google Skills Courses 4–5 · about 4h total",
+        domainAlign: "Domains 2–4 · Offerings, Output, and Strategy",
+        summary: "Finish Google Skills Courses 4–5, drill weak areas with quizzes and flashcards, then join Women & Wine in two weeks before booking or sitting the exam.",
         discussionPrompt:
-          "A team needs employee help in Workspace, customer search over its own catalog, and a later custom agent. Which Google offering fits each need, and why is the least-custom option usually the better first answer?",
+          "A team needs employee help in Workspace, customer search over its own catalog, and a later custom agent. Which Google offering fits each need, and where should a high-stakes workflow keep a human in the loop?",
         securityLens:
-          "Review data governance, first-party versus third-party and world grounding, and least-privilege tool scoping for agents.",
+          "Review data governance, least-privilege tool scoping, SAIF, and responsible AI: privacy, fairness, accountability, and explainability.",
         practice: [
-          { label: "Practice Week 2 Offerings quiz", view: "quiz", quizFilter: "d2" }
+          { label: "Take the full practice quiz", view: "quiz", quizFilter: "all" },
+          { label: "Review flashcards", view: "cards" }
         ],
         lessons: [
           {
@@ -178,148 +186,81 @@
             focus: "Focus on Gemini app, Gemini Advanced, Gems, Gemini Enterprise, Gemini Notebook, multimodal search, and Gemini for Workspace."
           },
           {
-            id: "course-5-part-1",
-            kind: "course-part",
+            id: "course-5",
+            kind: "course",
             courseId: "course-5",
-            kicker: "Course 5 · Part 1",
+            kicker: "Course 5",
             title: "Gen AI Agents: Transform Your Organization",
-            duration: "first ~1h 15m of 2h 15m",
+            duration: "2h 15m",
             url: "https://www.skills.google/paths/1951/course_templates/1267",
-            focus: "Start Course 5. Focus on agents, Agent Platform, Agent Search, customer experience offerings, and how agents use tools."
-          }
-        ],
-        days: [
-          {
-            id: "w2-mon",
-            when: "Monday",
-            title: "Start Course 4 · Transform Your Work",
-            detail: "Launch Course 4 and compare the Gemini app, Gemini Advanced, and Gems."
-          },
-          {
-            id: "w2-tue",
-            when: "Tuesday",
-            title: "Continue Course 4",
-            detail: "Study Gemini Enterprise, Gemini Notebook, and multimodal search."
-          },
-          {
-            id: "w2-wed",
-            when: "Wednesday",
-            title: "Finish Course 4",
-            detail: "Finish Transform Your Work and note when Gemini for Workspace is the better employee fit."
-          },
-          {
-            id: "w2-thu",
-            when: "Thursday",
-            title: "Start Course 5 · Part 1",
-            detail: "Begin Gen AI Agents: Transform Your Organization and map Agent Platform, Model Garden, and Agent Search."
-          },
-          {
-            id: "w2-fri",
-            when: "Friday",
-            title: "Continue Course 5 · Part 1",
-            detail: "Cover Customer Engagement Suite pieces and agent tools: extensions, functions, data stores, and plugins."
-          },
-          {
-            id: "w2-weekend",
-            when: "Weekend",
-            title: "Offerings chapter + product names",
-            detail: "Finish Course 5 Part 1, read the Offerings chapter, and practice Gemini Enterprise / Agent Platform / Agent Search / Agent Studio / Model Garden names."
-          }
-        ]
-      },
-      {
-        id: "week-3",
-        label: "Week 3",
-        title: "Agents, Output Tuning, Strategy & Exam Prep",
-        weight: "~35% combined",
-        skillsTime: "~1h remaining",
-        skillsLabel: "Finish Course 5 + Official Study Guide + Sample Questions",
-        domainAlign: "Domain 3 · Output (~20%) and Domain 4 · Strategy (~15%)",
-        summary: "Finish Course 5, review output and strategy chapters, take official sample questions, and prepare to sit the exam.",
-        discussionPrompt:
-          "Where should a high-stakes workflow keep a human in the loop, and how would SAIF, IAM, privacy, and explainability change the launch checklist?",
-        securityLens:
-          "Study Google's Secure AI Framework (SAIF), ML lifecycle security, IAM, Security Command Center, and responsible AI: privacy, anonymization, bias, fairness, accountability, and explainability.",
-        practice: [
-          { label: "Take the full practice quiz", view: "quiz", quizFilter: "all" }
-        ],
-        lessons: [
-          {
-            id: "course-5-part-2",
-            kind: "course-part",
-            courseId: "course-5",
-            kicker: "Course 5 · Part 2",
-            title: "Gen AI Agents: Transform Your Organization",
-            duration: "remaining ~1h",
-            url: "https://www.skills.google/paths/1951/course_templates/1267",
-            focus: "Finish Course 5. Focus on custom agents, Agent Studio versus Google AI Studio, and how agents act with tools."
+            focus: "Focus on agents, Agent Platform, Agent Search, Agent Studio, customer experience offerings, and how agents use tools."
           }
         ],
         tasks: [
           {
-            id: "w3-study-guide",
+            id: "w2-study-guide",
             title: "Official 11-page Study Guide review",
             detail: "Review the Output and Strategy chapters: prompting, grounding, sampling, SAIF, responsible AI, privacy, and HITL.",
             url: "https://services.google.com/fh/files/misc/generative_ai_leader_study_guide_english.pdf",
             linkLabel: "Open study guide"
           },
           {
-            id: "w3-sample-questions",
+            id: "w2-sample-questions",
             title: "Official Sample Questions",
             detail: "Work through Google's sample questions to learn the exam format. They are not a full practice exam.",
             url: "https://forms.gle/soztS7Q74AXBncATA",
             linkLabel: "Open sample questions"
           },
           {
-            id: "w3-prep-call",
+            id: "w2-prep-call",
             kind: "prep-call",
             title: "Women & Wine",
-            detail: "Join the live exam-prep session at the end of Week 3, right before the certification exam."
+            detail: "Join the live 1-hour Zoom prep call at the end of Week 2, in two weeks, to review together before booking or sitting the exam."
           },
           {
-            id: "w3-exam-registration",
+            id: "w2-exam-registration",
             title: "Exam Registration",
-            detail: "Register or confirm your exam appointment in CertMetrics after you recheck the official exam guide.",
+            detail: "Register or confirm your exam appointment in CertMetrics after Women & Wine and a recheck of the official exam guide.",
             url: "https://cp.certmetrics.com/google/en/login",
             linkLabel: "Open CertMetrics"
           }
         ],
         days: [
           {
-            id: "w3-mon",
-            when: "Monday",
-            title: "Finish Course 5 + studio comparison",
-            detail: "Finish Gen AI Agents: Transform Your Organization and compare Agent Studio with Google AI Studio."
+            id: "w2-course-4",
+            when: "Course 4",
+            title: "Finish Course 4 · Transform Your Work",
+            detail: "Complete Course 4 and note when Gemini, Gemini Enterprise, or Gemini for Workspace is the better fit."
           },
           {
-            id: "w3-tue",
-            when: "Tuesday",
-            title: "Study guide · output, sampling, SAIF, RAI",
-            detail: "Read study-guide chapters on output techniques, sampling parameters, SAIF, responsible AI, privacy, and HITL."
+            id: "w2-course-5",
+            when: "Course 5",
+            title: "Finish Course 5 · Transform Your Organization",
+            detail: "Complete Course 5 and map Agent Platform, Agent Search, Agent Studio, and how agents use tools."
           },
           {
-            id: "w3-wed",
-            when: "Wednesday",
-            title: "Official Google sample questions",
-            detail: "Work through the official sample questions to learn the exam format. They are not a full practice exam."
+            id: "w2-practice",
+            when: "Practice",
+            title: "Quizzes and flashcards",
+            detail: "Take the practice quiz, retry missed items, and drill flashcards for weak areas."
           },
           {
-            id: "w3-thu",
-            when: "Thursday",
-            title: "Review weak domains",
-            detail: "Revisit missed quiz items, unmarked flashcards, and any Domain 1–4 objectives that still feel thin."
+            id: "w2-guide",
+            when: "Review",
+            title: "Study guide and sample questions",
+            detail: "Review the official study guide and work through Google's sample questions."
           },
           {
-            id: "w3-fri",
-            when: "Friday",
+            id: "w2-wine",
+            when: "End of Week 2",
             title: "Women & Wine, then book or sit",
-            detail: "Join Women & Wine at the end of Week 3, then book the exam or sit it if you are ready. Recheck the official exam guide first."
+            detail: "Join the live 1-hour Zoom prep call, then book the exam or sit it if you are ready. Recheck the official exam guide first."
           },
           {
-            id: "w3-weekend",
-            when: "Weekend",
-            title: "Final pass & sit exam",
-            detail: "Do a final pass of product names, sampling settings, SAIF, and responsible AI, then sit the exam."
+            id: "w2-final",
+            when: "Final pass",
+            title: "Final pass of weak areas",
+            detail: "Do a final pass of product names, sampling settings, SAIF, and responsible AI."
           }
         ]
       }
@@ -940,7 +881,7 @@
     title: "Google Cloud Generative AI Leader",
     shortTitle: "Gen AI Leader",
     kicker: "Course 1",
-    summary: "3-week Google Skills syllabus, exam domains, practice quiz, and flashcards.",
+    summary: "2-week Google Skills syllabus, exam domains, practice quiz, and flashcards.",
     data: COURSE_DATA
   });
 })(window);

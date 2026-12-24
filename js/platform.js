@@ -164,7 +164,7 @@
 
   async function startFederatedLogin(provider) {
     if (state.previewMode) {
-      beginPreviewSession(provider);
+      setStatus("Sign-in is coming soon.");
       return;
     }
     if (provider === "SignInWithApple" && !state.config.appleEnabled) {
@@ -222,20 +222,6 @@
     try { return JSON.parse(sessionStorage.getItem(TOKEN_KEY) || "null"); } catch (err) { return null; }
   }
 
-  function beginPreviewSession(provider) {
-    var bag = previewBag();
-    var sub = bag.session && bag.session.sub ? bag.session.sub : ("preview-" + Math.random().toString(36).slice(2, 10));
-    bag.session = { sub: sub, preview: true, provider: provider };
-    if (!bag.profile) bag.profile = { nickname: "Study Member", avatarId: "owl", accentColor: "teal" };
-    savePreview(bag);
-    state.session = bag.session;
-    state.profile = bag.profile;
-    renderChrome();
-    renderToolbar();
-    showHub();
-    setStatus("Preview session started. AWS is not configured, so this stays in this browser.");
-  }
-
   function signOut() {
     if (state.previewMode) {
       var bag = previewBag();
@@ -279,7 +265,7 @@
   async function loadSessionAndProfile() {
     if (state.previewMode) {
       var bag = previewBag();
-      state.session = bag.session;
+      state.session = null;
       state.profile = bag.profile || state.profile;
       state.progressByCourse = bag.progressByCourse || {};
       return;
@@ -389,7 +375,7 @@
 
   async function checkIn() {
     if (!state.session) {
-      setStatus("Sign in to check in for this week.");
+      setStatus(state.previewMode ? "Sign-in is coming soon. You can still browse the course." : "Sign in to check in for this week.");
       return;
     }
     var optimistic = {
@@ -417,7 +403,7 @@
 
   async function submitComment(body) {
     if (!state.session) {
-      setStatus("Sign in to comment.");
+      setStatus(state.previewMode ? "Sign-in is coming soon. You can still browse the course." : "Sign in to comment.");
       return;
     }
     if (state.previewMode) {
@@ -505,6 +491,20 @@
       }));
       return;
     }
+    if (state.previewMode) {
+      container.appendChild(el("button", {
+        type: "button",
+        className: "btn btn-google",
+        disabled: true,
+        "aria-disabled": "true",
+        text: "Sign in with Google"
+      }));
+      container.appendChild(el("span", {
+        className: "coming-soon-badge",
+        text: "Coming soon"
+      }));
+      return;
+    }
     container.appendChild(el("button", {
       type: "button",
       className: "btn btn-google",
@@ -521,9 +521,36 @@
     }
   }
 
+  function updateSignInCopy() {
+    var comingSoon = state.previewMode;
+    var signinCopy = document.getElementById("signin-copy");
+    var signinNote = document.getElementById("signin-privacy-note");
+    var hubNote = document.getElementById("hub-privacy-note");
+    var toolbarHint = document.getElementById("toolbar-signin-hint");
+    if (signinCopy) {
+      signinCopy.textContent = comingSoon
+        ? "Sign-in is coming soon. Browse Course 1, take the pre-test, and invite a friend without an account."
+        : "Use a federated Google account. We never create a password here, and we never store your email or legal name.";
+    }
+    if (signinNote) {
+      signinNote.textContent = comingSoon
+        ? "Explore Course 1, the baseline pre-test, syllabus, flashcards, and quizzes without an account. Sign-in will save progress, avatars, check-ins, and comments later."
+        : "Browse Course 1 without an account. Sign in to save progress, pick a study avatar, check in, and comment.";
+    }
+    if (hubNote) {
+      hubNote.textContent = comingSoon
+        ? "Browse freely. Course pages stay open without an account. Sign-in is coming soon for saving progress, avatars, check-ins, and comments."
+        : "Browse freely. Sign in with Google or Apple to save progress, pick a study avatar, check in, and comment. We store only an opaque account id, nickname, avatar, progress, check-ins, and comments.";
+    }
+    if (toolbarHint) {
+      toolbarHint.textContent = comingSoon
+        ? "Sign-in is coming soon. Course pages stay readable without an account."
+        : "Sign in to save progress, choose an avatar, check in, and comment. Course pages stay readable without an account.";
+    }
+  }
+
   function renderChrome() {
-    var preview = document.getElementById("preview-banner");
-    if (preview) preview.hidden = !state.previewMode;
+    updateSignInCopy();
     renderAuthButtons(document.getElementById("auth-actions"));
     renderAuthButtons(document.getElementById("auth-actions-toolbar"));
     renderAuthButtons(document.getElementById("auth-actions-landing"), { landing: true });
@@ -736,20 +763,21 @@
 
   function siteUrl() {
     var configured = state.config && typeof state.config.siteUrl === "string" ? state.config.siteUrl.trim() : "";
-    if (configured) return configured.replace(/\/$/, "") + "/";
-    return window.location.origin + "/";
+    if (!state.previewMode && configured) return configured.replace(/\/$/, "") + "/";
+    var path = window.location.pathname.replace(/index\.html$/i, "");
+    return window.location.origin + path.replace(/\/?$/, "/");
   }
 
   function inviteMessage() {
-    return "Join me on Aerameli — to make honey from air. We're studying Google Cloud Generative AI Leader with the Google Skills Boost track: " + siteUrl();
+    return "Join me in the AI Study Group. We're studying Google Cloud Generative AI Leader with the Google Skills track: " + siteUrl();
   }
 
   function inviteEmailBody() {
     return [
       "Hi,",
       "",
-      "I'm studying with a small group on Aerameli (\"to make honey from air\").",
-      "Course 1 is Google Cloud Generative AI Leader, following the Google Skills Boost track over three weeks.",
+      "I'm studying with a small group in the AI Study Group.",
+      "Course 1 is Google Cloud Generative AI Leader, following the Google Skills track over two weeks.",
       "",
       "Join us here: " + siteUrl(),
       "",
@@ -784,7 +812,7 @@
       return;
     }
     var href = "mailto:" + (email ? encodeURIComponent(email) : "") +
-      "?subject=" + encodeURIComponent("Join me on Aerameli — Generative AI Leader study group") +
+      "?subject=" + encodeURIComponent("Join me in the AI Study Group — Generative AI Leader") +
       "&body=" + encodeURIComponent(inviteEmailBody());
     window.location.href = href;
     setInviteFeedback(target, "Opening your mail app with a ready-to-send invite.");
@@ -854,8 +882,8 @@
       skip.textContent = landing ? "Skip to welcome" : "Skip to course content";
     }
     document.title = landing
-      ? "Aerameli · to make honey from air"
-      : "Aerameli · Generative AI Leader Study Course";
+      ? "AI Study Group"
+      : "AI Study Group · Generative AI Leader Study Course";
     var dialog = document.getElementById("invite-dialog");
     if (dialog) dialog.hidden = !state.inviteOpen;
   }

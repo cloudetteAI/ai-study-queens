@@ -395,6 +395,13 @@
     document.querySelectorAll("[data-course-overview]").forEach(function (rootNode) {
       clear(rootNode);
 
+      var start = el("article", { className: "overview-card" }, [
+        el("p", { className: "section-kicker", text: "Google Skills setup" }),
+        el("h3", { text: "Get started on the learning path" }),
+        el("p", { text: "Sign in with a personal Google or Gmail account, enroll in the path or start Course 1. Lessons and videos are free; optional labs may need credits." })
+      ]);
+      start.appendChild(externalLink(data.skills.pathUrl, "Open Google Skills path"));
+
       var cert = el("article", { className: "overview-card" }, [
         el("p", { className: "section-kicker", text: "Official certification" }),
         el("h3", { text: "Google Cloud Generative AI Leader" }),
@@ -406,14 +413,14 @@
 
       var hoursCard = el("article", { className: "overview-card" }, [
         el("p", { className: "section-kicker", text: "Estimated study hours" }),
-        el("h3", { text: "3-week Course 1 plan" }),
+        el("h3", { text: "2-week Course 1 plan" }),
         el("div", { className: "hours-badge", text: (hours.totalLabel || "TBA") + " total" }),
         el("p", { text: hours.note || "" })
       ]);
       var hoursList = el("ul", { className: "hours-list" });
       (hours.weeks || []).forEach(function (week) {
         hoursList.appendChild(el("li", {
-          text: week.label + ": " + week.total + " · Skills Boost " + week.skills + " + practice/prep " + week.prep
+          text: week.label + ": " + week.total + " · Google Skills " + week.skills + " + practice/prep " + week.prep
         }));
       });
       (hours.extras || []).forEach(function (extra) {
@@ -421,28 +428,28 @@
       });
       if (hours.skillsLabel || hours.prepLabel) {
         hoursList.appendChild(el("li", {
-          text: "Skills Boost " + (hours.skillsLabel || "") + " · Practice & prep " + (hours.prepLabel || "")
+          text: "Google Skills " + (hours.skillsLabel || "") + " · Practice & prep " + (hours.prepLabel || "")
         }));
       }
       hoursCard.appendChild(hoursList);
 
       var zoom = el("article", { className: "overview-card" }, [
-        el("p", { className: "section-kicker", text: "End of Week 3 · before the exam" }),
+        el("p", { className: "section-kicker", text: "End of Week 2 · in two weeks" }),
         el("h3", { text: call.title || "Women & Wine" }),
-        el("p", { text: "One live prep session at the end of Week 3, right before the certification exam." })
+        el("p", { text: "One live 1-hour Zoom prep call at the end of Week 2, to review together before booking or sitting the exam." })
       ]);
       if (prepCallReady(call)) {
         zoom.appendChild(el("p", { text: call.date + " · " + call.time + " · " + call.timezone }));
         zoom.appendChild(externalLink(call.zoomUrl, "Join Zoom call"));
       } else {
         zoom.appendChild(el("p", { className: "tba-note", text: "Date & Zoom link TBA — coming soon" }));
-        zoom.appendChild(el("p", { text: "Christie will add the exact date, time, timezone, and Zoom link in the course data when they are set." }));
+        zoom.appendChild(el("p", { text: "We will share the exact date, time, timezone, and Zoom link here once set." }));
       }
 
       var pretest = el("article", { className: "overview-card" }, [
         el("p", { className: "section-kicker", text: "Start here" }),
         el("h3", { text: "Take the Pre-Test" }),
-        el("p", { text: "Take a short baseline diagnostic before Week 1. Your score is saved so you can compare it with the later practice quiz." })
+        el("p", { text: "Take a short 20-minute baseline diagnostic as you start Week 1. Your score is saved so you can compare it with the later practice quiz." })
       ]);
       if (state.pretest.completed) {
         var compare = "Baseline: " + state.pretest.score + " / " + (state.pretest.total || pretestQuestions().length);
@@ -464,6 +471,7 @@
       }
       pretest.appendChild(pretestActions);
 
+      rootNode.appendChild(start);
       rootNode.appendChild(cert);
       rootNode.appendChild(hoursCard);
       rootNode.appendChild(zoom);
@@ -515,7 +523,7 @@
           text: "✓"
         }),
         el("div", {}, [
-          el("p", { className: "day-when", text: "End of Week 3 · before the exam" }),
+          el("p", { className: "day-when", text: "End of Week 2 · in two weeks" }),
           el("h3", { text: call.title || task.title }),
           el("p", { text: task.detail })
         ])
@@ -530,8 +538,39 @@
     return card;
   }
 
+  function renderPretestTaskCard(task) {
+    var done = state.pretest.completed === true || state.tasks[task.id] === true;
+    var card = el("article", { className: "lesson-card" + (done ? " is-done" : "") }, [
+      el("div", { className: "course-top" }, [
+        el("button", {
+          type: "button",
+          className: "check-btn",
+          "aria-pressed": done ? "true" : "false",
+          "aria-label": (done ? "Baseline pre-test complete: " : "Start baseline pre-test: ") + task.title,
+          "data-action": "start-pretest",
+          "data-platform": "start-pretest",
+          text: "✓"
+        }),
+        el("div", {}, [
+          el("p", { className: "day-when", text: "Week 1 · 20m" }),
+          el("h3", { text: task.title }),
+          el("p", { text: task.detail })
+        ])
+      ])
+    ]);
+    card.appendChild(el("button", {
+      type: "button",
+      className: "btn btn-primary",
+      "data-action": "start-pretest",
+      "data-platform": "start-pretest",
+      text: state.pretest.completed ? "Retake Pre-Test" : "Take the Pre-Test"
+    }));
+    return card;
+  }
+
   function renderTaskCard(task) {
     if (task.kind === "prep-call") return renderPrepCallCard(task);
+    if (task.kind === "pretest") return renderPretestTaskCard(task);
     var done = state.tasks[task.id] === true;
     return el("article", { className: "lesson-card" + (done ? " is-done" : "") }, [
       el("div", { className: "course-top" }, [
@@ -782,7 +821,7 @@
     if (ui.quizIndex >= questions.length) {
       var correct = questions.filter(function (q) { return bag.answers[q.id] === q.answer; }).length;
       var summaryCopy = ui.pretestMode
-        ? "Baseline saved. After Week 3, compare this score with the full practice quiz."
+        ? "Baseline saved. After Week 2 practice, compare this score with the full practice quiz."
         : "Study-group practice score for this set. Official sample questions live in Resources.";
       if (!ui.pretestMode && state.pretest.completed) {
         summaryCopy = "Later quiz: " + correct + " / " + questions.length + ". Baseline pre-test: " + state.pretest.score + " / " + (state.pretest.total || pretestQuestions().length) + ".";
