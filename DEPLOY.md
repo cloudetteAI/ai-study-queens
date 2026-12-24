@@ -67,7 +67,7 @@ Leave `config.json` values empty and serve the repo root:
 python3 -m http.server 8080
 ```
 
-The UI runs in preview mode: course content is browsable, and Google/Apple buttons start a local preview session so check-in, avatars, comments, and progress can be exercised without AWS.
+The UI keeps Course 1 browsable. Sign in stays disabled with a Coming soon label until runtime `config.json` includes Cognito and API values. After those values are present, federated Google/Apple sign-in works automatically.
 
 ## Privacy
 

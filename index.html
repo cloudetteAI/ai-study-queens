@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self' https://*.amazoncognito.com https://cognito-idp.us-east-1.amazonaws.com https://*.execute-api.us-east-1.amazonaws.com; object-src 'none'; base-uri 'self'; form-action 'self' https://*.amazoncognito.com;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob:; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self' https://*.amazoncognito.com https://cognito-idp.us-east-1.amazonaws.com https://*.execute-api.us-east-1.amazonaws.com; object-src 'none'; base-uri 'self'; form-action 'self' https://*.amazoncognito.com;">
   <meta name="referrer" content="no-referrer">
-  <title>Aerameli · to make honey from air</title>
+  <title>AI Study Group</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <script src="js/catalog.js" defer></script>
   <script src="js/course-genai-leader.js" defer></script>
+  <script src="js/pace.js" defer></script>
   <script src="app.js" defer></script>
   <script src="js/platform.js" defer></script>
   <script src="js/main.js" defer></script>
@@ -17,12 +18,8 @@
 <body class="is-landing">
   <a class="skip-link" id="skip-link" href="#landing-main">Skip to welcome</a>
 
-  <div class="preview-banner" id="preview-banner" hidden>
-    Preview mode: AWS runtime config is empty, so sign-in, check-ins, comments, and progress stay in this browser.
-  </div>
-
   <div class="platform-top">
-    <button type="button" class="platform-brand brand-home" data-platform="show-landing" aria-label="Aerameli home">
+    <button type="button" class="platform-brand brand-home" data-platform="show-landing" aria-label="AI Study Group home">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 64 64" focusable="false">
           <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#e0a825"></polygon>
@@ -31,8 +28,8 @@
         </svg>
       </span>
       <span class="brand-copy">
-        <strong>Aerameli</strong>
-        <em>to make honey from air</em>
+        <strong>AI Study Group</strong>
+        <em>study together</em>
       </span>
     </button>
     <div class="course-switcher hub-only" id="course-switcher" aria-label="Course catalog"></div>
@@ -43,30 +40,74 @@
 
   <section class="landing-view" id="landing-view" aria-labelledby="landing-title">
     <div class="landing-hero">
-      <p class="eyebrow">Study group platform</p>
-      <h1 id="landing-title">Aerameli</h1>
-      <p class="landing-tagline">to make honey from air</p>
-      <p class="hero-lead">A warm, focused place for friends to study together. Sign in with Google, invite someone you trust, and start Course 1 whenever you are ready.</p>
+      <p class="eyebrow">Kickoff December 24, 2026</p>
+      <h1 id="landing-title">AI Study Group</h1>
+      <p class="landing-tagline">Currently studying for: Google Cloud Generative AI Leader</p>
+      <p class="hero-lead" data-pace-lead>We are currently studying for Google Cloud Generative AI Leader together. Choose a 2-week or 4-week pace, start with the Study Group Practice Pre-Test, and join the Women &amp; Wine Zoom that matches your plan.</p>
       <div class="landing-hero-actions">
-        <button type="button" class="btn btn-primary" data-platform="explore-course">Explore Course 1</button>
+        <button type="button" class="btn btn-primary" data-platform="start-pretest">Take the Practice Pre-Test</button>
+        <a class="btn btn-ghost" href="https://www.skills.google/paths/1951" target="_blank" rel="noopener noreferrer">Open Google Skills</a>
         <button type="button" class="btn btn-ghost" data-platform="open-invite">Forward the invite</button>
       </div>
     </div>
 
-    <div class="landing-grid" id="landing-main">
-      <section class="card landing-card" aria-labelledby="signin-title">
-        <p class="section-kicker">Welcome in</p>
-        <h2 id="signin-title">Sign in</h2>
-        <p class="section-copy">Use a federated Google account. We never create a password here, and we never store your email or legal name.</p>
-        <div class="auth-actions landing-auth" id="auth-actions-landing"></div>
-        <p class="privacy-note">Browse Course 1 without an account. Sign in to save progress, pick a study avatar, check in, and comment.</p>
-        <button type="button" class="btn btn-primary landing-explore" data-platform="explore-course">Explore Course 1</button>
-      </section>
+    <section class="card pace-card" id="pace-panel-landing" data-pace-root aria-labelledby="pace-title">
+      <p class="section-kicker">Choose your pace</p>
+      <h2 id="pace-title">2-Week Pace or 4-Week Pace</h2>
+      <p class="section-copy">Pick the rhythm that fits your week. The choice stays on this device and follows you into the study hub.</p>
+      <div class="pace-choices" role="group" aria-label="Study pace">
+        <button type="button" class="btn btn-ghost pace-choice" data-pace-choice="2-week" aria-pressed="true">2-Week Pace (~4 hrs/week)</button>
+        <button type="button" class="btn btn-ghost pace-choice" data-pace-choice="4-week" aria-pressed="false">4-Week Pace (~2 hrs/week)</button>
+      </div>
+      <p class="zoom-options">Women &amp; Wine Zoom #1 is in early January for the 2-week pace. Women &amp; Wine Zoom #2 is at the end of January for the 4-week pace. Both options stay listed so nobody feels behind.</p>
+      <div class="plan-export">
+        <label for="pace-email-landing">Email to myself <span class="optional-label">(optional)</span></label>
+        <input class="search-field pace-email" id="pace-email-landing" type="email" maxlength="120" placeholder="you@example.com" autocomplete="email" inputmode="email">
+        <div class="invite-actions">
+          <button type="button" class="btn btn-primary" data-pace-action="email-plan">Email to myself</button>
+          <button type="button" class="btn btn-ghost" data-pace-action="copy-plan">Copy plan</button>
+          <button type="button" class="btn btn-ghost" data-pace-action="download-txt">Download Plan (.txt)</button>
+          <button type="button" class="btn btn-ghost" data-pace-action="download-ics">Add to Calendar (.ics)</button>
+        </div>
+        <p class="invite-feedback" data-pace-feedback role="status" aria-live="polite"></p>
+      </div>
+    </section>
 
+    <section class="card start-card" id="landing-main" aria-labelledby="start-title">
+      <p class="section-kicker">Start here</p>
+      <h2 id="start-title">How to get started today</h2>
+      <p class="section-copy">Use a personal Google or Gmail account for Google Skills. You can study on this site without creating an account here.</p>
+      <ol class="start-steps">
+        <li>Open the Google Skills path (formerly Cloud Skills Boost): <a class="ext-link" href="https://www.skills.google/paths/1951" target="_blank" rel="noopener noreferrer">skills.google/paths/1951</a>.</li>
+        <li>Sign in with a personal Google or Gmail account, then enroll in the path or start Course 1.</li>
+        <li>Lessons and videos are free. Optional labs may need credits.</li>
+        <li>Read the official certification page for exam format, domains, and registration.</li>
+        <li>Take the 20-minute Study Group Practice Pre-Test on this site so you can compare your score later. Written for our study group based on Google's official exam domains and scored locally in your browser—not an official Google exam.</li>
+      </ol>
+      <div class="landing-hero-actions">
+        <a class="btn btn-primary" href="https://cloud.google.com/learn/certification/generative-ai-leader" target="_blank" rel="noopener noreferrer">Official certification page</a>
+        <button type="button" class="btn btn-ghost" data-platform="start-pretest">Take the Practice Pre-Test</button>
+        <button type="button" class="btn btn-ghost" data-platform="explore-course">Open the study plan</button>
+      </div>
+    </section>
+
+    <section class="card course-showcase" aria-labelledby="course1-title">
+      <p class="section-kicker" data-pace-kicker>2-Week Pace · ~4 hrs/week · Kickoff December 24, 2026</p>
+      <h2 id="course1-title">Currently studying for: Google Cloud Generative AI Leader</h2>
+      <p class="section-copy" data-pace-plan-copy>This 2-week pace covers the Google Skills path quickly, then meets for Women &amp; Wine Zoom #1 in early January. If you want a slower rhythm, switch to the 4-week pace — both Zoom options stay listed so nobody feels behind.</p>
+      <div class="plan-grid" id="plan-grid" data-plan-grid></div>
+      <div class="course-overview" id="landing-overview" data-course-overview></div>
+      <div class="landing-hero-actions">
+        <button type="button" class="btn btn-primary" data-platform="explore-course">Open the study hub</button>
+        <button type="button" class="btn btn-ghost" data-platform="start-pretest">Take the Practice Pre-Test</button>
+      </div>
+    </section>
+
+    <div class="landing-grid">
       <section class="card landing-card" aria-labelledby="invite-title">
         <p class="section-kicker">Study together</p>
         <h2 id="invite-title">Forward the invite</h2>
-        <p class="section-copy">Share Aerameli with a friend. Email stays on this device and only opens your mail app.</p>
+        <p class="section-copy">Share the AI Study Group with a friend. Email stays on this device and only opens your mail app.</p>
         <div class="invite-panel" data-invite-root>
           <label for="invite-email">Friend's email <span class="optional-label">(optional)</span></label>
           <input class="search-field invite-email" id="invite-email" type="email" maxlength="120" placeholder="friend@example.com" autocomplete="off" inputmode="email">
@@ -78,47 +119,56 @@
           <p class="invite-feedback" role="status" aria-live="polite"></p>
         </div>
       </section>
+
+      <section class="card landing-card" aria-labelledby="signin-title">
+        <p class="section-kicker">Welcome in</p>
+        <h2 id="signin-title">Sign in</h2>
+        <p class="section-copy" id="signin-copy">Sign-in is coming soon. Browse the study hub, take the Study Group Practice Pre-Test, and invite a friend without an account.</p>
+        <div class="auth-actions landing-auth" id="auth-actions-landing"></div>
+        <p class="privacy-note" id="signin-privacy-note">Explore the current course, the Study Group Practice Pre-Test, syllabus, flashcards, and quizzes without an account. Sign-in will save progress, avatars, check-ins, and comments later.</p>
+        <button type="button" class="btn btn-primary landing-explore" data-platform="explore-course">Open the study hub</button>
+      </section>
     </div>
-
-    <section class="card course-showcase" aria-labelledby="course1-title">
-      <p class="section-kicker">Now studying</p>
-      <h2 id="course1-title">Course 1: Google Cloud Generative AI Leader</h2>
-      <p class="section-copy">The learning track is <strong>Google Skills Boost</strong> (Google Skills, formerly Cloud Skills Boost). Follow the Week 1–3 syllabus, drill the four exam domains, and practice with original study-group questions, flashcards, and weekly check-ins.</p>
-      <div class="course-overview" id="landing-overview" data-course-overview></div>
-      <ul class="showcase-points">
-        <li>3-week study group · Kickoff December 24, 2026</li>
-        <li>Google Skills Boost path with weekly pacing and discussion prompts</li>
-        <li>Exam domains, practice quiz, flashcards, and a collapsible study-group toolbar</li>
-      </ul>
-      <div class="landing-hero-actions">
-        <button type="button" class="btn btn-primary" data-platform="start-pretest">Take the Pre-Test</button>
-        <button type="button" class="btn btn-ghost" data-platform="explore-course">Open Course 1 hub</button>
-      </div>
-    </section>
-
-    <section class="card future-courses" aria-labelledby="future-title">
-      <p class="section-kicker">Growing hive</p>
-      <h2 id="future-title">More study groups can land here</h2>
-      <p class="section-copy">Aerameli is a multi-course platform. Course 1 is open now; later courses can join the catalog without changing how friends sign in, invite each other, or keep weekly notes.</p>
-    </section>
   </section>
 
   <div class="layout-shell hub-only" id="hub-shell">
     <div class="app-shell">
       <header class="hero">
-        <p class="eyebrow" id="hero-kicker">3-week study group · Kickoff December 24, 2026</p>
-        <h1>Generative AI Leader Study Course</h1>
-        <p class="hero-lead">A mobile-first study companion for the Google Cloud Generative AI Leader exam, built around Google Skills (formerly Cloud Skills Boost). Follow the weekly syllabus, drill the four domains, and practice with original study-group questions.</p>
+        <p class="eyebrow" id="hero-kicker" data-pace-kicker>2-Week Pace · ~4 hrs/week · Kickoff December 24, 2026</p>
+        <h1>Currently studying for: Google Cloud Generative AI Leader</h1>
+        <p class="hero-lead" data-pace-lead>We are currently studying for Google Cloud Generative AI Leader together. Choose a 2-week or 4-week pace, start with the Study Group Practice Pre-Test, and join the Women &amp; Wine Zoom that matches your plan.</p>
         <dl class="fact-grid" id="fact-grid"></dl>
         <div class="callout" id="naming-callout"></div>
       </header>
+
+      <section class="card pace-card" id="pace-panel-hub" data-pace-root aria-labelledby="pace-title-hub">
+        <p class="section-kicker">Choose your pace</p>
+        <h2 id="pace-title-hub">2-Week Pace or 4-Week Pace</h2>
+        <p class="section-copy">This matches the pace you picked on the welcome page. You can change it here anytime.</p>
+        <div class="pace-choices" role="group" aria-label="Study pace">
+          <button type="button" class="btn btn-ghost pace-choice" data-pace-choice="2-week" aria-pressed="true">2-Week Pace (~4 hrs/week)</button>
+          <button type="button" class="btn btn-ghost pace-choice" data-pace-choice="4-week" aria-pressed="false">4-Week Pace (~2 hrs/week)</button>
+        </div>
+        <p class="zoom-options">Women &amp; Wine Zoom #1 is in early January for the 2-week pace. Women &amp; Wine Zoom #2 is at the end of January for the 4-week pace. Both options stay listed so nobody feels behind.</p>
+        <div class="plan-export">
+          <label for="pace-email-hub">Email to myself <span class="optional-label">(optional)</span></label>
+          <input class="search-field pace-email" id="pace-email-hub" type="email" maxlength="120" placeholder="you@example.com" autocomplete="email" inputmode="email">
+          <div class="invite-actions">
+            <button type="button" class="btn btn-primary" data-pace-action="email-plan">Email to myself</button>
+            <button type="button" class="btn btn-ghost" data-pace-action="copy-plan">Copy plan</button>
+            <button type="button" class="btn btn-ghost" data-pace-action="download-txt">Download Plan (.txt)</button>
+            <button type="button" class="btn btn-ghost" data-pace-action="download-ics">Add to Calendar (.ics)</button>
+          </div>
+          <p class="invite-feedback" data-pace-feedback role="status" aria-live="polite"></p>
+        </div>
+      </section>
 
       <section class="course-overview-panel" aria-labelledby="course-overview-title">
         <div class="section-head">
           <div>
             <p class="section-kicker">Start here</p>
-            <h2 class="section-title" id="course-overview-title">Course 1 overview</h2>
-            <p class="section-copy">Take the baseline pre-test first, then follow the weekly Skills Boost plan. Official certification details, estimated hours, and the live prep call stay on this page.</p>
+            <h2 class="section-title" id="course-overview-title">Currently studying for: Google Cloud Generative AI Leader</h2>
+            <p class="section-copy" data-pace-plan-copy>Start with Google Skills, take the Study Group Practice Pre-Test, then follow the pace you selected. Official certification details and both Women &amp; Wine Zoom options stay on this page.</p>
           </div>
         </div>
         <div class="course-overview" id="course-overview" data-course-overview></div>
@@ -146,10 +196,10 @@
           <div class="metric"><span>Weekly milestones</span><strong id="metric-days">0 / 21</strong></div>
           <div class="metric"><span>Flashcards mastered</span><strong id="metric-cards">0 / 18</strong></div>
           <div class="metric"><span>Quiz score</span><strong id="metric-quiz">Not started</strong></div>
-          <div class="metric"><span>Baseline pre-test</span><strong id="metric-pretest">Not started</strong></div>
+          <div class="metric"><span>Study Group Practice Pre-Test</span><strong id="metric-pretest">Not started</strong></div>
         </div>
         <div class="privacy-row">
-          <p class="privacy-note">Browse freely. Sign in with Google or Apple to save progress, pick a study avatar, check in, and comment. We store only an opaque account id, nickname, avatar, progress, check-ins, and comments.</p>
+          <p class="privacy-note" id="hub-privacy-note">Browse freely. Course pages stay open without an account. Sign-in is coming soon for saving progress, avatars, check-ins, and comments.</p>
           <button type="button" class="btn btn-danger" id="reset-btn">Reset my progress</button>
         </div>
       </section>
@@ -161,8 +211,8 @@
           <div class="section-head">
             <div>
               <p class="section-kicker">Google Skills syllabus</p>
-              <h2 class="section-title">Weekly Skills Boost curriculum</h2>
-              <p class="section-copy">Week-by-week Google Skills (formerly Cloud Skills Boost) lessons, pacing, and study-group prompts. Checkmarks sync with the Courses tab.</p>
+              <h2 class="section-title">Weekly Google Skills curriculum</h2>
+              <p class="section-copy" data-pace-plan-copy>Follow the week-by-week Google Skills plan for your selected pace. Checkmarks sync with the Courses tab.</p>
             </div>
           </div>
           <div class="seg" id="week-tabs" role="tablist" aria-label="Study weeks"></div>
@@ -244,7 +294,7 @@
       </div>
       <p class="platform-status" id="platform-status" role="status"></p>
       <div class="auth-actions" id="auth-actions-toolbar"></div>
-      <p class="privacy-note" id="toolbar-signin-hint">Sign in to save progress, choose an avatar, check in, and comment. Course pages stay readable without an account.</p>
+      <p class="privacy-note" id="toolbar-signin-hint">Sign-in is coming soon. Course pages stay readable without an account.</p>
 
       <section class="toolbar-block" id="profile-editor" hidden>
         <h3>Study avatar</h3>
@@ -279,7 +329,7 @@
   <nav class="bottom-nav hub-only" id="bottom-nav" aria-label="Course sections"></nav>
 
   <footer class="site-footer">
-    <p>Aerameli · to make honey from air</p>
+    <p>AI Study Group · study together</p>
     <a href="privacy.html">Privacy</a>
   </footer>
 
@@ -297,7 +347,7 @@
   <div class="dialog-backdrop" id="invite-dialog" hidden>
     <div class="dialog invite-dialog" role="dialog" aria-modal="true" aria-labelledby="invite-dialog-title">
       <h2 id="invite-dialog-title">Forward the invite</h2>
-      <p>Share Aerameli with a friend. Email stays on this device and only opens your mail app.</p>
+      <p>Share the AI Study Group with a friend. Email stays on this device and only opens your mail app.</p>
       <div class="invite-panel" data-invite-root>
         <label for="invite-email-dialog">Friend's email <span class="optional-label">(optional)</span></label>
         <input class="search-field invite-email" id="invite-email-dialog" type="email" maxlength="120" placeholder="friend@example.com" autocomplete="off" inputmode="email">

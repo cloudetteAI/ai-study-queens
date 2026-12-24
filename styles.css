@@ -1013,7 +1013,12 @@ a {
     grid-column: auto;
   }
 
+  .plan-grid,
   .course-overview {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .plan-grid:has(article:nth-child(3)) {
     grid-template-columns: 1fr 1fr;
   }
 
@@ -1111,16 +1116,6 @@ a {
   }
 }
 
-.preview-banner {
-  background: #fff7ed;
-  color: #7c2d12;
-  border-bottom: 1px solid #fdba74;
-  padding: 10px 16px;
-  font-weight: 700;
-  text-align: center;
-}
-
-.preview-banner[hidden],
 .toolbar-backdrop[hidden] {
   display: none;
 }
@@ -1217,6 +1212,31 @@ a {
   background: #111;
   color: #fff;
   white-space: nowrap;
+}
+
+.btn-google:disabled,
+.btn-apple:disabled,
+.landing-auth .btn-google:disabled {
+  background: #eceae4;
+  color: #8a8478;
+  border-color: #d5d0c6;
+  opacity: 1;
+  filter: grayscale(1);
+  cursor: not-allowed;
+}
+
+.coming-soon-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #ece7dc;
+  color: #6b6254;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .auth-nickname {
@@ -1406,6 +1426,8 @@ a {
 }
 
 .landing-card h2,
+.pace-card h2,
+.start-card h2,
 .course-showcase h2,
 .future-courses h2 {
   font-family: var(--brand-font);
@@ -1437,6 +1459,8 @@ a {
   font-weight: 700;
 }
 
+.pace-card,
+.start-card,
 .course-showcase,
 .future-courses,
 .course-overview-panel {
@@ -1451,6 +1475,63 @@ a {
   border-radius: var(--radius);
   padding: 16px;
   box-shadow: var(--shadow);
+}
+
+.start-card {
+  margin-top: 16px;
+}
+
+.start-steps {
+  margin: 12px 0 16px;
+  padding-left: 1.2rem;
+  color: var(--ink-soft);
+}
+
+.start-steps li + li {
+  margin-top: 8px;
+}
+
+.pace-card {
+  margin-top: 16px;
+}
+
+.pace-choices,
+.plan-export .invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pace-choice.is-selected,
+.pace-choice[aria-pressed="true"] {
+  background: var(--navy);
+  color: #fff;
+  border-color: var(--navy);
+}
+
+.zoom-options {
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+}
+
+.plan-export {
+  margin-top: 14px;
+}
+
+.plan-export label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.plan-export .invite-actions {
+  margin-top: 10px;
+}
+
+.plan-grid {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
 }
 
 .course-overview {
