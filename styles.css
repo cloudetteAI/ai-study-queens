@@ -1830,8 +1830,15 @@ body.is-hub .landing-view {
 }
 
 @media (min-width: 760px) {
-  body.is-hub {
-    padding-left: 280px;
+  body.is-hub .layout-shell,
+  body.is-hub .site-footer {
+    width: min(1120px, calc(100% - 280px - 24px));
+    margin-left: max(280px, calc((100% - 1120px) / 2 + 140px));
+    margin-right: 12px;
+  }
+
+  body.is-hub .app-shell {
+    width: 100%;
   }
 
   .progress-sidebar {
@@ -1847,12 +1854,19 @@ body.is-hub .landing-view {
 
 @media (min-width: 1100px) {
   body.is-hub {
-    padding-left: 280px;
-    padding-right: 380px;
+    padding-right: 0;
+  }
+
+  body.is-hub .layout-shell,
+  body.is-hub .site-footer {
+    width: calc(100% - 280px - 380px);
+    max-width: 1120px;
+    margin-left: 280px;
+    margin-right: 380px;
   }
 
   body.is-hub .platform-top {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 8px;
   }
 
@@ -1970,7 +1984,19 @@ body.is-hub .landing-view {
 .courses-table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 640px;
+  min-width: 0;
+}
+
+.courses-table .check-btn {
+  width: 40px;
+  height: 40px;
+  font-size: 1.05rem;
+}
+
+.courses-table .btn,
+.courses-table .ext-link {
+  white-space: nowrap;
+  font-size: 0.82rem;
 }
 
 .courses-table th,
@@ -2041,11 +2067,15 @@ body.is-hub .landing-view {
 }
 
 .progress-identity,
-.sidebar-course-row,
-.guest-progress {
+.sidebar-course-row {
   display: flex;
   gap: 10px;
   align-items: center;
+}
+
+.guest-progress {
+  display: grid;
+  gap: 4px;
 }
 
 .progress-identity,
