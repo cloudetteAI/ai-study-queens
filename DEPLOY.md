@@ -2,7 +2,7 @@
 
 Target: Firebase Hosting for project `ai-study-group-hub-17fe5` at `https://ai-study-group-hub-17fe5.web.app`.
 
-This site uses Firebase Hosting, Firebase Authentication (Google Sign-In), and Cloud Firestore on the Spark free tier. GitHub Pages can keep serving the same static files until a later redirect is added.
+This site uses Firebase Hosting, Firebase Authentication (Google Sign-In), and Cloud Firestore on the Spark free tier. Visits to the old GitHub Pages URLs (`https://cloudetteai.github.io/ai-study-queens/` and `/privacy.html`) redirect to Firebase Hosting.
 
 ## Prerequisites
 
