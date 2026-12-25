@@ -46,6 +46,19 @@ describe("AI Study Group Firebase frontend", () => {
     assert.match(rules, /allow read, write: if false;/);
   });
 
+  it("keeps header Sign in with Google visible on the landing page and hub", () => {
+    const html = read("index.html");
+    const css = read("styles.css");
+    assert.match(html, /<div class="auth-actions" id="auth-actions"><\/div>/);
+    assert.doesNotMatch(html, /auth-actions hub-only" id="auth-actions"/);
+    assert.match(html, /id="auth-actions-landing"/);
+    assert.match(html, /id="auth-actions-toolbar"/);
+    assert.match(css, /body\.is-landing \.platform-top/);
+    assert.match(css, /#auth-actions/);
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
+    assert.equal(ids.length, new Set(ids).size);
+  });
+
   it("enforces 7-character display names and signed-out board prompts", () => {
     const html = read("index.html");
     const platform = read("js/platform.js");
