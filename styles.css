@@ -1830,6 +1830,7 @@ body.is-hub .landing-view {
 }
 
 @media (min-width: 760px) {
+  body.is-hub .platform-top,
   body.is-hub .layout-shell,
   body.is-hub .site-footer {
     width: min(1120px, calc(100% - 280px - 24px));
@@ -1857,17 +1858,28 @@ body.is-hub .landing-view {
     padding-right: 0;
   }
 
+  body.is-hub .platform-top,
   body.is-hub .layout-shell,
   body.is-hub .site-footer {
-    width: calc(100% - 280px - 380px);
+    width: calc(100% - 292px - 392px);
     max-width: 1120px;
-    margin-left: 280px;
-    margin-right: 380px;
+    margin-left: 292px;
+    margin-right: 392px;
   }
 
   body.is-hub .platform-top {
     flex-wrap: wrap;
     gap: 8px;
+    justify-content: flex-start;
+  }
+
+  body.is-hub .platform-brand {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  body.is-hub #auth-actions {
+    margin-left: auto;
   }
 
   body.is-hub .auth-actions .btn,
