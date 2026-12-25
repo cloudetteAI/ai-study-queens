@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob:; style-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.googleapis.com; img-src 'self' data: https:; connect-src 'self' https://www.gstatic.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebase.googleapis.com; frame-src https://accounts.google.com https://apis.google.com https://ai-study-group-hub-17fe5.firebaseapp.com https://ai-study-group-hub-17fe5.web.app; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com https://ai-study-group-hub-17fe5.firebaseapp.com;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob:; style-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.googleapis.com; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://www.gstatic.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebase.googleapis.com; frame-src https://accounts.google.com https://apis.google.com https://ai-study-group-hub-17fe5.firebaseapp.com https://ai-study-group-hub-17fe5.web.app; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com https://ai-study-group-hub-17fe5.firebaseapp.com;">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>AI Study Group</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -152,9 +152,32 @@
 
   <div class="layout-shell hub-only" id="hub-shell">
     <div class="app-shell">
-      <figure class="learning-hero-card" id="learning-hero-card">
-        <img src="assets/honey-cyborg-learning.jpg" alt="Honey cyborg study guide in a golden command room" width="1280" height="720">
-      </figure>
+      <section class="learning-hero-card intro-video-card" id="learning-hero-card" aria-labelledby="intro-video-title">
+        <div class="intro-video-frame">
+          <video
+            id="honey-cyborg-intro"
+            src="assets/honey-cyborg-intro.mp4"
+            poster="assets/honey-cyborg-poster.jpg"
+            controls
+            playsinline
+            preload="metadata"
+            width="960"
+            height="540"
+            aria-label="Honey cyborg welcome video"
+          >
+            Your browser does not support the welcome video.
+          </video>
+        </div>
+        <div class="intro-video-copy">
+          <p class="section-kicker">Welcome</p>
+          <h2 id="intro-video-title">21-second study group welcome</h2>
+          <ul class="intro-video-highlights">
+            <li><strong>Current course:</strong> Google Cloud Generative AI Leader (5 official Google Skills courses)</li>
+            <li><strong>Format:</strong> Self-paced 2-week or 4-week track with progress sync, course discussions &amp; Q&amp;A board</li>
+            <li><strong>Upcoming Zoom calls:</strong> Women &amp; Wine Zoom #1 (early January) &amp; Zoom #2 (late January)</li>
+          </ul>
+        </div>
+      </section>
 
       <header class="hero">
         <p class="eyebrow" id="hero-kicker" data-pace-kicker>2-Week Pace · ~4 hrs/week · Kickoff December 24, 2026</p>

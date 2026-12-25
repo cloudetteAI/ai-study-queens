@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { describe, it } from "node:test";
 import { spawnSync } from "node:child_process";
 
@@ -155,24 +155,48 @@ describe("AI Study Group Firebase frontend", () => {
     });
     assert.doesNotMatch(pages, /amazoncognito|execute-api/);
     assert.match(pages, /img-src 'self' data: https:/);
+    assert.match(pages, /media-src 'self'/);
     const hosting = JSON.parse(read("firebase.json"));
     const csp = hosting.hosting.headers[0].headers.find((header) => header.key === "Content-Security-Policy");
     assert.ok(csp);
     assert.match(csp.value, /img-src 'self' data: https:/);
+    assert.match(csp.value, /media-src 'self'/);
+    assert.doesNotMatch(csp.value, /unsafe-inline|unsafe-eval|\*/);
   });
 
-  it("features the local honey cyborg learning banner and cyborg avatar studio", () => {
+  it("features the compact honey cyborg intro video and cyborg avatar studio", () => {
     const html = read("index.html");
     const css = read("styles.css");
     const platform = read("js/platform.js");
-    assert.match(html, /assets\/honey-cyborg-learning\.jpg/);
+    const videoPath = new URL("../assets/honey-cyborg-intro.mp4", import.meta.url);
+    const posterPath = new URL("../assets/honey-cyborg-poster.jpg", import.meta.url);
+    assert.equal(existsSync(videoPath), true);
+    assert.equal(existsSync(posterPath), true);
+    assert.ok(statSync(videoPath).size > 3500000);
+    assert.ok(statSync(posterPath).size > 10000);
+    assert.match(html, /<video[\s\S]*id="honey-cyborg-intro"/);
+    assert.match(html, /src="assets\/honey-cyborg-intro\.mp4"/);
+    assert.match(html, /poster="assets\/honey-cyborg-poster\.jpg"/);
+    assert.match(html, /<video[\s\S]*controls/);
+    assert.match(html, /<video[\s\S]*playsinline/);
+    assert.match(html, /preload="metadata"/);
     assert.match(html, /id="learning-hero-card"/);
+    assert.match(html, /Current course:<\/strong> Google Cloud Generative AI Leader \(5 official Google Skills courses\)/);
+    assert.match(html, /Self-paced 2-week or 4-week track with progress sync, course discussions &amp; Q&amp;A board/);
+    assert.match(html, /Women &amp; Wine Zoom #1 \(early January\) &amp; Zoom #2 \(late January\)/);
+    const hubStart = html.indexOf('id="hub-shell"');
+    const videoIndex = html.indexOf("<video");
+    const heroIndex = html.indexOf('<header class="hero">');
+    assert.ok(hubStart >= 0 && videoIndex > hubStart && videoIndex < heroIndex);
+    assert.doesNotMatch(html, /assets\/honey-cyborg-learning\.jpg/);
     assert.match(html, /id="cyborg-photo-input"/);
     assert.match(html, /accept="image\/\*"/);
     assert.match(html, /id="cyborg-preview-canvas"/);
     assert.match(html, /Honey Cyborg|Cyborg Avatar Studio/);
     assert.match(css, /object-fit: cover/);
     assert.match(css, /\.learning-hero-card/);
+    assert.match(css, /\.intro-video-card/);
+    assert.match(css, /max-width: 460px/);
     assert.match(css, /\.study-avatar-photo/);
     assert.match(platform, /use-cyborg-avatar/);
     assert.match(platform, /isStoredPhotoAvatar/);
