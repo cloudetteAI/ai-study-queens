@@ -172,7 +172,7 @@ describe("AI Study Group Firebase frontend", () => {
     const posterPath = new URL("../assets/honey-cyborg-poster.jpg", import.meta.url);
     assert.equal(existsSync(videoPath), true);
     assert.equal(existsSync(posterPath), true);
-    assert.ok(statSync(videoPath).size > 100000);
+    assert.ok(statSync(videoPath).size > 3500000);
     assert.ok(statSync(posterPath).size > 10000);
     assert.match(html, /<video[\s\S]*id="honey-cyborg-intro"/);
     assert.match(html, /src="assets\/honey-cyborg-intro\.mp4"/);
