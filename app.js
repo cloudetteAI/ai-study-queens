@@ -44,6 +44,8 @@
     domainPanel: document.getElementById("domain-panel"),
     coursesNote: document.getElementById("courses-note"),
     courseList: document.getElementById("course-list"),
+    coursesTableBody: document.getElementById("courses-table-body"),
+    coursesTableNote: document.getElementById("courses-table-note"),
     quizFilters: document.getElementById("quiz-filters"),
     quizPanel: document.getElementById("quiz-panel"),
     search: document.getElementById("glossary-search"),
@@ -233,6 +235,7 @@
     persistAndRefresh();
     renderWeeks();
     renderCourses();
+    renderCoursesTable();
   }
 
   function cardIds() {
@@ -376,6 +379,70 @@
         els.metricPretest.textContent = state.pretest.score + " / " + (state.pretest.total || pretestQuestions().length);
       }
     }
+    if (root.StudyPlatform && typeof root.StudyPlatform.onProgressChange === "function") {
+      root.StudyPlatform.onProgressChange();
+    }
+  }
+
+  function courseWeekLabel(courseId) {
+    var found = "";
+    (data.weeks || []).forEach(function (week) {
+      (week.lessons || []).forEach(function (lesson) {
+        if (lesson.courseId === courseId || lesson.id === courseId) found = week.label || week.id;
+      });
+    });
+    return found;
+  }
+
+  function pretestStatusLabel() {
+    if (!state.pretest.completed && Object.keys(state.pretest.answers).length === 0) return "Not started";
+    return state.pretest.score + " / " + (state.pretest.total || pretestQuestions().length);
+  }
+
+  function renderCoursesTable() {
+    if (!els.coursesTableBody) return;
+    var pace = root.StudyPace && root.StudyPace.current ? root.StudyPace.current() : null;
+    var hoursLabel = pace && pace.hoursLabel ? pace.hoursLabel : "~4 hrs/week";
+    if (els.coursesTableNote) {
+      els.coursesTableNote.textContent = "Courses 1–5 of the Google Cloud Generative AI Leader path. Estimated study time follows your " +
+        ((pace && pace.label) || "2-Week Pace") + " (" + hoursLabel + "). Check a course off here and your personal sidebar, weekly plan, and group board stay in sync.";
+    }
+    clear(els.coursesTableBody);
+    data.courses.forEach(function (course) {
+      var done = state.courses[course.id] === true;
+      var weekLabel = courseWeekLabel(course.id);
+      var timeCell = course.duration + (weekLabel ? " · " + weekLabel : "");
+      var row = el("tr", { className: done ? "is-done" : "" }, [
+        el("td", {}, [
+          el("button", {
+            type: "button",
+            className: "check-btn",
+            "aria-pressed": done ? "true" : "false",
+            "aria-label": (done ? "Mark incomplete: " : "Mark complete: ") + course.title,
+            "data-action": "toggle-course",
+            "data-id": course.id,
+            text: "✓"
+          })
+        ]),
+        el("td", {}, [
+          el("strong", { text: "Course " + course.number }),
+          el("span", { className: "course-table-title", text: course.title }),
+          el("span", { className: "course-status", text: done ? "Complete" : "In progress" })
+        ]),
+        el("td", { text: timeCell }),
+        el("td", {}, [externalLink(course.url, "Open course")]),
+        el("td", {}, [
+          el("button", {
+            type: "button",
+            className: "btn btn-ghost",
+            "data-action": "jump-discuss",
+            "data-course": course.id,
+            text: "Discuss"
+          })
+        ])
+      ]);
+      els.coursesTableBody.appendChild(row);
+    });
   }
 
   function overviewConfig() {
@@ -1013,6 +1080,7 @@
     renderWeeks();
     renderDomains();
     renderCourses();
+    renderCoursesTable();
     renderQuiz();
     renderCards();
     renderResources();
@@ -1022,6 +1090,7 @@
   function persistAndRefresh() {
     saveState();
     renderProgress();
+    renderCoursesTable();
   }
 
   function onClick(event) {
@@ -1060,6 +1129,13 @@
       var courseId = target.getAttribute("data-id");
       setCourseDone(courseId, state.courses[courseId] !== true);
       refreshStudyViews();
+      return;
+    }
+    if (action === "jump-discuss") {
+      var discussCourse = target.getAttribute("data-course") || "general";
+      if (root.StudyPlatform && typeof root.StudyPlatform.focusCourseDiscussion === "function") {
+        root.StudyPlatform.focusCourseDiscussion(discussCourse);
+      }
       return;
     }
     if (action === "toggle-part") {
@@ -1291,6 +1367,21 @@
         ui.weekId = data.weeks[0].id;
       }
       if (started) renderAll();
+    },
+    getProgressView: function () {
+      return {
+        percent: overallPercent(),
+        pretestLabel: pretestStatusLabel(),
+        courses: (data.courses || []).map(function (course) {
+          return {
+            id: course.id,
+            number: course.number,
+            title: course.title,
+            duration: course.duration,
+            done: state.courses[course.id] === true
+          };
+        })
+      };
     }
   };
 })(window);

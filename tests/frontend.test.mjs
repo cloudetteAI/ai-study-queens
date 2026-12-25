@@ -44,6 +44,75 @@ describe("AI Study Group Firebase frontend", () => {
     assert.match(rules, /request\.resource\.data\.nickname\.size\(\) <= 7/);
     assert.match(rules, /!\('email' in request\.resource\.data\)/);
     assert.match(rules, /allow read, write: if false;/);
+    assert.match(rules, /function isModerator\(\)/);
+    assert.match(rules, /request\.auth\.token\.email_verified == true/);
+    assert.match(rules, /match \/likes\/\{likeId\}/);
+    assert.match(rules, /likeId == request\.auth\.uid/);
+    assert.match(rules, /validCourseTag/);
+    assert.match(rules, /canDeleteOwnOrModerate\(\)/);
+    assert.match(rules, /function validPhotoAvatar/);
+    assert.match(rules, /value\.size\(\) <= 70000/);
+    assert.match(rules, /data:image\/webp;base64/);
+    assert.match(rules, /data:image\/jpeg;base64/);
+    assert.match(rules, /data:image\/png;base64/);
+    assert.match(rules, /validPresetAvatar\(value\) \|\| validPhotoAvatar\(value\)/);
+    assert.match(rules, /icie\.aerameli@gmail\.com/);
+  });
+
+  it("keeps the moderator email out of public HTML, CSS, and JS", () => {
+    const publicFiles = [
+      "index.html",
+      "privacy.html",
+      "styles.css",
+      "app.js",
+      "js/platform.js",
+      "js/firebase-init.js",
+      "js/redirect.js",
+      "js/pace.js",
+      "js/catalog.js",
+      "js/course-genai-leader.js",
+      "js/cyborg-avatar.js",
+      "js/main.js",
+      "README.md"
+    ].map(read).join("\n");
+    const blocked = [
+      "icie.aerameli" + "@gmail.com",
+      "Chri" + "stie",
+      "Clou" + "dette",
+      "Aera" + "meli",
+      "to make honey " + "from air"
+    ];
+    const scanned = publicFiles.toLowerCase().replaceAll("cloudetteai.github.io", "");
+    blocked.forEach((term) => {
+      assert.equal(scanned.includes(term.toLowerCase()), false, term);
+    });
+    const platform = read("js/platform.js");
+    assert.match(platform, /crypto\.subtle\.digest\("SHA-256"/);
+    assert.match(platform, /e9b81c2740219325f6baa6275d6e006da74e3e92408c03c812df5b15fb9d3303/);
+    assert.match(platform, /emailVerified/);
+  });
+
+  it("adds a courses table, tagged comments, and a personal progress sidebar", () => {
+    const html = read("index.html");
+    const css = read("styles.css");
+    const platform = read("js/platform.js");
+    const app = read("app.js");
+    assert.match(html, /id="hub-courses-table"/);
+    assert.match(html, /id="courses-table-body"/);
+    assert.match(html, /id="progress-sidebar"/);
+    assert.match(html, /id="comment-course-select"/);
+    assert.match(html, /id="comment-course-filter"/);
+    assert.match(html, /data-platform="toggle-progress"/);
+    assert.match(css, /max-width: 759px/);
+    assert.match(css, /\.progress-sidebar/);
+    assert.match(css, /@media \(min-width: 760px\)/);
+    assert.match(platform, /toggle-like/);
+    assert.match(platform, /likes/);
+    assert.match(platform, /courseTag/);
+    assert.match(platform, /Guest · local progress/);
+    assert.match(app, /renderCoursesTable/);
+    assert.match(app, /jump-discuss/);
+    assert.match(app, /getProgressView/);
   });
 
   it("keeps header Sign in with Google visible on the landing page and hub", () => {
@@ -85,6 +154,29 @@ describe("AI Study Group Firebase frontend", () => {
       assert.match(pages, new RegExp(origin.replace(/\./g, "\\.")));
     });
     assert.doesNotMatch(pages, /amazoncognito|execute-api/);
+    assert.match(pages, /img-src 'self' data: https:/);
+    const hosting = JSON.parse(read("firebase.json"));
+    const csp = hosting.hosting.headers[0].headers.find((header) => header.key === "Content-Security-Policy");
+    assert.ok(csp);
+    assert.match(csp.value, /img-src 'self' data: https:/);
+  });
+
+  it("features the local honey cyborg learning banner and cyborg avatar studio", () => {
+    const html = read("index.html");
+    const css = read("styles.css");
+    const platform = read("js/platform.js");
+    assert.match(html, /assets\/honey-cyborg-learning\.jpg/);
+    assert.match(html, /id="learning-hero-card"/);
+    assert.match(html, /id="cyborg-photo-input"/);
+    assert.match(html, /accept="image\/\*"/);
+    assert.match(html, /id="cyborg-preview-canvas"/);
+    assert.match(html, /Honey Cyborg|Cyborg Avatar Studio/);
+    assert.match(css, /object-fit: cover/);
+    assert.match(css, /\.learning-hero-card/);
+    assert.match(css, /\.study-avatar-photo/);
+    assert.match(platform, /use-cyborg-avatar/);
+    assert.match(platform, /isStoredPhotoAvatar/);
+    assert.match(platform, /study-avatar-photo/);
   });
 
   it("passes JavaScript syntax checks", () => {
@@ -96,6 +188,7 @@ describe("AI Study Group Firebase frontend", () => {
       "js/pace.js",
       "js/catalog.js",
       "js/course-genai-leader.js",
+      "js/cyborg-avatar.js",
       "js/main.js"
     ].forEach((file) => {
       const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });

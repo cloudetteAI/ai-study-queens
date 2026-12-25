@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob:; style-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.googleapis.com; img-src 'self' data: https://www.gstatic.com; connect-src 'self' https://www.gstatic.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebase.googleapis.com; frame-src https://accounts.google.com https://apis.google.com https://ai-study-group-hub-17fe5.firebaseapp.com https://ai-study-group-hub-17fe5.web.app; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com https://ai-study-group-hub-17fe5.firebaseapp.com;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob:; style-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.googleapis.com; img-src 'self' data: https:; connect-src 'self' https://www.gstatic.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebase.googleapis.com; frame-src https://accounts.google.com https://apis.google.com https://ai-study-group-hub-17fe5.firebaseapp.com https://ai-study-group-hub-17fe5.web.app; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com https://ai-study-group-hub-17fe5.firebaseapp.com;">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>AI Study Group</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -13,6 +13,7 @@
   <script src="js/catalog.js" defer></script>
   <script src="js/course-genai-leader.js" defer></script>
   <script src="js/pace.js" defer></script>
+  <script src="js/cyborg-avatar.js" defer></script>
   <script src="app.js" defer></script>
   <script src="js/platform.js" defer></script>
   <script src="js/main.js" defer></script>
@@ -36,6 +37,7 @@
     </button>
     <div class="course-switcher hub-only" id="course-switcher" aria-label="Course catalog"></div>
     <div class="auth-actions" id="auth-actions"></div>
+    <button type="button" class="btn btn-ghost progress-toggle hub-only" data-platform="toggle-progress">My progress</button>
     <button type="button" class="btn btn-ghost invite-toggle hub-only" data-platform="open-invite">Forward invite</button>
     <button type="button" class="btn btn-primary toolbar-toggle hub-only" data-platform="toggle-toolbar">Study group</button>
   </div>
@@ -150,6 +152,10 @@
 
   <div class="layout-shell hub-only" id="hub-shell">
     <div class="app-shell">
+      <figure class="learning-hero-card" id="learning-hero-card">
+        <img src="assets/honey-cyborg-learning.jpg" alt="Honey cyborg study guide in a golden command room" width="1280" height="720">
+      </figure>
+
       <header class="hero">
         <p class="eyebrow" id="hero-kicker" data-pace-kicker>2-Week Pace · ~4 hrs/week · Kickoff December 24, 2026</p>
         <h1>Currently studying for: Google Cloud Generative AI Leader</h1>
@@ -218,6 +224,30 @@
         <div class="privacy-row">
           <p class="privacy-note" id="hub-privacy-note">Browse freely. Sign in with Google to save progress, pick a short display name and avatar, check in, comment, and use the Need a little help board. We store only an opaque account id, display name, avatar, progress, check-ins, comments, and help-board posts.</p>
           <button type="button" class="btn btn-danger" id="reset-btn">Reset my progress</button>
+        </div>
+      </section>
+
+      <section class="courses-table-panel card" id="hub-courses-table" aria-labelledby="courses-table-title">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Google Skills path</p>
+            <h2 class="section-title" id="courses-table-title">Courses table</h2>
+            <p class="section-copy" id="courses-table-note">Courses 1–5 of the Google Cloud Generative AI Leader path. Check a course off here and your personal sidebar, weekly plan, and group board stay in sync.</p>
+          </div>
+        </div>
+        <div class="courses-table-wrap">
+          <table class="courses-table" id="courses-table">
+            <thead>
+              <tr>
+                <th scope="col">Done</th>
+                <th scope="col">Course</th>
+                <th scope="col">Time / week</th>
+                <th scope="col">Link</th>
+                <th scope="col">Discussion</th>
+              </tr>
+            </thead>
+            <tbody id="courses-table-body"></tbody>
+          </table>
         </div>
       </section>
 
@@ -366,8 +396,11 @@
 
       <section class="toolbar-block">
         <h3>Week comments</h3>
+        <div class="chip-row" id="comment-course-filter" role="group" aria-label="Filter comments by course"></div>
         <div id="toolbar-comments"></div>
         <div id="comment-composer" hidden>
+          <p class="composer-label" id="comment-course-label">Course tag</p>
+          <div class="chip-row" id="comment-course-select" role="group" aria-labelledby="comment-course-label"></div>
           <label class="hidden" for="comment-input">Write a comment</label>
           <textarea class="comment-input" id="comment-input" maxlength="1000" placeholder="Share a note for this week"></textarea>
           <button type="button" class="btn btn-primary" data-platform="post-comment">Post comment</button>
@@ -376,7 +409,40 @@
     </aside>
   </div>
 
+  <aside class="progress-sidebar hub-only" id="progress-sidebar" aria-label="Personal progress">
+    <div class="toolbar-head">
+      <div>
+        <p class="section-kicker">You</p>
+        <h2>Personal progress</h2>
+      </div>
+      <button type="button" class="btn btn-ghost progress-close" data-platform="close-progress">Close</button>
+    </div>
+    <div class="progress-identity" id="progress-identity"></div>
+    <div class="auth-actions" id="auth-actions-progress"></div>
+    <div class="progress-meter-block">
+      <p class="section-kicker">Overall completion</p>
+      <div class="bar" role="progressbar" aria-labelledby="sidebar-progress-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="sidebar-progress-bar">
+        <span id="sidebar-progress-fill"></span>
+      </div>
+      <p class="progress-pct" id="sidebar-progress-pct">0%</p>
+      <p class="hidden" id="sidebar-progress-label">Overall completion</p>
+    </div>
+    <dl class="sidebar-facts">
+      <div>
+        <dt>Pace</dt>
+        <dd id="sidebar-pace">2-week pace</dd>
+      </div>
+      <div>
+        <dt>Study Group Practice Pre-Test</dt>
+        <dd id="sidebar-pretest">Not started</dd>
+      </div>
+    </dl>
+    <h3>Courses</h3>
+    <div class="sidebar-course-list" id="sidebar-course-list"></div>
+  </aside>
+
   <div class="toolbar-backdrop hub-only" id="toolbar-backdrop" data-platform="close-toolbar" hidden></div>
+  <div class="progress-backdrop hub-only" id="progress-backdrop" data-platform="close-progress" hidden></div>
 
   <nav class="bottom-nav hub-only" id="bottom-nav" aria-label="Course sections"></nav>
 
@@ -388,11 +454,28 @@
   <div class="dialog-backdrop" id="profile-dialog" hidden>
     <div class="dialog profile-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-dialog-title" aria-describedby="profile-dialog-copy">
       <h2 id="profile-dialog-title">Pick a display name &amp; avatar</h2>
-      <p id="profile-dialog-copy">Choose a short handle of up to 7 characters and a study avatar. We never store your email or legal name.</p>
+      <p id="profile-dialog-copy">Choose a short handle of up to 7 characters and a study avatar. Upload a photo to make a Cyborg Avatar in your browser, or pick a preset. We never store your email or legal name.</p>
       <label for="profile-nickname">Display name</label>
       <input class="search-field" id="profile-nickname" maxlength="7" autocomplete="nickname" spellcheck="false">
       <p class="nickname-counter" id="nickname-counter">0 / 7</p>
       <p class="privacy-note">Use 1–7 characters. This is how other members will see you.</p>
+      <section class="cyborg-studio" id="cyborg-studio" aria-labelledby="cyborg-studio-title">
+        <h3 id="cyborg-studio-title">Cyborg Avatar Studio</h3>
+        <p class="privacy-note">Upload a photo from your camera roll or computer. The cyborg look is created on this device with no extra service.</p>
+        <label class="btn btn-ghost cyborg-upload-label" for="cyborg-photo-input">Upload a photo</label>
+        <input class="cyborg-photo-input" id="cyborg-photo-input" type="file" accept="image/*">
+        <div class="cyborg-studio-preview" id="cyborg-studio-preview" hidden>
+          <canvas id="cyborg-preview-canvas" width="256" height="256" aria-label="Cyborg avatar preview"></canvas>
+          <label for="cyborg-zoom">Zoom</label>
+          <input id="cyborg-zoom" type="range" min="1" max="3" step="0.05" value="1">
+          <label for="cyborg-offset">Vertical position</label>
+          <input id="cyborg-offset" type="range" min="0" max="1" step="0.01" value="0.35">
+          <p class="composer-label" id="cyborg-style-label">Cyborg style</p>
+          <div class="chip-row" id="cyborg-style-picker" role="group" aria-labelledby="cyborg-style-label"></div>
+          <button type="button" class="btn btn-primary" data-platform="use-cyborg-avatar">Use this cyborg avatar</button>
+        </div>
+      </section>
+      <p class="composer-label">Preset avatars</p>
       <div class="avatar-picker" id="avatar-picker"></div>
       <div class="accent-picker" id="accent-picker"></div>
       <p class="invite-feedback" id="profile-feedback" role="status" aria-live="polite"></p>

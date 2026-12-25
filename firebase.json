@@ -29,6 +29,10 @@
           {
             "key": "X-Content-Type-Options",
             "value": "nosniff"
+          },
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self' blob:; style-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.googleapis.com; img-src 'self' data: https:; connect-src 'self' https://www.gstatic.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebase.googleapis.com; frame-src https://accounts.google.com https://apis.google.com https://ai-study-group-hub-17fe5.firebaseapp.com https://ai-study-group-hub-17fe5.web.app; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com https://ai-study-group-hub-17fe5.firebaseapp.com;"
           }
         ]
       }
