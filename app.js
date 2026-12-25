@@ -411,7 +411,7 @@
     data.courses.forEach(function (course) {
       var done = state.courses[course.id] === true;
       var weekLabel = courseWeekLabel(course.id);
-      var timeCell = course.duration + (weekLabel ? " · " + weekLabel : "") + " · " + hoursLabel;
+      var timeCell = course.duration + (weekLabel ? " · " + weekLabel : "");
       var row = el("tr", { className: done ? "is-done" : "" }, [
         el("td", {}, [
           el("button", {

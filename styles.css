@@ -2006,7 +2006,8 @@ body.is-hub .landing-view {
 }
 
 .courses-table .btn,
-.courses-table .ext-link {
+.courses-table .ext-link,
+.courses-table td:nth-child(3) {
   white-space: nowrap;
   font-size: 0.82rem;
 }
