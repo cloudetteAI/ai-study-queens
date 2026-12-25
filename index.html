@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob:; style-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.googleapis.com; img-src 'self' data: https://www.gstatic.com; connect-src 'self' https://www.gstatic.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebase.googleapis.com; frame-src https://accounts.google.com https://apis.google.com https://ai-study-group-hub-17fe5.firebaseapp.com https://ai-study-group-hub-17fe5.web.app; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com https://ai-study-group-hub-17fe5.firebaseapp.com;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob:; style-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.googleapis.com; img-src 'self' data: https:; connect-src 'self' https://www.gstatic.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebase.googleapis.com; frame-src https://accounts.google.com https://apis.google.com https://ai-study-group-hub-17fe5.firebaseapp.com https://ai-study-group-hub-17fe5.web.app; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com https://ai-study-group-hub-17fe5.firebaseapp.com;">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>AI Study Group</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -13,6 +13,7 @@
   <script src="js/catalog.js" defer></script>
   <script src="js/course-genai-leader.js" defer></script>
   <script src="js/pace.js" defer></script>
+  <script src="js/cyborg-avatar.js" defer></script>
   <script src="app.js" defer></script>
   <script src="js/platform.js" defer></script>
   <script src="js/main.js" defer></script>
@@ -151,6 +152,10 @@
 
   <div class="layout-shell hub-only" id="hub-shell">
     <div class="app-shell">
+      <figure class="learning-hero-card" id="learning-hero-card">
+        <img src="assets/honey-cyborg-learning.jpg" alt="Honey cyborg study guide in a golden command room" width="1280" height="720">
+      </figure>
+
       <header class="hero">
         <p class="eyebrow" id="hero-kicker" data-pace-kicker>2-Week Pace · ~4 hrs/week · Kickoff December 24, 2026</p>
         <h1>Currently studying for: Google Cloud Generative AI Leader</h1>
@@ -449,11 +454,28 @@
   <div class="dialog-backdrop" id="profile-dialog" hidden>
     <div class="dialog profile-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-dialog-title" aria-describedby="profile-dialog-copy">
       <h2 id="profile-dialog-title">Pick a display name &amp; avatar</h2>
-      <p id="profile-dialog-copy">Choose a short handle of up to 7 characters and a study avatar. We never store your email or legal name.</p>
+      <p id="profile-dialog-copy">Choose a short handle of up to 7 characters and a study avatar. Upload a photo to make a Cyborg Avatar in your browser, or pick a preset. We never store your email or legal name.</p>
       <label for="profile-nickname">Display name</label>
       <input class="search-field" id="profile-nickname" maxlength="7" autocomplete="nickname" spellcheck="false">
       <p class="nickname-counter" id="nickname-counter">0 / 7</p>
       <p class="privacy-note">Use 1–7 characters. This is how other members will see you.</p>
+      <section class="cyborg-studio" id="cyborg-studio" aria-labelledby="cyborg-studio-title">
+        <h3 id="cyborg-studio-title">Cyborg Avatar Studio</h3>
+        <p class="privacy-note">Upload a photo from your camera roll or computer. The cyborg look is created on this device with no extra service.</p>
+        <label class="btn btn-ghost cyborg-upload-label" for="cyborg-photo-input">Upload a photo</label>
+        <input class="cyborg-photo-input" id="cyborg-photo-input" type="file" accept="image/*">
+        <div class="cyborg-studio-preview" id="cyborg-studio-preview" hidden>
+          <canvas id="cyborg-preview-canvas" width="256" height="256" aria-label="Cyborg avatar preview"></canvas>
+          <label for="cyborg-zoom">Zoom</label>
+          <input id="cyborg-zoom" type="range" min="1" max="3" step="0.05" value="1">
+          <label for="cyborg-offset">Vertical position</label>
+          <input id="cyborg-offset" type="range" min="0" max="1" step="0.01" value="0.35">
+          <p class="composer-label" id="cyborg-style-label">Cyborg style</p>
+          <div class="chip-row" id="cyborg-style-picker" role="group" aria-labelledby="cyborg-style-label"></div>
+          <button type="button" class="btn btn-primary" data-platform="use-cyborg-avatar">Use this cyborg avatar</button>
+        </div>
+      </section>
+      <p class="composer-label">Preset avatars</p>
       <div class="avatar-picker" id="avatar-picker"></div>
       <div class="accent-picker" id="accent-picker"></div>
       <p class="invite-feedback" id="profile-feedback" role="status" aria-live="polite"></p>

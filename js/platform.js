@@ -54,8 +54,19 @@
     isModerator: false,
     commentCourseTag: "general",
     commentFilter: "all",
-    replyOpenId: null
+    replyOpenId: null,
+    cyborgStudio: {
+      image: null,
+      zoom: 1,
+      offsetY: 0.35,
+      style: "honey",
+      previewUrl: ""
+    }
   };
+
+  function cyborg() {
+    return root.CyborgAvatar || null;
+  }
 
   function el(tag, attrs, children) {
     var node = document.createElement(tag);
@@ -108,12 +119,26 @@
     return svg;
   }
 
+  function avatarValue(profile) {
+    return (profile && (profile.avatarId || profile.avatar)) || "owl";
+  }
+
   function avatarNode(profile, sizeClass) {
+    var value = avatarValue(profile);
+    var photo = cyborg() && cyborg().isStoredPhotoAvatar(value);
     var wrap = el("span", {
-      className: "study-avatar " + (sizeClass || "") + " accent-" + ((profile && profile.accentColor) || "teal"),
+      className: "study-avatar " + (sizeClass || "") + " accent-" + ((profile && profile.accentColor) || "teal") + (photo ? " is-photo" : ""),
       title: (profile && profile.nickname) || "Study"
     });
-    wrap.appendChild(svgIcon((profile && (profile.avatarId || profile.avatar)) || "owl"));
+    if (photo) {
+      wrap.appendChild(el("img", {
+        className: "study-avatar-photo",
+        src: value,
+        alt: ""
+      }));
+    } else {
+      wrap.appendChild(svgIcon(sanitizeAvatar(value)));
+    }
     return wrap;
   }
 
@@ -159,6 +184,7 @@
 
   function sanitizeAvatar(value) {
     var id = String(value || "");
+    if (cyborg() && cyborg().isStoredPhotoAvatar(id)) return id;
     return AVATARS.some(function (avatar) { return avatar.id === id; }) ? id : "owl";
   }
 
@@ -275,7 +301,7 @@
       sub: item.uid,
       nickname: item.nickname || "Study",
       avatar: item.avatar,
-      avatarId: item.avatar || item.avatarId || "owl",
+      avatarId: sanitizeAvatar(item.avatar || item.avatarId || "owl"),
       accentColor: item.accentColor || "teal",
       note: item.note || "",
       text: item.text || "",
@@ -699,7 +725,7 @@
         {
           uid: current.uid,
           nickname: current.nickname,
-          avatar: current.avatarId,
+          avatar: sanitizeAvatar(current.avatarId),
           accentColor: current.accentColor,
           text: text,
           courseTag: sanitizeCourseTag(current.courseTag),
@@ -1023,6 +1049,102 @@
     var nick = document.getElementById("profile-nickname");
     if (nick && document.activeElement !== nick) nick.value = state.profile.nickname || "";
     updateNicknameCounter();
+    renderCyborgStudio();
+  }
+
+  function renderCyborgStudio() {
+    var helper = cyborg();
+    var preview = document.getElementById("cyborg-studio-preview");
+    var canvas = document.getElementById("cyborg-preview-canvas");
+    var zoom = document.getElementById("cyborg-zoom");
+    var offset = document.getElementById("cyborg-offset");
+    var picker = document.getElementById("cyborg-style-picker");
+    if (zoom && document.activeElement !== zoom) zoom.value = String(state.cyborgStudio.zoom);
+    if (offset && document.activeElement !== offset) offset.value = String(state.cyborgStudio.offsetY);
+    if (picker && helper) {
+      while (picker.firstChild) picker.removeChild(picker.firstChild);
+      helper.STYLES.forEach(function (style) {
+        picker.appendChild(el("button", {
+          type: "button",
+          className: "chip",
+          "data-platform": "pick-cyborg-style",
+          "data-style": style.id,
+          "aria-pressed": state.cyborgStudio.style === style.id ? "true" : "false",
+          text: style.label
+        }));
+      });
+    }
+    if (!preview || !canvas || !helper) return;
+    if (!state.cyborgStudio.image) {
+      preview.hidden = true;
+      return;
+    }
+    preview.hidden = false;
+    helper.renderCyborgCanvas(canvas, state.cyborgStudio.image, {
+      zoom: state.cyborgStudio.zoom,
+      offsetY: state.cyborgStudio.offsetY,
+      style: state.cyborgStudio.style
+    });
+    state.cyborgStudio.previewUrl = helper.exportCompactDataUrl(canvas);
+  }
+
+  function useCyborgAvatar() {
+    var helper = cyborg();
+    var canvas = document.getElementById("cyborg-preview-canvas");
+    if (!helper || !canvas || !state.cyborgStudio.image) {
+      setProfileFeedback("Upload a photo first to make a cyborg avatar.");
+      return;
+    }
+    helper.renderCyborgCanvas(canvas, state.cyborgStudio.image, {
+      zoom: state.cyborgStudio.zoom,
+      offsetY: state.cyborgStudio.offsetY,
+      style: state.cyborgStudio.style
+    });
+    var dataUrl = helper.exportCompactDataUrl(canvas);
+    if (!helper.isCompactPhotoAvatar(dataUrl)) {
+      setProfileFeedback("That photo could not be saved as a compact cyborg avatar. Try another image.");
+      return;
+    }
+    state.profile.avatarId = dataUrl;
+    persistLocalProfile();
+    setProfileFeedback("Cyborg avatar ready. Save profile to keep it.");
+    renderToolbar();
+    renderChrome();
+  }
+
+  function bindCyborgStudio() {
+    var input = document.getElementById("cyborg-photo-input");
+    var zoom = document.getElementById("cyborg-zoom");
+    var offset = document.getElementById("cyborg-offset");
+    if (input) {
+      input.addEventListener("change", function () {
+        var file = input.files && input.files[0];
+        var helper = cyborg();
+        if (!file || !helper) return;
+        helper.loadImageFromFile(file).then(function (image) {
+          state.cyborgStudio.image = image;
+          state.cyborgStudio.zoom = 1;
+          state.cyborgStudio.offsetY = 0.35;
+          state.cyborgStudio.style = "honey";
+          setProfileFeedback("");
+          renderCyborgStudio();
+        }).catch(function () {
+          setProfileFeedback("Could not use that photo. Try another image.");
+        });
+      });
+    }
+    if (zoom) {
+      zoom.addEventListener("input", function () {
+        state.cyborgStudio.zoom = Number(zoom.value) || 1;
+        renderCyborgStudio();
+      });
+    }
+    if (offset) {
+      offset.addEventListener("input", function () {
+        state.cyborgStudio.offsetY = Number(offset.value);
+        renderCyborgStudio();
+      });
+    }
   }
 
   async function loadHelpBoard() {
@@ -1237,7 +1359,7 @@
           uid: data.uid || docSnap.id,
           nickname: data.nickname || "Study",
           avatar: data.avatar,
-          avatarId: data.avatar || "owl",
+          avatarId: sanitizeAvatar(data.avatar || "owl"),
           accentColor: data.accentColor || "teal",
           pace: data.pace || "2-week",
           completedIds: Array.isArray(data.completedIds) ? data.completedIds : [],
@@ -1648,6 +1770,7 @@
         avatarPicker.appendChild(btn);
       });
     }
+    renderCyborgStudio();
     var accentPicker = document.getElementById("accent-picker");
     if (accentPicker) {
       while (accentPicker.firstChild) accentPicker.removeChild(accentPicker.firstChild);
@@ -1857,6 +1980,13 @@
       persistLocalProfile();
       renderToolbar();
       renderChrome();
+    }
+    if (action === "pick-cyborg-style") {
+      state.cyborgStudio.style = cyborg() ? cyborg().sanitizeStyle(target.getAttribute("data-style")) : "honey";
+      renderCyborgStudio();
+    }
+    if (action === "use-cyborg-avatar") {
+      useCyborgAvatar();
     }
     if (action === "pick-accent") {
       state.profile.accentColor = sanitizeAccent(target.getAttribute("data-accent"));
@@ -2118,6 +2248,7 @@
     document.addEventListener("click", onPlatformClick);
     var nickInput = document.getElementById("profile-nickname");
     if (nickInput) nickInput.addEventListener("input", updateNicknameCounter);
+    bindCyborgStudio();
     window.addEventListener("resize", function () {
       renderToolbar();
       renderProgressSidebar();

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob:; style-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.googleapis.com; img-src 'self' data: https://www.gstatic.com; connect-src 'self' https://www.gstatic.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebase.googleapis.com; frame-src https://accounts.google.com https://apis.google.com https://ai-study-group-hub-17fe5.firebaseapp.com https://ai-study-group-hub-17fe5.web.app; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com https://ai-study-group-hub-17fe5.firebaseapp.com;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob:; style-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.googleapis.com; img-src 'self' data: https:; connect-src 'self' https://www.gstatic.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebase.googleapis.com; frame-src https://accounts.google.com https://apis.google.com https://ai-study-group-hub-17fe5.firebaseapp.com https://ai-study-group-hub-17fe5.web.app; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com https://ai-study-group-hub-17fe5.firebaseapp.com;">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Privacy · AI Study Group</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -39,7 +39,7 @@
 
     <section class="card privacy-card">
       <h2>What we do not store</h2>
-      <p>Google Sign-In stays with Google and Firebase Authentication. The study database does not store emails, passwords, legal names, phone numbers, or Google profile photos. We do not keep your email address or legal name in Cloud Firestore.</p>
+      <p>Google Sign-In stays with Google and Firebase Authentication. The study database does not store emails, passwords, legal names, phone numbers, or Google profile photos. We do not keep your email address or legal name in Cloud Firestore. If you upload a photo for a Cyborg Avatar, only the compact transformed image is saved with your study profile.</p>
     </section>
 
     <section class="card privacy-card">
@@ -48,7 +48,7 @@
       <ul class="privacy-list">
         <li>The opaque Firebase user ID</li>
         <li>The short display name you choose, up to 7 characters</li>
-        <li>Your study avatar and accent color</li>
+        <li>Your study avatar and accent color, including an optional photo you upload and transform into a Cyborg Avatar in your browser</li>
         <li>Course progress</li>
         <li>Weekly check-ins</li>
         <li>Comments, optional course tags, likes, and replies</li>

@@ -7,7 +7,7 @@ service cloud.firestore {
     //
     // users/{userId}
     //   nickname: string (1-7)
-    //   avatar: string (study avatar id)
+    //   avatar: string (preset study avatar id or compact data:image avatar)
     //   accentColor: string
     //   progress: map of course progress
     //   updatedAt: timestamp
@@ -72,9 +72,24 @@ service cloud.firestore {
       return value is string && value.size() >= 1 && value.size() <= 7;
     }
 
-    function validAvatar(value) {
+    function validPresetAvatar(value) {
       return value is string && value.size() >= 2 && value.size() <= 24
         && value.matches('^[a-z]+$');
+    }
+
+    function validPhotoAvatar(value) {
+      return value is string
+        && value.size() >= 32
+        && value.size() <= 70000
+        && (
+          value.matches('^data:image/webp;base64,[A-Za-z0-9+/]+={0,2}$')
+          || value.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$')
+          || value.matches('^data:image/png;base64,[A-Za-z0-9+/]+={0,2}$')
+        );
+    }
+
+    function validAvatar(value) {
+      return validPresetAvatar(value) || validPhotoAvatar(value);
     }
 
     function validAccent(value) {
