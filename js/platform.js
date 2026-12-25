@@ -115,8 +115,23 @@
     writeJson(PREVIEW_KEY, bag);
   }
 
+  function configValue(config, key) {
+    return config && typeof config[key] === "string" ? config[key].trim() : "";
+  }
+
   function configReady(config) {
-    return Boolean(config && config.userPoolId && config.clientId && config.cognitoDomain && config.apiUrl);
+    return Boolean(
+      configValue(config, "userPoolId") &&
+      configValue(config, "clientId") &&
+      configValue(config, "cognitoDomain") &&
+      configValue(config, "apiUrl")
+    );
+  }
+
+  function isMine(item) {
+    if (!state.session || !item) return false;
+    if (item.mine === true) return true;
+    return Boolean(state.previewMode && item.sub && item.sub === state.session.sub);
   }
 
   function redirectUri() {
@@ -172,26 +187,50 @@
       return;
     }
     var verifier = randomVerifier();
+    var oauthState = randomVerifier();
     var challenge = await challengeFor(verifier);
-    sessionStorage.setItem(PKCE_KEY, JSON.stringify({ verifier: verifier, provider: provider }));
+    sessionStorage.setItem(PKCE_KEY, JSON.stringify({
+      verifier: verifier,
+      provider: provider,
+      state: oauthState
+    }));
     var url = state.config.cognitoDomain.replace(/\/$/, "") +
       "/oauth2/authorize?response_type=code" +
       "&client_id=" + encodeURIComponent(state.config.clientId) +
       "&redirect_uri=" + encodeURIComponent(redirectUri()) +
       "&scope=openid" +
+      "&state=" + encodeURIComponent(oauthState) +
       "&code_challenge_method=S256" +
       "&code_challenge=" + encodeURIComponent(challenge) +
       "&identity_provider=" + encodeURIComponent(provider);
     window.location.assign(url);
   }
 
+  function clearOAuthQuery() {
+    window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+  }
+
   async function finishOAuthCallback() {
     var params = new URLSearchParams(window.location.search);
     var code = params.get("code");
-    if (!code || state.previewMode) return;
+    var oauthError = params.get("error");
+    if (state.previewMode) return;
+    if (oauthError) {
+      sessionStorage.removeItem(PKCE_KEY);
+      clearOAuthQuery();
+      setStatus("Sign-in could not be completed.");
+      return;
+    }
+    if (!code) return;
     var pkce = {};
     try { pkce = JSON.parse(sessionStorage.getItem(PKCE_KEY) || "{}"); } catch (err) { pkce = {}; }
-    if (!pkce.verifier) return;
+    var returnedState = params.get("state") || "";
+    sessionStorage.removeItem(PKCE_KEY);
+    if (!pkce.verifier || !pkce.state || !returnedState || pkce.state !== returnedState) {
+      clearOAuthQuery();
+      setStatus("Sign-in could not be completed.");
+      return;
+    }
     var body = new URLSearchParams({
       grant_type: "authorization_code",
       client_id: state.config.clientId,
@@ -204,18 +243,17 @@
       headers: { "content-type": "application/x-www-form-urlencoded" },
       body: body.toString()
     });
-    sessionStorage.removeItem(PKCE_KEY);
     if (!response.ok) {
+      clearOAuthQuery();
       setStatus("Sign-in could not be completed.");
       return;
     }
     var tokens = await response.json();
     sessionStorage.setItem(TOKEN_KEY, JSON.stringify({
       idToken: tokens.id_token,
-      accessToken: tokens.access_token,
-      refreshToken: tokens.refresh_token
+      accessToken: tokens.access_token
     }));
-    window.history.replaceState({}, document.title, window.location.pathname);
+    clearOAuthQuery();
   }
 
   function currentTokens() {
@@ -301,10 +339,14 @@
       renderToolbar();
       return;
     }
+    if (!state.session) {
+      state.feed = { checkins: [], comments: [] };
+      renderToolbar();
+      return;
+    }
     try {
-      var feed = await fetch(state.config.apiUrl.replace(/\/$/, "") +
-        "/courses/" + encodeURIComponent(state.courseId) +
-        "/weeks/" + encodeURIComponent(state.weekId)).then(function (res) { return res.json(); });
+      var feed = await api("/courses/" + encodeURIComponent(state.courseId) +
+        "/weeks/" + encodeURIComponent(state.weekId));
       state.feed = { checkins: feed.checkins || [], comments: feed.comments || [] };
     } catch (err) {
       state.feed = { checkins: [], comments: [] };
@@ -379,14 +421,15 @@
       return;
     }
     var optimistic = {
-      sub: state.session.sub,
+      mine: true,
+      sub: state.previewMode ? state.session.sub : undefined,
       nickname: state.profile.nickname,
       avatarId: state.profile.avatarId,
       accentColor: state.profile.accentColor,
       checkedInAt: new Date().toISOString()
     };
     state.feed.checkins = (state.feed.checkins || []).filter(function (item) {
-      return item.sub !== optimistic.sub;
+      return !isMine(item);
     }).concat([optimistic]);
     renderToolbar();
     if (state.previewMode) {
@@ -409,6 +452,7 @@
     if (state.previewMode) {
       var comment = {
         id: "local-" + Date.now(),
+        mine: true,
         sub: state.session.sub,
         nickname: state.profile.nickname,
         avatarId: state.profile.avatarId,
@@ -434,7 +478,7 @@
   async function editComment(commentId, body) {
     var comments = state.feed.comments || [];
     var current = comments.filter(function (item) { return item.id === commentId; })[0];
-    if (!current || !state.session || current.sub !== state.session.sub) return;
+    if (!current || !isMine(current)) return;
     current.body = body;
     current.edited = true;
     current.updatedAt = new Date().toISOString();
@@ -453,7 +497,7 @@
   async function deleteComment(commentId) {
     var comments = state.feed.comments || [];
     var current = comments.filter(function (item) { return item.id === commentId; })[0];
-    if (!current || !state.session || current.sub !== state.session.sub) return;
+    if (!current || !isMine(current)) return;
     state.feed.comments = comments.filter(function (item) { return item.id !== commentId; });
     renderToolbar();
     if (state.previewMode) {
@@ -470,11 +514,8 @@
     if (node) node.textContent = message || "";
   }
 
-  function appleSignInVisible(options) {
-    if (options && options.landing) {
-      return Boolean(state.config && state.config.appleEnabled);
-    }
-    return true;
+  function appleSignInVisible() {
+    return Boolean(state.config && state.config.appleEnabled);
   }
 
   function renderAuthButtons(container, options) {
@@ -530,7 +571,7 @@
     if (signinCopy) {
       signinCopy.textContent = comingSoon
         ? "Sign-in is coming soon. Browse the study hub, take the Study Group Practice Pre-Test, and invite a friend without an account."
-        : "Use a federated Google account. We never create a password here, and we never store your email or legal name.";
+        : "Use a federated Google account. We never create a password here. Cognito stores the email returned by Google or Apple so membership can be checked; study progress and check-ins do not keep that email.";
     }
     if (signinNote) {
       signinNote.textContent = comingSoon
@@ -540,7 +581,7 @@
     if (hubNote) {
       hubNote.textContent = comingSoon
         ? "Browse freely. Course pages stay open without an account. Sign-in is coming soon for saving progress, avatars, check-ins, and comments."
-        : "Browse freely. Sign in with Google or Apple to save progress, pick a study avatar, check in, and comment. We store only an opaque account id, nickname, avatar, progress, check-ins, and comments.";
+        : "Browse freely. Sign in with Google or Apple to save progress, pick a study avatar, check in, and comment. Study records keep a nickname, avatar, progress, check-ins, and comments. Cognito stores the email from Google or Apple.";
     }
     if (toolbarHint) {
       toolbarHint.textContent = comingSoon
@@ -619,7 +660,7 @@
         comments.appendChild(el("p", { className: "empty-state", text: "No comments yet. Start the weekly discussion." }));
       }
       thread.forEach(function (comment) {
-        var mine = state.session && comment.sub === state.session.sub;
+        var mine = isMine(comment);
         var card = el("article", { className: "comment-card" }, [
           el("div", { className: "comment-head" }, [
             avatarNode(comment, "avatar-sm"),
