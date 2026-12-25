@@ -125,7 +125,6 @@ export function defaultProfile(sub) {
 
 export function publicProfile(profile) {
   return {
-    sub: profile.sub,
     nickname: profile.nickname,
     avatarId: profile.avatarId,
     accentColor: profile.accentColor,
@@ -133,10 +132,10 @@ export function publicProfile(profile) {
   };
 }
 
-export function publicComment(comment) {
+export function publicComment(comment, viewerSub) {
   return {
     id: comment.id,
-    sub: comment.sub,
+    mine: Boolean(viewerSub && comment.sub === viewerSub),
     nickname: comment.nickname,
     avatarId: comment.avatarId,
     accentColor: comment.accentColor,
@@ -147,9 +146,9 @@ export function publicComment(comment) {
   };
 }
 
-export function publicCheckin(checkin) {
+export function publicCheckin(checkin, viewerSub) {
   return {
-    sub: checkin.sub,
+    mine: Boolean(viewerSub && checkin.sub === viewerSub),
     nickname: checkin.nickname,
     avatarId: checkin.avatarId,
     accentColor: checkin.accentColor,

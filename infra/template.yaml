@@ -9,10 +9,15 @@ Parameters:
   HostedZoneId:
     Type: String
     Description: Route 53 hosted zone ID for tenacioushumans.com
+  EnableLocalDev:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Opt in to localhost CORS and Cognito callback URLs. Keep false for production.
   DevOrigin:
     Type: String
     Default: http://localhost:8080
-    Description: Extra CORS and Cognito callback origin for local preview
+    Description: Extra CORS and Cognito callback origin used only when EnableLocalDev is true
   CognitoDomainPrefix:
     Type: String
     Default: tenacious-study
@@ -42,10 +47,25 @@ Parameters:
     Type: String
     Default: ""
     NoEcho: true
+  AllowedEmails:
+    Type: String
+    Default: ""
+    NoEcho: true
+    Description: Comma-separated member emails allowed to complete first federated sign-in. Empty denies unless a domain or SSM allowlist matches.
+  AllowedEmailDomains:
+    Type: String
+    Default: ""
+    Description: Comma-separated email domains allowed to complete first federated sign-in.
+  AllowlistSsmParameter:
+    Type: String
+    Default: ""
+    Description: Optional SSM parameter name with extra allowlist emails/domains. Empty disables the SSM lookup.
 
 Conditions:
   AppleEnabled: !Equals [!Ref EnableApple, "true"]
   AppleDisabled: !Equals [!Ref EnableApple, "false"]
+  LocalDevEnabled: !Equals [!Ref EnableLocalDev, "true"]
+  AllowlistSsmEnabled: !Not [!Equals [!Ref AllowlistSsmParameter, ""]]
 
 Globals:
   Function:
@@ -76,6 +96,36 @@ Resources:
         SSEEnabled: true
       PointInTimeRecoverySpecification:
         PointInTimeRecoveryEnabled: true
+
+  PreSignUpFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: study-group-presignup
+      CodeUri: src/
+      Handler: presignup.handler
+      Timeout: 5
+      MemorySize: 128
+      Environment:
+        Variables:
+          ALLOWED_EMAILS: !Ref AllowedEmails
+          ALLOWED_EMAIL_DOMAINS: !Ref AllowedEmailDomains
+          ALLOWLIST_SSM_PARAMETER: !Ref AllowlistSsmParameter
+      Policies:
+        - !If
+          - AllowlistSsmEnabled
+          - Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - ssm:GetParameter
+                Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${AllowlistSsmParameter}"
+          - !Ref AWS::NoValue
+      Events:
+        CognitoPreSignUp:
+          Type: Cognito
+          Properties:
+            UserPool: !Ref UserPool
+            Trigger: PreSignUp
 
   UserPool:
     Type: AWS::Cognito::UserPool
@@ -110,7 +160,7 @@ Resources:
       ProviderDetails:
         client_id: !Ref GoogleClientId
         client_secret: !Ref GoogleClientSecret
-        authorize_scopes: openid
+        authorize_scopes: openid email
       AttributeMapping:
         email: email
 
@@ -126,7 +176,7 @@ Resources:
         team_id: !Ref AppleTeamId
         key_id: !Ref AppleKeyId
         private_key: !Ref ApplePrivateKey
-        authorize_scopes: openid
+        authorize_scopes: openid email
       AttributeMapping:
         email: email
 
@@ -144,14 +194,18 @@ Resources:
       AllowedOAuthFlows: [code]
       AllowedOAuthScopes: [openid]
       SupportedIdentityProviders: [Google]
-      CallbackURLs:
-        - !Sub "https://${SiteDomain}/"
-        - !Ref DevOrigin
-        - !Sub "${DevOrigin}/"
-      LogoutURLs:
-        - !Sub "https://${SiteDomain}/"
-        - !Ref DevOrigin
-        - !Sub "${DevOrigin}/"
+      CallbackURLs: !If
+        - LocalDevEnabled
+        - - !Sub "https://${SiteDomain}/"
+          - !Ref DevOrigin
+          - !Sub "${DevOrigin}/"
+        - - !Sub "https://${SiteDomain}/"
+      LogoutURLs: !If
+        - LocalDevEnabled
+        - - !Sub "https://${SiteDomain}/"
+          - !Ref DevOrigin
+          - !Sub "${DevOrigin}/"
+        - - !Sub "https://${SiteDomain}/"
       ExplicitAuthFlows:
         - ALLOW_REFRESH_TOKEN_AUTH
       EnableTokenRevocation: true
@@ -178,14 +232,18 @@ Resources:
       AllowedOAuthFlows: [code]
       AllowedOAuthScopes: [openid]
       SupportedIdentityProviders: [Google, SignInWithApple]
-      CallbackURLs:
-        - !Sub "https://${SiteDomain}/"
-        - !Ref DevOrigin
-        - !Sub "${DevOrigin}/"
-      LogoutURLs:
-        - !Sub "https://${SiteDomain}/"
-        - !Ref DevOrigin
-        - !Sub "${DevOrigin}/"
+      CallbackURLs: !If
+        - LocalDevEnabled
+        - - !Sub "https://${SiteDomain}/"
+          - !Ref DevOrigin
+          - !Sub "${DevOrigin}/"
+        - - !Sub "https://${SiteDomain}/"
+      LogoutURLs: !If
+        - LocalDevEnabled
+        - - !Sub "https://${SiteDomain}/"
+          - !Ref DevOrigin
+          - !Sub "${DevOrigin}/"
+        - - !Sub "https://${SiteDomain}/"
       ExplicitAuthFlows:
         - ALLOW_REFRESH_TOKEN_AUTH
       EnableTokenRevocation: true
@@ -210,8 +268,15 @@ Resources:
       CodeUri: src/
       Handler: handler.handler
       Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref StudyTable
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+                - dynamodb:DeleteItem
+                - dynamodb:Query
+              Resource: !GetAtt StudyTable.Arn
       Events:
         GetWeek:
           Type: HttpApi
@@ -219,8 +284,6 @@ Resources:
             ApiId: !Ref HttpApi
             Path: /courses/{courseId}/weeks/{weekId}
             Method: GET
-            Auth:
-              Authorizer: NONE
         GetMe:
           Type: HttpApi
           Properties:
@@ -263,9 +326,11 @@ Resources:
     Properties:
       StageName: $default
       CorsConfiguration:
-        AllowOrigins:
-          - !Sub "https://${SiteDomain}"
-          - !Ref DevOrigin
+        AllowOrigins: !If
+          - LocalDevEnabled
+          - - !Sub "https://${SiteDomain}"
+            - !Ref DevOrigin
+          - - !Sub "https://${SiteDomain}"
         AllowHeaders:
           - Authorization
           - Content-Type
@@ -277,6 +342,10 @@ Resources:
           - DELETE
           - OPTIONS
         MaxAge: 600
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 40
+        ThrottlingRateLimit: 20
+        DetailedMetricsEnabled: true
       Auth:
         DefaultAuthorizer: CognitoJwt
         Authorizers:
@@ -417,3 +486,5 @@ Outputs:
     Value: !Ref EnableApple
   TableName:
     Value: !Ref StudyTable
+  LocalDevEnabled:
+    Value: !Ref EnableLocalDev

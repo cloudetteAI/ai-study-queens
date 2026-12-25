@@ -115,7 +115,7 @@ async function handlePutMe(store, sub, body) {
   });
 }
 
-async function handleGetWeek(store, courseId, weekId) {
+async function handleGetWeek(store, viewerSub, courseId, weekId) {
   if (!isSafeId(courseId) || !isSafeId(weekId)) {
     return json(400, { error: "Invalid course or week." });
   }
@@ -131,11 +131,11 @@ async function handleGetWeek(store, courseId, weekId) {
       avatarId: profile.avatarId,
       accentColor: profile.accentColor,
       checkedInAt: item.checkedInAt
-    }));
+    }, viewerSub));
   }
   checkins.sort((a, b) => String(a.checkedInAt).localeCompare(String(b.checkedInAt)));
   const comments = commentItems
-    .map((item) => publicComment(item))
+    .map((item) => publicComment(item, viewerSub))
     .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
   return json(200, { courseId, weekId, checkins, comments });
 }
@@ -165,7 +165,7 @@ async function handleCheckin(store, sub, courseId, weekId) {
     weekId,
     checkedInAt
   });
-  return handleGetWeek(store, courseId, weekId);
+  return handleGetWeek(store, sub, courseId, weekId);
 }
 
 async function handleCreateComment(store, sub, courseId, weekId, body) {
@@ -195,7 +195,7 @@ async function handleCreateComment(store, sub, courseId, weekId, body) {
     edited: false
   };
   await store.put(item);
-  return json(201, { comment: publicComment(item) });
+  return json(201, { comment: publicComment(item, sub) });
 }
 
 async function handlePatchComment(store, sub, courseId, weekId, commentId, body) {
@@ -220,7 +220,7 @@ async function handlePatchComment(store, sub, courseId, weekId, commentId, body)
     edited: true
   };
   await store.put(updated);
-  return json(200, { comment: publicComment(updated) });
+  return json(200, { comment: publicComment(updated, sub) });
 }
 
 async function handleDeleteComment(store, sub, courseId, weekId, commentId) {
@@ -257,13 +257,13 @@ export function createHandler({ store }) {
 
     if (method === "OPTIONS") return json(204, {});
 
-    const weekGet = match(path, "/courses/{courseId}/weeks/{weekId}");
-    if (method === "GET" && weekGet) {
-      return handleGetWeek(store, weekGet.courseId, weekGet.weekId);
-    }
-
     const sub = getSub(event);
     if (!sub) return json(401, { error: "Sign in required." });
+
+    const weekGet = match(path, "/courses/{courseId}/weeks/{weekId}");
+    if (method === "GET" && weekGet) {
+      return handleGetWeek(store, sub, weekGet.courseId, weekGet.weekId);
+    }
 
     if (method === "GET" && (path === "/me" || path === "/me/")) {
       return handleGetMe(store, sub, query);

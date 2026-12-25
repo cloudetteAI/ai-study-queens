@@ -5,5 +5,6 @@ node_modules/
 .env.*
 infra/samconfig.toml
 infra/parameters.local.json
+infra/src/node_modules/
 config.generated.json
 *.pem

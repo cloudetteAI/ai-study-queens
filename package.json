@@ -5,6 +5,7 @@
   "description": "Multi-course Study Group Platform with Google Cloud Generative AI Leader as Course 1",
   "scripts": {
     "test": "node --test infra/tests/*.test.mjs",
+    "validate:infra": "sam validate --lint --template infra/template.yaml",
     "serve": "python3 -m http.server 8080"
   }
 }

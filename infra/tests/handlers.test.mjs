@@ -24,10 +24,26 @@ async function invoke(handler, opts) {
   };
 }
 
+function assertNoRawSub(payload, sub) {
+  const serialized = JSON.stringify(payload);
+  assert.equal(serialized.includes(sub), false);
+  assert.equal(serialized.includes("hidden@example.com"), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(payload.profile || {}, "sub"), false);
+}
+
 describe("study group API handlers", () => {
   it("requires auth for profile reads and writes", async () => {
     const handler = createHandler({ store: createMemoryStore() });
     const unauth = await invoke(handler, { method: "GET", path: "/me" });
+    assert.equal(unauth.status, 401);
+  });
+
+  it("requires auth for the weekly feed and never returns a raw Cognito sub", async () => {
+    const handler = createHandler({ store: createMemoryStore() });
+    const unauth = await invoke(handler, {
+      method: "GET",
+      path: "/courses/genai-leader/weeks/week-1"
+    });
     assert.equal(unauth.status, 401);
   });
 
@@ -51,12 +67,13 @@ describe("study group API handlers", () => {
       }
     });
     assert.equal(saved.status, 200);
-    assert.equal(saved.body.profile.sub, "user-aaa");
+    assert.equal(saved.body.profile.sub, undefined);
     assert.equal(saved.body.profile.nickname, "Cloud Owl");
     assert.equal(saved.body.progress.days["w1-mon"], true);
     assert.equal(saved.body.progress.pretest.completed, true);
     assert.equal(saved.body.progress.pretest.score, 5);
     assert.equal(saved.body.progress.pretest.total, 8);
+    assertNoRawSub(saved.body, "user-aaa");
 
     const rejected = await invoke(handler, {
       method: "PUT",
@@ -94,13 +111,20 @@ describe("study group API handlers", () => {
     assert.equal(checkin.body.checkins.length, 1);
     assert.equal(checkin.body.checkins[0].nickname, "Cloud Owl");
     assert.equal(checkin.body.checkins[0].avatarId, "fox");
+    assert.equal(checkin.body.checkins[0].mine, true);
+    assert.equal(checkin.body.checkins[0].sub, undefined);
+    assertNoRawSub(checkin.body, "user-aaa");
 
     const feed = await invoke(handler, {
       method: "GET",
-      path: "/courses/genai-leader/weeks/week-1"
+      path: "/courses/genai-leader/weeks/week-1",
+      sub: "user-bbb"
     });
     assert.equal(feed.status, 200);
-    assert.equal(feed.body.checkins[0].sub, "user-aaa");
+    assert.equal(feed.body.checkins[0].nickname, "Cloud Owl");
+    assert.equal(feed.body.checkins[0].mine, false);
+    assert.equal(feed.body.checkins[0].sub, undefined);
+    assertNoRawSub(feed.body, "user-aaa");
   });
 
   it("enforces comment ownership on edit and delete using the JWT sub", async () => {
@@ -119,6 +143,9 @@ describe("study group API handlers", () => {
       body: { body: "Week 2 offerings notes" }
     });
     assert.equal(created.status, 201);
+    assert.equal(created.body.comment.mine, true);
+    assert.equal(created.body.comment.sub, undefined);
+    assertNoRawSub(created.body, "owner-1");
     const commentId = created.body.comment.id;
 
     const stolenEdit = await invoke(handler, {
@@ -145,6 +172,7 @@ describe("study group API handlers", () => {
     assert.equal(edited.status, 200);
     assert.equal(edited.body.comment.body, "Updated week 2 notes");
     assert.equal(edited.body.comment.edited, true);
+    assert.equal(edited.body.comment.mine, true);
     assert.ok(edited.body.comment.updatedAt);
 
     const removed = await invoke(handler, {
@@ -156,7 +184,8 @@ describe("study group API handlers", () => {
 
     const feed = await invoke(handler, {
       method: "GET",
-      path: "/courses/genai-leader/weeks/week-2"
+      path: "/courses/genai-leader/weeks/week-2",
+      sub: "owner-1"
     });
     assert.equal(feed.body.comments.length, 0);
 
