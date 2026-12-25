@@ -20,6 +20,15 @@
   var SIGNED_OUT_FEED_PROMPT = "Sign in with Google to view & post check-ins and comments";
   var SIGNED_OUT_HELP_PROMPT = "Sign in with Google to ask a question or help out";
   var SIGNED_OUT_BOARD_PROMPT = "Sign in with Google to see the group progress board and track alongside everyone";
+  var MODERATOR_EMAIL_HASH = "e9b81c2740219325f6baa6275d6e006da74e3e92408c03c812df5b15fb9d3303";
+  var COURSE_TAGS = [
+    { id: "general", label: "General" },
+    { id: "course-1", label: "Course 1" },
+    { id: "course-2", label: "Course 2" },
+    { id: "course-3", label: "Course 3" },
+    { id: "course-4", label: "Course 4" },
+    { id: "course-5", label: "Course 5" }
+  ];
 
   var state = {
     config: null,
@@ -36,11 +45,16 @@
     courseId: "genai-leader",
     weekId: "week-1",
     toolbarOpen: false,
+    progressOpen: false,
     editingCommentId: null,
     saveTimer: null,
     view: "landing",
     inviteOpen: false,
-    authBusy: false
+    authBusy: false,
+    isModerator: false,
+    commentCourseTag: "general",
+    commentFilter: "all",
+    replyOpenId: null
   };
 
   function el(tag, attrs, children) {
@@ -266,10 +280,75 @@
       note: item.note || "",
       text: item.text || "",
       body: item.text || item.body || "",
+      courseTag: sanitizeCourseTag(item.courseTag),
       createdAt: item.createdAt,
       updatedAt: item.updatedAt || null,
-      edited: Boolean(item.updatedAt)
+      edited: Boolean(item.updatedAt),
+      likes: [],
+      likeCount: 0,
+      likedByMe: false,
+      replies: []
     };
+  }
+
+  function sanitizeCourseTag(value) {
+    var tag = String(value || "general");
+    return COURSE_TAGS.some(function (item) { return item.id === tag; }) ? tag : "general";
+  }
+
+  function courseTagLabel(value) {
+    var tag = sanitizeCourseTag(value);
+    var found = COURSE_TAGS.filter(function (item) { return item.id === tag; })[0];
+    return found ? found.label : "General";
+  }
+
+  function formatWhen(value) {
+    var ms = timestampValue(value);
+    if (!ms) return "";
+    try {
+      return new Date(ms).toLocaleString(undefined, {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      });
+    } catch (err) {
+      return "";
+    }
+  }
+
+  function bytesToHex(buffer) {
+    return Array.prototype.map.call(new Uint8Array(buffer), function (byte) {
+      return byte.toString(16).padStart(2, "0");
+    }).join("");
+  }
+
+  async function hashEmail(email) {
+    var normalized = String(email || "").trim().toLowerCase();
+    if (!normalized || !root.crypto || !root.crypto.subtle) return "";
+    var digest = await root.crypto.subtle.digest("SHA-256", new TextEncoder().encode(normalized));
+    return bytesToHex(digest);
+  }
+
+  async function refreshModeratorFlag(user) {
+    state.isModerator = false;
+    if (!user || user.emailVerified !== true || !user.email) return;
+    try {
+      var hex = await hashEmail(user.email);
+      state.isModerator = hex === MODERATOR_EMAIL_HASH;
+    } catch (err) {
+      state.isModerator = false;
+    }
+  }
+
+  function canDeleteShared(item) {
+    if (!state.session || !item) return false;
+    return item.uid === state.session.uid || state.isModerator === true;
+  }
+
+  function commentDocRef(commentId) {
+    var fb = firebase();
+    return fb.firestoreMod.doc(fb.db, "courses", state.courseId, "weeks", state.weekId, "comments", commentId);
   }
 
   function timestampValue(value) {
@@ -322,7 +401,13 @@
 
   async function syncSignedInUser(user) {
     var fb = firebase();
-    state.session = { uid: user.uid, sub: user.uid };
+    state.session = {
+      uid: user.uid,
+      sub: user.uid,
+      email: user.email || "",
+      emailVerified: user.emailVerified === true
+    };
+    await refreshModeratorFlag(user);
     var localProfile = profileFromStore(readJson(LOCAL_PROFILE_KEY, defaultProfile()));
     var remote = null;
     try {
@@ -376,9 +461,11 @@
     state.session = null;
     state.profileComplete = false;
     state.profileOpen = false;
+    state.isModerator = false;
     state.feed = { checkins: [], comments: [] };
     state.helpBoard = [];
     state.groupBoard = [];
+    state.replyOpenId = null;
     state.profile = profileFromStore(readJson(LOCAL_PROFILE_KEY, defaultProfile()));
   }
 
@@ -423,6 +510,7 @@
     clearSession();
     renderChrome();
     renderToolbar();
+    renderProgressSidebar();
     await loadFeed();
   }
 
@@ -441,9 +529,28 @@
       checkinSnap.forEach(function (docSnap) {
         checkins.push(mapFeedItem(docSnap.id, docSnap.data()));
       });
-      commentSnap.forEach(function (docSnap) {
-        comments.push(mapFeedItem(docSnap.id, docSnap.data()));
-      });
+      for (var i = 0; i < commentSnap.docs.length; i += 1) {
+        var commentDoc = commentSnap.docs[i];
+        var comment = mapFeedItem(commentDoc.id, commentDoc.data());
+        var likeSnap = await fb.firestoreMod.getDocs(
+          fb.firestoreMod.collection(fb.db, "courses", state.courseId, "weeks", state.weekId, "comments", commentDoc.id, "likes")
+        );
+        var replySnap = await fb.firestoreMod.getDocs(
+          fb.firestoreMod.collection(fb.db, "courses", state.courseId, "weeks", state.weekId, "comments", commentDoc.id, "replies")
+        );
+        comment.likes = [];
+        likeSnap.forEach(function (likeDoc) {
+          comment.likes.push(likeDoc.id);
+        });
+        comment.likeCount = comment.likes.length;
+        comment.likedByMe = Boolean(state.session && comment.likes.indexOf(state.session.uid) >= 0);
+        comment.replies = [];
+        replySnap.forEach(function (replyDoc) {
+          comment.replies.push(mapFeedItem(replyDoc.id, replyDoc.data()));
+        });
+        comment.replies.sort(function (a, b) { return timestampValue(a.createdAt) - timestampValue(b.createdAt); });
+        comments.push(comment);
+      }
       checkins.sort(function (a, b) { return timestampValue(a.createdAt) - timestampValue(b.createdAt); });
       comments.sort(function (a, b) { return timestampValue(a.createdAt) - timestampValue(b.createdAt); });
       state.feed = { checkins: checkins, comments: comments };
@@ -494,6 +601,7 @@
   async function saveProgress(courseId, progress) {
     state.progressByCourse[courseId] = progress;
     writeLocalProgress(courseId, progress);
+    renderProgressSidebar();
     if (!state.session || !state.profileComplete) return;
     clearTimeout(state.saveTimer);
     state.saveTimer = setTimeout(function () {
@@ -568,6 +676,7 @@
         avatar: fields.avatar,
         accentColor: fields.accentColor,
         text: text,
+        courseTag: sanitizeCourseTag(state.commentCourseTag),
         createdAt: fb.firestoreMod.serverTimestamp()
       });
       await loadFeed();
@@ -586,13 +695,14 @@
     state.editingCommentId = null;
     try {
       await fb.firestoreMod.updateDoc(
-        fb.firestoreMod.doc(fb.db, "courses", state.courseId, "weeks", state.weekId, "comments", commentId),
+        commentDocRef(commentId),
         {
           uid: current.uid,
           nickname: current.nickname,
           avatar: current.avatarId,
           accentColor: current.accentColor,
           text: text,
+          courseTag: sanitizeCourseTag(current.courseTag),
           createdAt: current.createdAt,
           updatedAt: fb.firestoreMod.serverTimestamp()
         }
@@ -603,18 +713,162 @@
     }
   }
 
+  async function deleteSubcollection(parentRef, name, onlyOwn) {
+    var fb = firebase();
+    var snap = await fb.firestoreMod.getDocs(fb.firestoreMod.collection(parentRef, name));
+    for (var i = 0; i < snap.docs.length; i += 1) {
+      var docSnap = snap.docs[i];
+      var data = docSnap.data() || {};
+      if (onlyOwn && data.uid !== state.session.uid && docSnap.id !== state.session.uid) continue;
+      try {
+        await fb.firestoreMod.deleteDoc(docSnap.ref);
+      } catch (err) {}
+    }
+  }
+
   async function deleteComment(commentId) {
     var comments = state.feed.comments || [];
     var current = comments.filter(function (item) { return item.id === commentId; })[0];
-    if (!current || !state.session || current.uid !== state.session.uid) return;
+    if (!canDeleteShared(current)) return;
     var fb = firebase();
     try {
-      await fb.firestoreMod.deleteDoc(
-        fb.firestoreMod.doc(fb.db, "courses", state.courseId, "weeks", state.weekId, "comments", commentId)
-      );
+      var ref = commentDocRef(commentId);
+      var onlyOwn = state.isModerator !== true;
+      await deleteSubcollection(ref, "likes", onlyOwn);
+      await deleteSubcollection(ref, "replies", onlyOwn);
+      await fb.firestoreMod.deleteDoc(ref);
       await loadFeed();
     } catch (err) {
       setStatus("Could not delete that comment.");
+    }
+  }
+
+  async function toggleLike(commentId) {
+    if (!state.session) {
+      setStatus(SIGNED_OUT_FEED_PROMPT);
+      return;
+    }
+    if (!requireReadyProfile()) return;
+    var fb = firebase();
+    var likeRef = fb.firestoreMod.doc(
+      fb.db, "courses", state.courseId, "weeks", state.weekId, "comments", commentId, "likes", state.session.uid
+    );
+    try {
+      var existing = await fb.firestoreMod.getDoc(likeRef);
+      if (existing.exists()) {
+        await fb.firestoreMod.deleteDoc(likeRef);
+      } else {
+        await fb.firestoreMod.setDoc(likeRef, {
+          uid: state.session.uid,
+          createdAt: fb.firestoreMod.serverTimestamp()
+        });
+      }
+      await loadFeed();
+    } catch (err) {
+      setStatus("Could not update that like.");
+    }
+  }
+
+  async function submitCommentReply(commentId) {
+    if (!state.session) {
+      setStatus(SIGNED_OUT_FEED_PROMPT);
+      return;
+    }
+    if (!requireReadyProfile()) return;
+    var area = document.querySelector('textarea[data-comment-reply-for="' + commentId + '"]');
+    var text = area && area.value.trim().slice(0, 1000);
+    if (!text) return;
+    var fb = firebase();
+    var fields = publicMemberFields();
+    try {
+      await fb.firestoreMod.addDoc(
+        fb.firestoreMod.collection(fb.db, "courses", state.courseId, "weeks", state.weekId, "comments", commentId, "replies"),
+        {
+          uid: fields.uid,
+          nickname: fields.nickname,
+          avatar: fields.avatar,
+          accentColor: fields.accentColor,
+          text: text,
+          createdAt: fb.firestoreMod.serverTimestamp()
+        }
+      );
+      state.replyOpenId = commentId;
+      await loadFeed();
+    } catch (err) {
+      setStatus("Reply could not be saved.");
+    }
+  }
+
+  async function deleteCommentReply(commentId, replyId) {
+    var comments = state.feed.comments || [];
+    var comment = comments.filter(function (item) { return item.id === commentId; })[0];
+    var reply = comment && (comment.replies || []).filter(function (item) { return item.id === replyId; })[0];
+    if (!canDeleteShared(reply)) return;
+    var fb = firebase();
+    try {
+      await fb.firestoreMod.deleteDoc(
+        fb.firestoreMod.doc(fb.db, "courses", state.courseId, "weeks", state.weekId, "comments", commentId, "replies", replyId)
+      );
+      await loadFeed();
+    } catch (err) {
+      setStatus("Could not delete that reply.");
+    }
+  }
+
+  async function deleteCheckin(checkinId) {
+    var checkins = state.feed.checkins || [];
+    var current = checkins.filter(function (item) { return item.id === checkinId || item.uid === checkinId; })[0];
+    if (!canDeleteShared(current)) return;
+    var fb = firebase();
+    try {
+      await fb.firestoreMod.deleteDoc(
+        fb.firestoreMod.doc(fb.db, "courses", state.courseId, "weeks", state.weekId, "checkins", current.id)
+      );
+      await loadFeed();
+    } catch (err) {
+      setStatus("Could not delete that check-in.");
+    }
+  }
+
+  async function deleteHelpQuestion(questionId) {
+    var current = (state.helpBoard || []).filter(function (item) { return item.id === questionId; })[0];
+    if (!canDeleteShared(current)) return;
+    var fb = firebase();
+    try {
+      var ref = fb.firestoreMod.doc(fb.db, "courses", state.courseId, "helpBoard", questionId);
+      await deleteSubcollection(ref, "replies", state.isModerator !== true);
+      await fb.firestoreMod.deleteDoc(ref);
+      await loadHelpBoard();
+    } catch (err) {
+      setStatus("Could not delete that question.");
+    }
+  }
+
+  async function deleteHelpReply(questionId, replyId) {
+    var question = (state.helpBoard || []).filter(function (item) { return item.id === questionId; })[0];
+    var reply = question && (question.replies || []).filter(function (item) { return item.id === replyId; })[0];
+    if (!canDeleteShared(reply)) return;
+    var fb = firebase();
+    try {
+      await fb.firestoreMod.deleteDoc(
+        fb.firestoreMod.doc(fb.db, "courses", state.courseId, "helpBoard", questionId, "replies", replyId)
+      );
+      await loadHelpBoard();
+    } catch (err) {
+      setStatus("Could not delete that reply.");
+    }
+  }
+
+  async function deleteBoardMember(uid) {
+    if (!state.session || !state.isModerator || !uid || uid === state.session.uid) return;
+    var fb = firebase();
+    try {
+      await fb.firestoreMod.deleteDoc(
+        fb.firestoreMod.doc(fb.db, "courses", state.courseId, "board", uid)
+      );
+      await loadGroupBoard();
+    } catch (err) {
+      setStatus("Could not delete that progress board entry.");
     }
   }
 
@@ -839,11 +1093,31 @@
         question.title ? el("h3", { text: question.title }) : null,
         el("p", { text: question.body || question.text })
       ]);
+      if (canDeleteShared(question)) {
+        card.appendChild(el("button", {
+          type: "button",
+          className: "btn btn-ghost mod-delete",
+          "data-platform": "delete-help",
+          "data-id": question.id,
+          text: "Delete"
+        }));
+      }
       (question.replies || []).forEach(function (reply) {
-        card.appendChild(el("div", { className: "help-reply" }, [
+        var replyNode = el("div", { className: "help-reply" }, [
           memberLine(reply),
           el("p", { text: reply.body || reply.text })
-        ]));
+        ]);
+        if (canDeleteShared(reply)) {
+          replyNode.appendChild(el("button", {
+            type: "button",
+            className: "btn btn-ghost mod-delete",
+            "data-platform": "delete-help-reply",
+            "data-id": question.id,
+            "data-reply": reply.id,
+            text: "Delete"
+          }));
+        }
+        card.appendChild(replyNode);
       });
       if (state.profileComplete) {
         var replyBox = el("textarea", {
@@ -1020,7 +1294,16 @@
         return bar;
       })(),
       el("p", { className: "board-meta", text: member.completedCount + " / " + member.totalCount + " checked off" }),
-      el("div", { className: "board-badges" }, badges.length ? badges : [el("span", { className: "empty-state", text: "No checkoffs yet" })])
+      el("div", { className: "board-badges" }, badges.length ? badges : [el("span", { className: "empty-state", text: "No checkoffs yet" })]),
+      state.isModerator && state.session && member.uid !== state.session.uid
+        ? el("button", {
+          type: "button",
+          className: "btn btn-ghost mod-delete",
+          "data-platform": "delete-board",
+          "data-id": member.uid,
+          text: "Delete"
+        })
+        : null
     ]);
   }
 
@@ -1157,7 +1440,9 @@
     renderAuthButtons(document.getElementById("auth-actions"));
     renderAuthButtons(document.getElementById("auth-actions-toolbar"));
     renderAuthButtons(document.getElementById("auth-actions-landing"));
+    renderAuthButtons(document.getElementById("auth-actions-progress"));
     applyView();
+    renderProgressSidebar();
     var switcher = document.getElementById("course-switcher");
     if (switcher) {
       while (switcher.firstChild) switcher.removeChild(switcher.firstChild);
@@ -1211,13 +1496,26 @@
           checkins.appendChild(el("p", { className: "empty-state", text: "No check-ins yet this week." }));
         }
         list.forEach(function (item) {
-          checkins.appendChild(el("div", { className: "checkin-row" }, [
+          var row = el("div", { className: "checkin-row" }, [
             avatarNode(item, "avatar-sm"),
             el("span", { text: item.nickname || "Study" })
-          ]));
+          ]);
+          if (canDeleteShared(item)) {
+            row.appendChild(el("button", {
+              type: "button",
+              className: "btn btn-ghost mod-delete",
+              "data-platform": "delete-checkin",
+              "data-id": item.id,
+              text: "Delete"
+            }));
+          }
+          checkins.appendChild(row);
         });
       }
     }
+
+    renderCourseChips(document.getElementById("comment-course-filter"), state.commentFilter, "filter-comment-course", true);
+    renderCourseChips(document.getElementById("comment-course-select"), state.commentCourseTag, "select-comment-course", false);
 
     var comments = document.getElementById("toolbar-comments");
     if (comments) {
@@ -1225,18 +1523,23 @@
       if (!signedIn) {
         comments.appendChild(el("p", { className: "empty-state", text: SIGNED_OUT_FEED_PROMPT }));
       } else {
-        var thread = state.feed.comments || [];
+        var thread = (state.feed.comments || []).filter(function (comment) {
+          return state.commentFilter === "all" || sanitizeCourseTag(comment.courseTag) === state.commentFilter;
+        });
         if (!thread.length) {
           comments.appendChild(el("p", { className: "empty-state", text: "No comments yet. Start the weekly discussion." }));
         }
         thread.forEach(function (comment) {
           var mine = state.session && comment.uid === state.session.uid;
+          var when = formatWhen(comment.createdAt);
           var card = el("article", { className: "comment-card" }, [
             el("div", { className: "comment-head" }, [
               avatarNode(comment, "avatar-sm"),
               el("strong", { text: comment.nickname || "Study" }),
+              el("span", { className: "help-tag", text: courseTagLabel(comment.courseTag) }),
               comment.edited ? el("span", { className: "edited-label", text: "Edited" }) : null
-            ])
+            ]),
+            when ? el("p", { className: "comment-time", text: when }) : null
           ]);
           if (state.editingCommentId === comment.id) {
             var area = el("textarea", { className: "comment-input", maxlength: "1000", "data-edit-id": comment.id });
@@ -1248,11 +1551,72 @@
             ]));
           } else {
             card.appendChild(el("p", { text: comment.body }));
+            var actions = el("div", { className: "comment-actions" }, [
+              el("button", {
+                type: "button",
+                className: "btn btn-ghost like-btn" + (comment.likedByMe ? " is-liked" : ""),
+                "data-platform": "toggle-like",
+                "data-id": comment.id,
+                "aria-pressed": comment.likedByMe ? "true" : "false",
+                text: (comment.likedByMe ? "Liked" : "Like") + " · " + String(comment.likeCount || 0)
+              }),
+              el("button", {
+                type: "button",
+                className: "btn btn-ghost",
+                "data-platform": "open-reply",
+                "data-id": comment.id,
+                text: "Reply"
+              })
+            ]);
             if (mine) {
-              card.appendChild(el("div", { className: "comment-actions" }, [
-                el("button", { type: "button", className: "btn btn-ghost", "data-platform": "edit-comment", "data-id": comment.id, text: "Edit" }),
-                el("button", { type: "button", className: "btn btn-danger", "data-platform": "delete-comment", "data-id": comment.id, text: "Delete" })
-              ]));
+              actions.appendChild(el("button", { type: "button", className: "btn btn-ghost", "data-platform": "edit-comment", "data-id": comment.id, text: "Edit" }));
+            }
+            if (canDeleteShared(comment)) {
+              actions.appendChild(el("button", {
+                type: "button",
+                className: mine ? "btn btn-danger" : "btn btn-ghost mod-delete",
+                "data-platform": "delete-comment",
+                "data-id": comment.id,
+                text: "Delete"
+              }));
+            }
+            card.appendChild(actions);
+            (comment.replies || []).forEach(function (reply) {
+              var replyWhen = formatWhen(reply.createdAt);
+              var replyNode = el("div", { className: "comment-reply" }, [
+                el("div", { className: "comment-head" }, [
+                  avatarNode(reply, "avatar-sm"),
+                  el("strong", { text: reply.nickname || "Study" }),
+                  replyWhen ? el("span", { className: "comment-time", text: replyWhen }) : null
+                ]),
+                el("p", { text: reply.body || reply.text })
+              ]);
+              if (canDeleteShared(reply)) {
+                replyNode.appendChild(el("button", {
+                  type: "button",
+                  className: "btn btn-ghost mod-delete",
+                  "data-platform": "delete-comment-reply",
+                  "data-id": comment.id,
+                  "data-reply": reply.id,
+                  text: "Delete"
+                }));
+              }
+              card.appendChild(replyNode);
+            });
+            if (state.profileComplete && state.replyOpenId === comment.id) {
+              card.appendChild(el("textarea", {
+                className: "comment-input",
+                maxlength: "1000",
+                "data-comment-reply-for": comment.id,
+                placeholder: "Write a reply"
+              }));
+              card.appendChild(el("button", {
+                type: "button",
+                className: "btn btn-primary",
+                "data-platform": "post-comment-reply",
+                "data-id": comment.id,
+                text: "Post reply"
+              }));
             }
           }
           comments.appendChild(card);
@@ -1302,8 +1666,120 @@
     if (profileBox) profileBox.hidden = !signedIn;
   }
 
+  function renderCourseChips(container, selected, action, includeAll) {
+    if (!container) return;
+    while (container.firstChild) container.removeChild(container.firstChild);
+    var options = includeAll ? [{ id: "all", label: "All" }].concat(COURSE_TAGS) : COURSE_TAGS;
+    options.forEach(function (option) {
+      container.appendChild(el("button", {
+        type: "button",
+        className: "chip",
+        "data-platform": action,
+        "data-course": option.id,
+        "aria-pressed": selected === option.id ? "true" : "false",
+        text: option.label
+      }));
+    });
+  }
+
+  function progressPinned() {
+    return window.matchMedia("(min-width: 760px)").matches;
+  }
+
+  function setProgressOpen(open) {
+    state.progressOpen = open;
+    renderProgressSidebar();
+  }
+
+  function renderProgressSidebar() {
+    var panel = document.getElementById("progress-sidebar");
+    var backdrop = document.getElementById("progress-backdrop");
+    if (!panel) return;
+    var pinned = progressPinned();
+    var open = pinned || state.progressOpen;
+    panel.classList.toggle("is-open", open);
+    panel.setAttribute("aria-hidden", open && state.view === "hub" ? "false" : "true");
+    if (backdrop) backdrop.hidden = pinned || !state.progressOpen || state.view !== "hub";
+    document.body.classList.toggle("progress-open", state.progressOpen && !pinned);
+
+    var identity = document.getElementById("progress-identity");
+    if (identity) {
+      while (identity.firstChild) identity.removeChild(identity.firstChild);
+      if (state.session) {
+        identity.appendChild(avatarNode(state.profile, ""));
+        identity.appendChild(el("div", {}, [
+          el("strong", { text: state.profile.nickname || "Study" }),
+          el("p", { className: "board-meta", text: "Signed in · synced progress" })
+        ]));
+      } else {
+        identity.appendChild(el("div", { className: "guest-progress" }, [
+          el("strong", { text: "Guest · local progress" }),
+          el("p", { className: "board-meta", text: "Progress stays on this device until you sign in." })
+        ]));
+      }
+    }
+
+    var progressAuth = document.getElementById("auth-actions-progress");
+    if (progressAuth) progressAuth.hidden = Boolean(state.session);
+
+    var view = root.CourseApp && typeof root.CourseApp.getProgressView === "function"
+      ? root.CourseApp.getProgressView()
+      : { percent: 0, pretestLabel: "Not started", courses: [] };
+    var pct = Number(view.percent) || 0;
+    var fill = document.getElementById("sidebar-progress-fill");
+    var bar = document.getElementById("sidebar-progress-bar");
+    var pctNode = document.getElementById("sidebar-progress-pct");
+    if (fill) fill.style.width = pct + "%";
+    if (bar) bar.setAttribute("aria-valuenow", String(pct));
+    if (pctNode) pctNode.textContent = pct + "%";
+
+    var paceNode = document.getElementById("sidebar-pace");
+    var pace = root.StudyPace && root.StudyPace.current ? root.StudyPace.current() : null;
+    if (paceNode) {
+      paceNode.textContent = pace
+        ? pace.label + " (" + pace.hoursLabel + ")"
+        : (currentPaceId() === "4-week" ? "4-Week Pace (~2 hrs/week)" : "2-Week Pace (~4 hrs/week)");
+    }
+    var pretestNode = document.getElementById("sidebar-pretest");
+    if (pretestNode) pretestNode.textContent = view.pretestLabel || "Not started";
+
+    var list = document.getElementById("sidebar-course-list");
+    if (list) {
+      while (list.firstChild) list.removeChild(list.firstChild);
+      (view.courses || []).forEach(function (course) {
+        list.appendChild(el("div", { className: "sidebar-course-row" + (course.done ? " is-done" : "") }, [
+          el("button", {
+            type: "button",
+            className: "check-btn",
+            "aria-pressed": course.done ? "true" : "false",
+            "aria-label": (course.done ? "Mark incomplete: " : "Mark complete: ") + course.title,
+            "data-action": "toggle-course",
+            "data-id": course.id,
+            text: "✓"
+          }),
+          el("div", {}, [
+            el("strong", { text: "Course " + course.number }),
+            el("p", { className: "board-meta", text: course.title }),
+            el("span", { className: "course-status", text: course.done ? "Complete" : "In progress" })
+          ])
+        ]));
+      });
+    }
+  }
+
+  function focusCourseDiscussion(courseTag) {
+    state.commentFilter = sanitizeCourseTag(courseTag);
+    state.commentCourseTag = sanitizeCourseTag(courseTag);
+    if (state.view !== "hub") showHub();
+    setToolbarOpen(true);
+    renderToolbar();
+    var comments = document.getElementById("toolbar-comments");
+    if (comments) comments.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   function setToolbarOpen(open) {
     state.toolbarOpen = open;
+    if (open) setProgressOpen(false);
     renderToolbar();
   }
 
@@ -1313,6 +1789,32 @@
     var action = target.getAttribute("data-platform");
     if (action === "toggle-toolbar") setToolbarOpen(!state.toolbarOpen);
     if (action === "close-toolbar") setToolbarOpen(false);
+    if (action === "toggle-progress") setProgressOpen(!state.progressOpen);
+    if (action === "close-progress") setProgressOpen(false);
+    if (action === "filter-comment-course") {
+      state.commentFilter = target.getAttribute("data-course") || "all";
+      renderToolbar();
+    }
+    if (action === "select-comment-course") {
+      state.commentCourseTag = sanitizeCourseTag(target.getAttribute("data-course"));
+      renderToolbar();
+    }
+    if (action === "toggle-like") toggleLike(target.getAttribute("data-id"));
+    if (action === "open-reply") {
+      if (!requireReadyProfile()) return;
+      state.replyOpenId = target.getAttribute("data-id");
+      renderToolbar();
+    }
+    if (action === "post-comment-reply") submitCommentReply(target.getAttribute("data-id"));
+    if (action === "delete-comment-reply") {
+      deleteCommentReply(target.getAttribute("data-id"), target.getAttribute("data-reply"));
+    }
+    if (action === "delete-checkin") deleteCheckin(target.getAttribute("data-id"));
+    if (action === "delete-help") deleteHelpQuestion(target.getAttribute("data-id"));
+    if (action === "delete-help-reply") {
+      deleteHelpReply(target.getAttribute("data-id"), target.getAttribute("data-reply"));
+    }
+    if (action === "delete-board") deleteBoardMember(target.getAttribute("data-id"));
     if (action === "sign-google") startGoogleSignIn();
     if (action === "sign-out") signOut();
     if (action === "show-landing") showLanding();
@@ -1522,6 +2024,7 @@
     var dialog = document.getElementById("invite-dialog");
     if (dialog) dialog.hidden = !state.inviteOpen;
     renderProfileDialog();
+    renderProgressSidebar();
   }
 
   function setHash(next) {
@@ -1585,6 +2088,7 @@
             if (state.session && !hashView()) state.view = "hub";
             renderChrome();
             renderToolbar();
+            renderProgressSidebar();
             loadFeed();
             loadHelpBoard();
             loadGroupBoard();
@@ -1606,6 +2110,7 @@
       state.view = resolveView();
       renderChrome();
       renderToolbar();
+      renderProgressSidebar();
       await loadFeed();
       renderHelpBoard();
       renderGroupBoard();
@@ -1613,7 +2118,10 @@
     document.addEventListener("click", onPlatformClick);
     var nickInput = document.getElementById("profile-nickname");
     if (nickInput) nickInput.addEventListener("input", updateNicknameCounter);
-    window.addEventListener("resize", renderToolbar);
+    window.addEventListener("resize", function () {
+      renderToolbar();
+      renderProgressSidebar();
+    });
     window.addEventListener("hashchange", function () {
       var hashed = hashView();
       if (!hashed) return;
@@ -1623,6 +2131,8 @@
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape" && state.inviteOpen) closeInvite();
       if (event.key === "Escape" && state.profileOpen && state.profileComplete) closeProfileDialog();
+      if (event.key === "Escape" && state.progressOpen) setProgressOpen(false);
+      if (event.key === "Escape" && state.toolbarOpen) setToolbarOpen(false);
     });
     var inviteDialog = document.getElementById("invite-dialog");
     if (inviteDialog) {
@@ -1659,8 +2169,13 @@
         state.weekId = weeks[0] ? weeks[0].id : "week-1";
       }
       renderToolbar();
+      renderProgressSidebar();
       loadFeed();
       if (state.session && state.profileComplete) writeBoardDoc().catch(function () {});
-    }
+    },
+    onProgressChange: function () {
+      renderProgressSidebar();
+    },
+    focusCourseDiscussion: focusCourseDiscussion
   };
 })(window);

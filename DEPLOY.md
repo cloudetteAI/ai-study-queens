@@ -35,4 +35,4 @@ The UI keeps Course 1 browsable without an account. Sign in with Google uses the
 
 ## Privacy
 
-Cloud Firestore stores the Firebase `uid`, a 1–7 character display name, study avatar, accent color, course progress, weekly check-ins, comments, help-board posts, and a group progress summary. Email, legal name, phone, and Google profile photos are not written to the study database.
+Cloud Firestore stores the Firebase `uid`, a 1–7 character display name, study avatar, accent color, course progress, weekly check-ins, comments with optional course tags, comment likes and replies, help-board posts, and a group progress summary. Email, legal name, phone, and Google profile photos are not written to the study database.

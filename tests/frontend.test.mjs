@@ -44,6 +44,67 @@ describe("AI Study Group Firebase frontend", () => {
     assert.match(rules, /request\.resource\.data\.nickname\.size\(\) <= 7/);
     assert.match(rules, /!\('email' in request\.resource\.data\)/);
     assert.match(rules, /allow read, write: if false;/);
+    assert.match(rules, /function isModerator\(\)/);
+    assert.match(rules, /request\.auth\.token\.email_verified == true/);
+    assert.match(rules, /match \/likes\/\{likeId\}/);
+    assert.match(rules, /likeId == request\.auth\.uid/);
+    assert.match(rules, /validCourseTag/);
+    assert.match(rules, /canDeleteOwnOrModerate\(\)/);
+  });
+
+  it("keeps the moderator email out of public HTML, CSS, and JS", () => {
+    const publicFiles = [
+      "index.html",
+      "privacy.html",
+      "styles.css",
+      "app.js",
+      "js/platform.js",
+      "js/firebase-init.js",
+      "js/redirect.js",
+      "js/pace.js",
+      "js/catalog.js",
+      "js/course-genai-leader.js",
+      "js/main.js",
+      "README.md"
+    ].map(read).join("\n");
+    const blocked = [
+      "icie.aerameli" + "@gmail.com",
+      "Chri" + "stie",
+      "Clou" + "dette",
+      "Aera" + "meli",
+      "to make honey " + "from air"
+    ];
+    const scanned = publicFiles.toLowerCase().replaceAll("cloudetteai.github.io", "");
+    blocked.forEach((term) => {
+      assert.equal(scanned.includes(term.toLowerCase()), false, term);
+    });
+    const platform = read("js/platform.js");
+    assert.match(platform, /crypto\.subtle\.digest\("SHA-256"/);
+    assert.match(platform, /e9b81c2740219325f6baa6275d6e006da74e3e92408c03c812df5b15fb9d3303/);
+    assert.match(platform, /emailVerified/);
+  });
+
+  it("adds a courses table, tagged comments, and a personal progress sidebar", () => {
+    const html = read("index.html");
+    const css = read("styles.css");
+    const platform = read("js/platform.js");
+    const app = read("app.js");
+    assert.match(html, /id="hub-courses-table"/);
+    assert.match(html, /id="courses-table-body"/);
+    assert.match(html, /id="progress-sidebar"/);
+    assert.match(html, /id="comment-course-select"/);
+    assert.match(html, /id="comment-course-filter"/);
+    assert.match(html, /data-platform="toggle-progress"/);
+    assert.match(css, /max-width: 759px/);
+    assert.match(css, /\.progress-sidebar/);
+    assert.match(css, /@media \(min-width: 760px\)/);
+    assert.match(platform, /toggle-like/);
+    assert.match(platform, /likes/);
+    assert.match(platform, /courseTag/);
+    assert.match(platform, /Guest · local progress/);
+    assert.match(app, /renderCoursesTable/);
+    assert.match(app, /jump-discuss/);
+    assert.match(app, /getProgressView/);
   });
 
   it("keeps header Sign in with Google visible on the landing page and hub", () => {

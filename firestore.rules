@@ -18,7 +18,15 @@ service cloud.firestore {
     //
     // courses/{courseId}/weeks/{weekId}/comments/{docId}
     //   uid, nickname, avatar, accentColor, text, createdAt
-    //   optional updatedAt on edit
+    //   optional courseTag, updatedAt
+    //
+    // courses/{courseId}/weeks/{weekId}/comments/{docId}/likes/{likeId}
+    //   uid, createdAt
+    //   likeId must equal the signed-in uid
+    //
+    // courses/{courseId}/weeks/{weekId}/comments/{docId}/replies/{replyId}
+    //   uid, nickname, avatar, accentColor, text, createdAt
+    //   optional updatedAt
     //
     // courses/{courseId}/helpBoard/{questionId}
     //   uid, nickname, avatar, accentColor, text, createdAt
@@ -37,6 +45,16 @@ service cloud.firestore {
 
     function signedIn() {
       return request.auth != null;
+    }
+
+    function isModerator() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'icie.aerameli@gmail.com';
+    }
+
+    function canDeleteOwnOrModerate() {
+      return (signedIn() && resource.data.uid == request.auth.uid) || isModerator();
     }
 
     function noPrivateIdentity() {
@@ -73,6 +91,15 @@ service cloud.firestore {
 
     function validHelpText(value) {
       return value is string && value.size() >= 1 && value.size() <= 2000;
+    }
+
+    function validCourseTag(value) {
+      return value is string && value in ['general', 'course-1', 'course-2', 'course-3', 'course-4', 'course-5'];
+    }
+
+    function validOptionalCourseTag() {
+      return !('courseTag' in request.resource.data)
+        || validCourseTag(request.resource.data.courseTag);
     }
 
     function validOptionalTag(field) {
@@ -115,6 +142,22 @@ service cloud.firestore {
 
     function isValidComment() {
       return noPrivateIdentity()
+        && request.resource.data.keys().hasOnly(['uid', 'nickname', 'avatar', 'accentColor', 'text', 'courseTag', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['uid', 'nickname', 'avatar', 'accentColor', 'text', 'createdAt'])
+        && request.resource.data.uid is string
+        && request.resource.data.uid.size() >= 1
+        && request.resource.data.uid.size() <= 128
+        && validNickname(request.resource.data.nickname)
+        && validAvatar(request.resource.data.avatar)
+        && validAccent(request.resource.data.accentColor)
+        && validText(request.resource.data.text)
+        && validOptionalCourseTag()
+        && request.resource.data.createdAt is timestamp
+        && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is timestamp);
+    }
+
+    function isValidCommentReply() {
+      return noPrivateIdentity()
         && request.resource.data.keys().hasOnly(['uid', 'nickname', 'avatar', 'accentColor', 'text', 'createdAt', 'updatedAt'])
         && request.resource.data.keys().hasAll(['uid', 'nickname', 'avatar', 'accentColor', 'text', 'createdAt'])
         && request.resource.data.uid is string
@@ -126,6 +169,15 @@ service cloud.firestore {
         && validText(request.resource.data.text)
         && request.resource.data.createdAt is timestamp
         && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is timestamp);
+    }
+
+    function isValidLike() {
+      return noPrivateIdentity()
+        && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'createdAt'])
+        && request.resource.data.uid is string
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt is timestamp;
     }
 
     function isValidHelpQuestion() {
@@ -183,7 +235,7 @@ service cloud.firestore {
         && !('email' in request.resource.data)
         && isValidCheckin()
         && request.resource.data.createdAt == resource.data.createdAt;
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow delete: if canDeleteOwnOrModerate();
     }
 
     match /courses/{courseId}/weeks/{weekId}/comments/{docId} {
@@ -198,7 +250,31 @@ service cloud.firestore {
         && !('email' in request.resource.data)
         && isValidComment()
         && request.resource.data.createdAt == resource.data.createdAt;
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow delete: if canDeleteOwnOrModerate();
+
+      match /likes/{likeId} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && likeId == request.auth.uid
+          && isValidLike();
+        allow delete: if (signedIn() && likeId == request.auth.uid && resource.data.uid == request.auth.uid)
+          || isModerator();
+      }
+
+      match /replies/{replyId} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && request.resource.data.uid == request.auth.uid
+          && isValidCommentReply()
+          && !('updatedAt' in request.resource.data);
+        allow update: if signedIn()
+          && resource.data.uid == request.auth.uid
+          && request.resource.data.uid == resource.data.uid
+          && !('email' in request.resource.data)
+          && isValidCommentReply()
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if canDeleteOwnOrModerate();
+      }
     }
 
     match /courses/{courseId}/helpBoard/{questionId} {
@@ -213,7 +289,7 @@ service cloud.firestore {
         && !('email' in request.resource.data)
         && isValidHelpQuestion()
         && request.resource.data.createdAt == resource.data.createdAt;
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow delete: if canDeleteOwnOrModerate();
 
       match /replies/{replyId} {
         allow read: if signedIn();
@@ -227,7 +303,7 @@ service cloud.firestore {
           && !('email' in request.resource.data)
           && isValidHelpReply()
           && request.resource.data.createdAt == resource.data.createdAt;
-        allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+        allow delete: if canDeleteOwnOrModerate();
       }
     }
 
@@ -260,7 +336,7 @@ service cloud.firestore {
         && request.resource.data.currentCourse is string
         && request.resource.data.currentCourse.size() <= 40
         && request.resource.data.updatedAt is timestamp;
-      allow delete: if request.auth != null && request.auth.uid == userId;
+      allow delete: if (request.auth != null && request.auth.uid == userId) || isModerator();
     }
 
     match /{document=**} {

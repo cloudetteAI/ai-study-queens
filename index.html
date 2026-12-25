@@ -36,6 +36,7 @@
     </button>
     <div class="course-switcher hub-only" id="course-switcher" aria-label="Course catalog"></div>
     <div class="auth-actions" id="auth-actions"></div>
+    <button type="button" class="btn btn-ghost progress-toggle hub-only" data-platform="toggle-progress">My progress</button>
     <button type="button" class="btn btn-ghost invite-toggle hub-only" data-platform="open-invite">Forward invite</button>
     <button type="button" class="btn btn-primary toolbar-toggle hub-only" data-platform="toggle-toolbar">Study group</button>
   </div>
@@ -221,6 +222,30 @@
         </div>
       </section>
 
+      <section class="courses-table-panel card" id="hub-courses-table" aria-labelledby="courses-table-title">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Google Skills path</p>
+            <h2 class="section-title" id="courses-table-title">Courses table</h2>
+            <p class="section-copy" id="courses-table-note">Courses 1–5 of the Google Cloud Generative AI Leader path. Check a course off here and your personal sidebar, weekly plan, and group board stay in sync.</p>
+          </div>
+        </div>
+        <div class="courses-table-wrap">
+          <table class="courses-table" id="courses-table">
+            <thead>
+              <tr>
+                <th scope="col">Done</th>
+                <th scope="col">Course</th>
+                <th scope="col">Time / week</th>
+                <th scope="col">Link</th>
+                <th scope="col">Discussion</th>
+              </tr>
+            </thead>
+            <tbody id="courses-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
       <nav class="desktop-nav" id="desktop-nav" aria-label="Course sections"></nav>
 
       <main id="main">
@@ -366,8 +391,11 @@
 
       <section class="toolbar-block">
         <h3>Week comments</h3>
+        <div class="chip-row" id="comment-course-filter" role="group" aria-label="Filter comments by course"></div>
         <div id="toolbar-comments"></div>
         <div id="comment-composer" hidden>
+          <p class="composer-label" id="comment-course-label">Course tag</p>
+          <div class="chip-row" id="comment-course-select" role="group" aria-labelledby="comment-course-label"></div>
           <label class="hidden" for="comment-input">Write a comment</label>
           <textarea class="comment-input" id="comment-input" maxlength="1000" placeholder="Share a note for this week"></textarea>
           <button type="button" class="btn btn-primary" data-platform="post-comment">Post comment</button>
@@ -376,7 +404,40 @@
     </aside>
   </div>
 
+  <aside class="progress-sidebar hub-only" id="progress-sidebar" aria-label="Personal progress">
+    <div class="toolbar-head">
+      <div>
+        <p class="section-kicker">You</p>
+        <h2>Personal progress</h2>
+      </div>
+      <button type="button" class="btn btn-ghost progress-close" data-platform="close-progress">Close</button>
+    </div>
+    <div class="progress-identity" id="progress-identity"></div>
+    <div class="auth-actions" id="auth-actions-progress"></div>
+    <div class="progress-meter-block">
+      <p class="section-kicker">Overall completion</p>
+      <div class="bar" role="progressbar" aria-labelledby="sidebar-progress-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="sidebar-progress-bar">
+        <span id="sidebar-progress-fill"></span>
+      </div>
+      <p class="progress-pct" id="sidebar-progress-pct">0%</p>
+      <p class="hidden" id="sidebar-progress-label">Overall completion</p>
+    </div>
+    <dl class="sidebar-facts">
+      <div>
+        <dt>Pace</dt>
+        <dd id="sidebar-pace">2-week pace</dd>
+      </div>
+      <div>
+        <dt>Study Group Practice Pre-Test</dt>
+        <dd id="sidebar-pretest">Not started</dd>
+      </div>
+    </dl>
+    <h3>Courses</h3>
+    <div class="sidebar-course-list" id="sidebar-course-list"></div>
+  </aside>
+
   <div class="toolbar-backdrop hub-only" id="toolbar-backdrop" data-platform="close-toolbar" hidden></div>
+  <div class="progress-backdrop hub-only" id="progress-backdrop" data-platform="close-progress" hidden></div>
 
   <nav class="bottom-nav hub-only" id="bottom-nav" aria-label="Course sections"></nav>
 

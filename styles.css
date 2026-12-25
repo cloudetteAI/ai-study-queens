@@ -1629,7 +1629,9 @@ body.is-landing .hub-only,
 body.is-landing .layout-shell,
 body.is-landing .bottom-nav,
 body.is-landing .study-toolbar,
-body.is-landing .toolbar-backdrop {
+body.is-landing .toolbar-backdrop,
+body.is-landing .progress-sidebar,
+body.is-landing .progress-backdrop {
   display: none !important;
 }
 
@@ -1777,7 +1779,8 @@ body.is-hub .landing-view {
 
   body.is-hub .course-switcher,
   body.is-hub #auth-actions,
-  body.is-hub .invite-toggle {
+  body.is-hub .invite-toggle,
+  body.is-hub .progress-toggle {
     grid-column: 1 / -1;
   }
 
@@ -1793,6 +1796,10 @@ body.is-hub .landing-view {
 
   body.is-hub .invite-toggle {
     grid-row: 4;
+  }
+
+  body.is-hub .progress-toggle {
+    grid-row: 5;
   }
 
   body.is-hub #auth-actions .btn,
@@ -1822,8 +1829,25 @@ body.is-hub .landing-view {
   }
 }
 
+@media (min-width: 760px) {
+  body.is-hub {
+    padding-left: 280px;
+  }
+
+  .progress-sidebar {
+    transform: none;
+  }
+
+  .progress-toggle,
+  .progress-close,
+  .progress-backdrop {
+    display: none;
+  }
+}
+
 @media (min-width: 1100px) {
   body.is-hub {
+    padding-left: 280px;
     padding-right: 380px;
   }
 
@@ -1935,11 +1959,180 @@ body.is-hub .landing-view {
   font-weight: 700;
 }
 
+.courses-table-panel {
+  margin: 16px 0;
+}
+
+.courses-table-wrap {
+  overflow-x: auto;
+}
+
+.courses-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 640px;
+}
+
+.courses-table th,
+.courses-table td {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.courses-table th {
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.courses-table td strong,
+.course-table-title,
+.course-status {
+  display: block;
+}
+
+.course-table-title {
+  margin-top: 2px;
+}
+
+.course-status {
+  margin-top: 4px;
+  color: var(--honey-deep);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.courses-table tr.is-done {
+  background: #f4fbe8;
+}
+
+.progress-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  width: min(280px, 100%);
+  height: 100%;
+  background: linear-gradient(180deg, #fffdf8 0%, #fbf6ea 100%);
+  border-right: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  padding: 16px 16px calc(24px + var(--safe-b));
+  overflow: auto;
+  transform: translateX(-105%);
+  transition: transform 0.2s ease;
+}
+
+.progress-sidebar.is-open {
+  transform: translateX(0);
+}
+
+.progress-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(44, 36, 22, 0.4);
+  z-index: 45;
+}
+
+.progress-backdrop[hidden] {
+  display: none;
+}
+
+.progress-identity,
+.sidebar-course-row,
+.guest-progress {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.progress-identity,
+.progress-meter-block,
+.sidebar-facts,
+.sidebar-course-list {
+  margin-top: 14px;
+}
+
+.sidebar-facts {
+  display: grid;
+  gap: 10px;
+}
+
+.sidebar-facts dt {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.sidebar-facts dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+}
+
+.sidebar-course-list {
+  display: grid;
+  gap: 8px;
+}
+
+.sidebar-course-row {
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fffdf8;
+}
+
+.sidebar-course-row.is-done {
+  background: #f4fbe8;
+}
+
+.sidebar-course-row .check-btn {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+}
+
+.comment-time,
+.composer-label {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.comment-reply {
+  margin-top: 10px;
+  padding: 8px;
+  border-radius: 14px;
+  background: #fffdf8;
+  border: 1px solid var(--line);
+}
+
+.like-btn.is-liked {
+  background: var(--teal-soft);
+  color: var(--honey-deep);
+}
+
+.mod-delete {
+  margin-left: auto;
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 0.78rem;
+}
+
+#comment-course-filter,
+#comment-course-select {
+  margin: 8px 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .bar > span,
   .flash-inner,
-  .study-toolbar {
+  .study-toolbar,
+  .progress-sidebar {
     transition: none;
   }
 }
