@@ -1069,31 +1069,6 @@ a {
 }
 
 @media (max-width: 759px) {
-  .platform-top {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .course-switcher,
-  .auth-actions,
-  .invite-toggle {
-    grid-column: 1 / -1;
-  }
-
-  .auth-actions .btn {
-    flex: 1 1 calc(50% - 8px);
-    white-space: nowrap;
-    font-size: 0.82rem;
-    padding: 0 10px;
-  }
-
-  .toolbar-toggle {
-    margin-left: 0;
-    white-space: nowrap;
-  }
-
   .desktop-nav {
     display: none;
   }
@@ -1135,6 +1110,7 @@ a {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   background: transparent;
   border: 0;
   padding: 0;
@@ -1146,6 +1122,7 @@ a {
 .brand-mark {
   width: 44px;
   height: 44px;
+  flex: 0 0 auto;
   display: grid;
   place-items: center;
 }
@@ -1157,18 +1134,34 @@ a {
 
 .brand-copy {
   display: grid;
+  min-width: 0;
 }
 
 .brand-copy strong {
   font-family: var(--brand-font);
   font-size: 1.2rem;
   color: var(--honey-deep);
+  white-space: nowrap;
 }
 
 .brand-copy em {
   font-style: italic;
   color: var(--muted);
   font-size: 0.82rem;
+}
+
+body.is-landing .platform-top {
+  flex-wrap: nowrap;
+}
+
+#auth-actions {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  margin-left: auto;
+}
+
+#auth-actions .btn-google {
+  flex: 0 0 auto;
 }
 
 .platform-brand .eyebrow {
@@ -1372,10 +1365,21 @@ a {
   background: #f8ebc8;
 }
 
+.study-avatar.avatar-sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 12px;
+}
+
 .study-avatar svg,
 .avatar-choice svg {
   width: 28px;
   height: 28px;
+}
+
+.study-avatar.avatar-sm svg {
+  width: 22px;
+  height: 22px;
 }
 
 .avatar-picker,
@@ -1694,6 +1698,96 @@ body.is-hub .landing-view {
 
 .prep-call-card .tba-note {
   margin: 0;
+}
+
+@media (max-width: 759px) {
+  .platform-top {
+    width: min(1120px, calc(100% - 16px));
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .brand-mark,
+  .brand-mark svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  .brand-copy strong {
+    font-size: 1.02rem;
+  }
+
+  .brand-copy em {
+    font-size: 0.74rem;
+  }
+
+  body.is-landing .platform-top {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  body.is-landing .platform-brand {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  body.is-landing #auth-actions {
+    flex: 0 0 auto;
+    margin-left: 0;
+  }
+
+  body.is-landing #auth-actions .btn-google {
+    font-size: 0.78rem;
+    padding: 0 11px;
+    white-space: nowrap;
+  }
+
+  body.is-landing .platform-top:has(.profile-chip) {
+    flex-wrap: wrap;
+  }
+
+  body.is-landing #auth-actions:has(.profile-chip) {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+  }
+
+  body.is-hub .platform-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+
+  body.is-hub .course-switcher,
+  body.is-hub #auth-actions,
+  body.is-hub .invite-toggle {
+    grid-column: 1 / -1;
+  }
+
+  body.is-hub #auth-actions {
+    margin-left: 0;
+    justify-content: stretch;
+  }
+
+  body.is-hub #auth-actions .btn,
+  .auth-actions .btn {
+    flex: 1 1 calc(50% - 8px);
+    white-space: nowrap;
+    font-size: 0.82rem;
+    padding: 0 10px;
+  }
+
+  body.is-hub #auth-actions .btn-google {
+    flex: 1 1 100%;
+  }
+
+  .toolbar-toggle {
+    margin-left: 0;
+    white-space: nowrap;
+  }
 }
 
 @media (min-width: 1100px) {
