@@ -79,6 +79,7 @@ describe("AI Study Group Firebase frontend", () => {
       "app.js",
       "js/platform.js",
       "js/firebase-init.js",
+      "js/redirect.js",
       "js/pace.js",
       "js/catalog.js",
       "js/course-genai-leader.js",

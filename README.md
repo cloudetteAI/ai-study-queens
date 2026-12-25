@@ -22,4 +22,4 @@ npm test
 
 ## Deploy
 
-See [DEPLOY.md](DEPLOY.md). Firebase Hosting target: `https://ai-study-group-hub-17fe5.web.app`.
+See [DEPLOY.md](DEPLOY.md). Firebase Hosting target: `https://ai-study-group-hub-17fe5.web.app`. The old GitHub Pages URL redirects there automatically.
