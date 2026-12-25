@@ -1751,7 +1751,11 @@ body.is-hub .landing-view {
 
   body.is-landing #auth-actions:has(.profile-chip) {
     flex: 1 1 100%;
-    justify-content: flex-end;
+    justify-content: flex-start;
+  }
+
+  body.is-landing #auth-actions .btn {
+    flex: 0 0 auto;
   }
 
   body.is-hub .platform-top {
@@ -1761,15 +1765,34 @@ body.is-hub .landing-view {
     gap: 8px;
   }
 
+  body.is-hub .platform-brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  body.is-hub .toolbar-toggle {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
   body.is-hub .course-switcher,
   body.is-hub #auth-actions,
   body.is-hub .invite-toggle {
     grid-column: 1 / -1;
   }
 
+  body.is-hub .course-switcher {
+    grid-row: 2;
+  }
+
   body.is-hub #auth-actions {
+    grid-row: 3;
     margin-left: 0;
     justify-content: stretch;
+  }
+
+  body.is-hub .invite-toggle {
+    grid-row: 4;
   }
 
   body.is-hub #auth-actions .btn,
@@ -1782,6 +1805,15 @@ body.is-hub .landing-view {
 
   body.is-hub #auth-actions .btn-google {
     flex: 1 1 100%;
+  }
+
+  body.is-hub #auth-actions:has(.profile-chip) {
+    justify-content: flex-start;
+  }
+
+  body.is-hub #auth-actions:has(.profile-chip) .btn {
+    flex: 0 0 auto;
+    margin-left: auto;
   }
 
   .toolbar-toggle {
