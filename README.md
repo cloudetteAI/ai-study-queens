@@ -2,9 +2,9 @@
 
 Mobile-first multi-course study group app. **Course 1** is Google Cloud Generative AI Leader, including the weekly Google Skills syllabus, exam domains, practice quiz, and flashcards.
 
-Signed-out visitors land on a welcome page with Course 1, invite tools, and a Sign in control. When AWS runtime config is empty, Sign in stays greyed out with a Coming soon label. After Cognito is configured, federated Google sign-in (and optional Apple) turns on automatically. The brand header returns to that landing page at any time.
+Signed-out visitors land on a welcome page with Course 1, invite tools, pace plans, and a live **Sign in with Google** control. Course pages, the 2-week and 4-week pace selector, export/email tools, Women & Wine Zoom schedule, and the Study Group Practice Pre-Test stay open without an account. Progress saved while signed out stays in `localStorage` and merges into Cloud Firestore after Google Sign-In.
 
-Course 1 highlights getting-started steps for Google Skills, the official certification page, a two-week group plan, the **Women & Wine** Zoom session at the end of Week 2 (`date`, `time`, `timezone`, `zoomUrl` in the course data), and a Start Here baseline pre-test. The public privacy page is [`privacy.html`](privacy.html).
+After sign-in, members pick a 1–7 character display name and a built-in study avatar. Weekly check-ins, comments, the **Need a little help** board, and the **Group Progress Board** are available only while signed in. The public privacy page is [`privacy.html`](privacy.html).
 
 ## Local preview
 
@@ -12,7 +12,7 @@ Course 1 highlights getting-started steps for Google Skills, the official certif
 python3 -m http.server 8080
 ```
 
-Open `http://localhost:8080`. With empty `config.json`, Course 1 stays fully browsable and Sign in shows Coming soon.
+Open `http://localhost:8080`. Firebase config lives in [`config.json`](config.json) for project `ai-study-group-hub-17fe5`.
 
 ## Tests
 
@@ -22,4 +22,4 @@ npm test
 
 ## Deploy
 
-See [DEPLOY.md](DEPLOY.md). Production host: `https://study.tenacioushumans.com` (`us-east-1`).
+See [DEPLOY.md](DEPLOY.md). Firebase Hosting target: `https://ai-study-group-hub-17fe5.web.app`.

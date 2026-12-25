@@ -7,3 +7,6 @@ infra/samconfig.toml
 infra/parameters.local.json
 config.generated.json
 *.pem
+.firebase/
+firebase-debug.log
+firestore-debug.log

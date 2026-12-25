@@ -1,10 +1,10 @@
 {
-  "region": "us-east-1",
-  "userPoolId": "",
-  "clientId": "",
-  "cognitoDomain": "",
-  "apiUrl": "",
-  "redirectUri": "",
-  "appleEnabled": false,
-  "siteUrl": "https://study.tenacioushumans.com"
+  "projectId": "ai-study-group-hub-17fe5",
+  "appId": "1:276752607303:web:daf61040313d7cd56e6962",
+  "storageBucket": "ai-study-group-hub-17fe5.firebasestorage.app",
+  "apiKey": "AIzaSyDwsiEZwZ-AwiT0HfRNsxOvEB-T83n60Kw",
+  "authDomain": "ai-study-group-hub-17fe5.firebaseapp.com",
+  "messagingSenderId": "276752607303",
+  "measurementId": "G-17J090RPWJ",
+  "siteUrl": "https://ai-study-group-hub-17fe5.web.app"
 }
