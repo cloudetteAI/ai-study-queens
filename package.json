@@ -4,7 +4,8 @@
   "type": "module",
   "description": "Multi-course Study Group Platform with Google Cloud Generative AI Leader as Course 1",
   "scripts": {
-    "test": "node --test infra/tests/*.test.mjs",
+    "test": "node --test infra/tests/*.test.mjs tests/*.test.mjs",
+    "check": "node --check app.js && node --check js/platform.js && node --check js/firebase-init.js && node --check js/pace.js && node --check js/catalog.js && node --check js/course-genai-leader.js && node --check js/main.js",
     "serve": "python3 -m http.server 8080"
   }
 }

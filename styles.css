@@ -915,7 +915,7 @@ a {
   bottom: 0;
   z-index: 40;
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(8, 1fr);
   gap: 4px;
   padding: 8px 8px calc(8px + var(--safe-b));
   background: rgba(255, 253, 248, 0.94);
@@ -1726,6 +1726,87 @@ body.is-hub .landing-view {
   .toolbar-backdrop {
     display: none;
   }
+}
+
+.profile-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+
+.nickname-counter {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.help-card,
+.board-card,
+.help-reply {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 12px;
+  margin-top: 12px;
+  background: #fffdf8;
+}
+
+.help-reply {
+  background: #fff8ea;
+}
+
+.member-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.help-tag,
+.board-badge,
+.same-stage-label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--teal-soft);
+  color: var(--honey-deep);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.board-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.board-card.is-same-stage {
+  border-color: var(--honey);
+  box-shadow: 0 0 0 2px rgba(212, 160, 23, 0.25);
+}
+
+.board-meta {
+  margin: 6px 0;
+  color: var(--ink-soft);
+}
+
+.board-bar {
+  margin: 8px 0;
+}
+
+.help-board label,
+.profile-dialog label {
+  display: block;
+  margin: 10px 0 6px;
+  font-weight: 700;
 }
 
 @media (prefers-reduced-motion: reduce) {

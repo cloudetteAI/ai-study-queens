@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob:; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self' https://*.amazoncognito.com https://cognito-idp.us-east-1.amazonaws.com https://*.execute-api.us-east-1.amazonaws.com; object-src 'none'; base-uri 'self'; form-action 'self' https://*.amazoncognito.com;">
-  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob:; style-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.googleapis.com; img-src 'self' data: https://www.gstatic.com; connect-src 'self' https://www.gstatic.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebase.googleapis.com; frame-src https://accounts.google.com https://apis.google.com https://ai-study-group-hub-17fe5.firebaseapp.com https://ai-study-group-hub-17fe5.web.app; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com https://ai-study-group-hub-17fe5.firebaseapp.com;">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>AI Study Group</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/firebase-init.js"></script>
   <script src="js/catalog.js" defer></script>
   <script src="js/course-genai-leader.js" defer></script>
   <script src="js/pace.js" defer></script>
@@ -120,12 +121,27 @@
         </div>
       </section>
 
+      <section class="card landing-card help-teaser" aria-labelledby="help-teaser-title">
+        <p class="section-kicker">Study together</p>
+        <h2 id="help-teaser-title">Need a little help</h2>
+        <p class="section-copy">Stuck on a Google Skills lesson or an exam domain? Signed-in members can ask a short question and help each other out. Display names stay at 7 characters so everyone can stay anonymous.</p>
+        <button type="button" class="btn btn-primary" data-platform="open-help">Open the help board</button>
+      </section>
+
+      <section class="card landing-card" aria-labelledby="board-teaser-title">
+        <p class="section-kicker">Study together</p>
+        <h2 id="board-teaser-title">Group Progress Board</h2>
+        <p class="section-copy">See who is checking off the same courses and weeks as you. Signed-in members appear with a short handle, avatar, and progress bar.</p>
+        <button type="button" class="btn btn-primary" data-platform="open-board">Open the progress board</button>
+      </section>
+
       <section class="card landing-card" aria-labelledby="signin-title">
         <p class="section-kicker">Welcome in</p>
         <h2 id="signin-title">Sign in</h2>
-        <p class="section-copy" id="signin-copy">Sign-in is coming soon. Browse the study hub, take the Study Group Practice Pre-Test, and invite a friend without an account.</p>
+        <p class="section-copy" id="signin-copy">Sign in with Google to sync progress across devices. We never create a password here, and we never store your email or legal name.</p>
         <div class="auth-actions landing-auth" id="auth-actions-landing"></div>
-        <p class="privacy-note" id="signin-privacy-note">Explore the current course, the Study Group Practice Pre-Test, syllabus, flashcards, and quizzes without an account. Sign-in will save progress, avatars, check-ins, and comments later.</p>
+        <p class="platform-status" id="landing-status" role="status"></p>
+        <p class="privacy-note" id="signin-privacy-note">Browse the current course, the Study Group Practice Pre-Test, syllabus, flashcards, and quizzes without an account. Sign in to save progress, pick a short display name and avatar, check in, comment, and use the Need a little help board.</p>
         <button type="button" class="btn btn-primary landing-explore" data-platform="explore-course">Open the study hub</button>
       </section>
     </div>
@@ -199,7 +215,7 @@
           <div class="metric"><span>Study Group Practice Pre-Test</span><strong id="metric-pretest">Not started</strong></div>
         </div>
         <div class="privacy-row">
-          <p class="privacy-note" id="hub-privacy-note">Browse freely. Course pages stay open without an account. Sign-in is coming soon for saving progress, avatars, check-ins, and comments.</p>
+          <p class="privacy-note" id="hub-privacy-note">Browse freely. Sign in with Google to save progress, pick a short display name and avatar, check in, comment, and use the Need a little help board. We store only an opaque account id, display name, avatar, progress, check-ins, comments, and help-board posts.</p>
           <button type="button" class="btn btn-danger" id="reset-btn">Reset my progress</button>
         </div>
       </section>
@@ -271,6 +287,45 @@
           <div class="glossary" id="glossary-list"></div>
         </section>
 
+        <section class="section hidden" id="view-help" data-view="help">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Study group</p>
+              <h2 class="section-title">Need a little help</h2>
+              <p class="section-copy">Ask a short question, tag a course or week if you want, and reply when you can help. Display names are 7 characters max.</p>
+            </div>
+          </div>
+          <div class="card help-board" id="help-board">
+            <p class="empty-state" id="help-board-prompt">Sign in with Google to ask a question or help out</p>
+            <div id="help-composer" hidden>
+              <label for="help-title">Question title</label>
+              <input class="search-field" id="help-title" maxlength="80" placeholder="What are you stuck on?">
+              <label for="help-text">Question</label>
+              <textarea class="comment-input" id="help-text" maxlength="2000" placeholder="Share a little more detail"></textarea>
+              <label for="help-topic">Course or week tag <span class="optional-label">(optional)</span></label>
+              <input class="search-field" id="help-topic" maxlength="40" placeholder="Week 1 or Course 2">
+              <button type="button" class="btn btn-primary" data-platform="post-question">Post question</button>
+            </div>
+            <div id="help-thread"></div>
+          </div>
+        </section>
+
+        <section class="section hidden" id="view-board" data-view="board">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Study group</p>
+              <h2 class="section-title">Group Progress Board</h2>
+              <p class="section-copy">See each member’s short handle, avatar, checked-off work, and who is at the same stage as you.</p>
+            </div>
+          </div>
+          <div class="card" id="progress-board">
+            <p class="empty-state" id="progress-board-prompt">Sign in with Google to see the group progress board and track alongside everyone</p>
+            <div class="chip-row" id="board-filters" hidden></div>
+            <div id="board-same-stage" hidden></div>
+            <div id="board-members"></div>
+          </div>
+        </section>
+
         <section class="section hidden" id="view-links" data-view="links">
           <div class="section-head">
             <div>
@@ -294,15 +349,11 @@
       </div>
       <p class="platform-status" id="platform-status" role="status"></p>
       <div class="auth-actions" id="auth-actions-toolbar"></div>
-      <p class="privacy-note" id="toolbar-signin-hint">Sign-in is coming soon. Course pages stay readable without an account.</p>
+      <p class="privacy-note" id="toolbar-signin-hint">Sign in with Google to view &amp; post check-ins and comments</p>
 
       <section class="toolbar-block" id="profile-editor" hidden>
-        <h3>Study avatar</h3>
-        <label for="profile-nickname">Display nickname</label>
-        <input class="search-field" id="profile-nickname" maxlength="24" autocomplete="nickname">
-        <div class="avatar-picker" id="avatar-picker"></div>
-        <div class="accent-picker" id="accent-picker"></div>
-        <button type="button" class="btn btn-primary" data-platform="save-profile">Save profile</button>
+        <h3>Study profile</h3>
+        <button type="button" class="btn btn-ghost" data-platform="open-profile">Edit display name &amp; avatar</button>
       </section>
 
       <section class="toolbar-block">
@@ -317,7 +368,7 @@
         <div id="toolbar-comments"></div>
         <div id="comment-composer" hidden>
           <label class="hidden" for="comment-input">Write a comment</label>
-          <textarea class="comment-input" id="comment-input" maxlength="500" placeholder="Share a note for this week"></textarea>
+          <textarea class="comment-input" id="comment-input" maxlength="1000" placeholder="Share a note for this week"></textarea>
           <button type="button" class="btn btn-primary" data-platform="post-comment">Post comment</button>
         </div>
       </section>
@@ -332,6 +383,24 @@
     <p>AI Study Group · study together</p>
     <a href="privacy.html">Privacy</a>
   </footer>
+
+  <div class="dialog-backdrop" id="profile-dialog" hidden>
+    <div class="dialog profile-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-dialog-title" aria-describedby="profile-dialog-copy">
+      <h2 id="profile-dialog-title">Pick a display name &amp; avatar</h2>
+      <p id="profile-dialog-copy">Choose a short handle of up to 7 characters and a study avatar. We never store your email or legal name.</p>
+      <label for="profile-nickname">Display name</label>
+      <input class="search-field" id="profile-nickname" maxlength="7" autocomplete="nickname" spellcheck="false">
+      <p class="nickname-counter" id="nickname-counter">0 / 7</p>
+      <p class="privacy-note">Use 1–7 characters. This is how other members will see you.</p>
+      <div class="avatar-picker" id="avatar-picker"></div>
+      <div class="accent-picker" id="accent-picker"></div>
+      <p class="invite-feedback" id="profile-feedback" role="status" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-platform="close-profile">Not now</button>
+        <button type="button" class="btn btn-primary" data-platform="save-profile">Save profile</button>
+      </div>
+    </div>
+  </div>
 
   <div class="dialog-backdrop" id="reset-dialog" hidden>
     <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-copy">

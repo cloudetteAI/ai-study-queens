@@ -1,0 +1,270 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // users/{userId}
+    //   nickname: string (1-7)
+    //   avatar: string (study avatar id)
+    //   accentColor: string
+    //   progress: map of course progress
+    //   updatedAt: timestamp
+    //   NEVER email, legal name, or other IdP profile fields
+    //
+    // courses/{courseId}/weeks/{weekId}/checkins/{docId}
+    //   uid, nickname, avatar, accentColor, note, createdAt
+    //
+    // courses/{courseId}/weeks/{weekId}/comments/{docId}
+    //   uid, nickname, avatar, accentColor, text, createdAt
+    //   optional updatedAt on edit
+    //
+    // courses/{courseId}/helpBoard/{questionId}
+    //   uid, nickname, avatar, accentColor, text, createdAt
+    //   optional title, topic, week, updatedAt
+    //
+    // courses/{courseId}/helpBoard/{questionId}/replies/{replyId}
+    //   uid, nickname, avatar, accentColor, text, createdAt
+    //   optional updatedAt
+    //
+    // courses/{courseId}/board/{userId}
+    //   uid, nickname (1-7), avatar, accentColor, pace,
+    //   completedIds, completedCount, totalCount,
+    //   currentStage, currentCourse, updatedAt
+    //
+    // ===============================================================
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function noPrivateIdentity() {
+      return !('email' in request.resource.data)
+        && !('emailAddress' in request.resource.data)
+        && !('legalName' in request.resource.data)
+        && !('legal_name' in request.resource.data)
+        && !('displayName' in request.resource.data)
+        && !('name' in request.resource.data)
+        && !('photoURL' in request.resource.data)
+        && !('picture' in request.resource.data);
+    }
+
+    function validNickname(value) {
+      return value is string && value.size() >= 1 && value.size() <= 7;
+    }
+
+    function validAvatar(value) {
+      return value is string && value.size() >= 2 && value.size() <= 24
+        && value.matches('^[a-z]+$');
+    }
+
+    function validAccent(value) {
+      return value is string && value in ['teal', 'blue', 'amber', 'rose', 'navy', 'violet'];
+    }
+
+    function validNote(value) {
+      return value is string && value.size() <= 1000;
+    }
+
+    function validText(value) {
+      return value is string && value.size() >= 1 && value.size() <= 1000;
+    }
+
+    function validHelpText(value) {
+      return value is string && value.size() >= 1 && value.size() <= 2000;
+    }
+
+    function validOptionalTag(field) {
+      return !(field in request.resource.data)
+        || (request.resource.data[field] is string && request.resource.data[field].size() <= 40);
+    }
+
+    function validOptionalTitle() {
+      return !('title' in request.resource.data)
+        || (request.resource.data.title is string
+          && request.resource.data.title.size() >= 1
+          && request.resource.data.title.size() <= 80);
+    }
+
+    function isValidUser() {
+      return noPrivateIdentity()
+        && request.resource.data.keys().hasOnly(['nickname', 'avatar', 'accentColor', 'progress', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['nickname', 'avatar', 'accentColor', 'progress', 'updatedAt'])
+        && validNickname(request.resource.data.nickname)
+        && validAvatar(request.resource.data.avatar)
+        && validAccent(request.resource.data.accentColor)
+        && request.resource.data.progress is map
+        && request.resource.data.progress.size() <= 12
+        && request.resource.data.updatedAt is timestamp;
+    }
+
+    function isValidCheckin() {
+      return noPrivateIdentity()
+        && request.resource.data.keys().hasOnly(['uid', 'nickname', 'avatar', 'accentColor', 'note', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'nickname', 'avatar', 'accentColor', 'note', 'createdAt'])
+        && request.resource.data.uid is string
+        && request.resource.data.uid.size() >= 1
+        && request.resource.data.uid.size() <= 128
+        && validNickname(request.resource.data.nickname)
+        && validAvatar(request.resource.data.avatar)
+        && validAccent(request.resource.data.accentColor)
+        && validNote(request.resource.data.note)
+        && request.resource.data.createdAt is timestamp;
+    }
+
+    function isValidComment() {
+      return noPrivateIdentity()
+        && request.resource.data.keys().hasOnly(['uid', 'nickname', 'avatar', 'accentColor', 'text', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['uid', 'nickname', 'avatar', 'accentColor', 'text', 'createdAt'])
+        && request.resource.data.uid is string
+        && request.resource.data.uid.size() >= 1
+        && request.resource.data.uid.size() <= 128
+        && validNickname(request.resource.data.nickname)
+        && validAvatar(request.resource.data.avatar)
+        && validAccent(request.resource.data.accentColor)
+        && validText(request.resource.data.text)
+        && request.resource.data.createdAt is timestamp
+        && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is timestamp);
+    }
+
+    function isValidHelpQuestion() {
+      return noPrivateIdentity()
+        && request.resource.data.keys().hasOnly(['uid', 'nickname', 'avatar', 'accentColor', 'title', 'topic', 'week', 'text', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['uid', 'nickname', 'avatar', 'accentColor', 'text', 'createdAt'])
+        && request.resource.data.uid is string
+        && request.resource.data.uid.size() >= 1
+        && request.resource.data.uid.size() <= 128
+        && validNickname(request.resource.data.nickname)
+        && validAvatar(request.resource.data.avatar)
+        && validAccent(request.resource.data.accentColor)
+        && validHelpText(request.resource.data.text)
+        && validOptionalTitle()
+        && validOptionalTag('topic')
+        && validOptionalTag('week')
+        && request.resource.data.createdAt is timestamp
+        && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is timestamp);
+    }
+
+    function isValidHelpReply() {
+      return noPrivateIdentity()
+        && request.resource.data.keys().hasOnly(['uid', 'nickname', 'avatar', 'accentColor', 'topic', 'week', 'text', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['uid', 'nickname', 'avatar', 'accentColor', 'text', 'createdAt'])
+        && request.resource.data.uid is string
+        && request.resource.data.uid.size() >= 1
+        && request.resource.data.uid.size() <= 128
+        && validNickname(request.resource.data.nickname)
+        && validAvatar(request.resource.data.avatar)
+        && validAccent(request.resource.data.accentColor)
+        && validHelpText(request.resource.data.text)
+        && validOptionalTag('topic')
+        && validOptionalTag('week')
+        && request.resource.data.createdAt is timestamp
+        && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is timestamp);
+    }
+
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId
+        && (request.method == 'get' || request.method == 'delete' || isValidUser());
+
+      match /{document=**} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    match /courses/{courseId}/weeks/{weekId}/checkins/{docId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && isValidCheckin();
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == resource.data.uid
+        && !('email' in request.resource.data)
+        && isValidCheckin()
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    match /courses/{courseId}/weeks/{weekId}/comments/{docId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && isValidComment()
+        && !('updatedAt' in request.resource.data);
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == resource.data.uid
+        && !('email' in request.resource.data)
+        && isValidComment()
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    match /courses/{courseId}/helpBoard/{questionId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && isValidHelpQuestion()
+        && !('updatedAt' in request.resource.data);
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == resource.data.uid
+        && !('email' in request.resource.data)
+        && isValidHelpQuestion()
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+
+      match /replies/{replyId} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && request.resource.data.uid == request.auth.uid
+          && isValidHelpReply()
+          && !('updatedAt' in request.resource.data);
+        allow update: if signedIn()
+          && resource.data.uid == request.auth.uid
+          && request.resource.data.uid == resource.data.uid
+          && !('email' in request.resource.data)
+          && isValidHelpReply()
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      }
+    }
+
+    match /courses/{courseId}/board/{userId} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() >= 1
+        && request.resource.data.nickname.size() <= 7
+        && !('email' in request.resource.data)
+        && noPrivateIdentity()
+        && request.resource.data.keys().hasOnly(['uid', 'nickname', 'avatar', 'accentColor', 'pace', 'completedIds', 'completedCount', 'totalCount', 'currentStage', 'currentCourse', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['uid', 'nickname', 'avatar', 'accentColor', 'pace', 'completedIds', 'completedCount', 'totalCount', 'currentStage', 'currentCourse', 'updatedAt'])
+        && validAvatar(request.resource.data.avatar)
+        && validAccent(request.resource.data.accentColor)
+        && request.resource.data.pace is string
+        && request.resource.data.pace.size() <= 16
+        && request.resource.data.completedIds is list
+        && request.resource.data.completedIds.size() <= 80
+        && request.resource.data.completedCount is int
+        && request.resource.data.completedCount >= 0
+        && request.resource.data.completedCount <= 80
+        && request.resource.data.totalCount is int
+        && request.resource.data.totalCount >= 0
+        && request.resource.data.totalCount <= 80
+        && request.resource.data.currentStage is string
+        && request.resource.data.currentStage.size() <= 40
+        && request.resource.data.currentCourse is string
+        && request.resource.data.currentCourse.size() <= 40
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

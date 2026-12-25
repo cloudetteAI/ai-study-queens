@@ -10,6 +10,8 @@
     { id: "courses", label: "Courses" },
     { id: "quiz", label: "Quiz" },
     { id: "cards", label: "Cards" },
+    { id: "help", label: "Help" },
+    { id: "board", label: "Board" },
     { id: "links", label: "Links" }
   ];
 
@@ -337,6 +339,9 @@
       if (section) section.classList.toggle("hidden", item.id !== view);
     });
     renderNav();
+    if (root.StudyPlatform && typeof root.StudyPlatform.onViewChange === "function") {
+      root.StudyPlatform.onViewChange(view);
+    }
     if (shouldScroll) {
       var active = document.getElementById("view-" + view);
       if (active) active.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1276,6 +1281,9 @@
     },
     startPretest: function () {
       if (started) startPretest();
+    },
+    showView: function (view) {
+      if (started) showView(view, true);
     },
     applyPace: function () {
       if (root.StudyPace && root.StudyPace.apply) root.StudyPace.apply();
