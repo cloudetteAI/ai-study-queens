@@ -1559,6 +1559,7 @@ body.is-landing .platform-top {
 
 .landing-card h2,
 .pace-card h2,
+.commit-card h2,
 .start-card h2,
 .course-showcase h2,
 .future-courses h2 {
@@ -1593,6 +1594,7 @@ body.is-landing .platform-top {
 }
 
 .pace-card,
+.commit-card,
 .start-card,
 .course-showcase,
 .future-courses,
@@ -1624,15 +1626,47 @@ body.is-landing .platform-top {
   margin-top: 8px;
 }
 
-.pace-card {
+.pace-card,
+.commit-card {
   margin-top: 16px;
 }
 
 .pace-choices,
-.plan-export .invite-actions {
+.plan-export .invite-actions,
+.commit-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.commit-card form {
+  display: grid;
+  gap: 10px;
+}
+
+.commit-card form[hidden],
+.commit-card [data-commit-prompt][hidden],
+.commit-card [data-commit-done][hidden],
+.commit-card [data-commit-note][hidden] {
+  display: none;
+}
+
+.commit-card label {
+  display: block;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.commit-card .privacy-note {
+  margin: 0;
+}
+
+.commit-card .btn-primary[type="submit"] {
+  justify-self: start;
+}
+
+.commit-card [data-commit-done] .section-copy {
+  margin-bottom: 12px;
 }
 
 .pace-choice.is-selected,
@@ -2437,6 +2471,7 @@ body.is-hub .landing-view {
 .courses-table-panel,
 .course-overview-panel,
 .pace-card,
+.commit-card,
 #main {
   scroll-margin-top: calc(var(--sticky-header-h) + 12px);
 }

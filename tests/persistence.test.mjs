@@ -136,7 +136,12 @@ function createFirebaseMock(store) {
     async getDocs() {
       return { docs: [], forEach() {} };
     },
-    async addDoc() {},
+    async addDoc(collectionRef, data) {
+      const path = (collectionRef && collectionRef.path ? collectionRef.path : "unknown") + "/new";
+      store.set(path, data);
+      writes.push({ path, data });
+      return { id: "new", path };
+    },
     async updateDoc() {},
     async deleteDoc() {},
     serverTimestamp() {
