@@ -18,7 +18,7 @@
   var ACCENTS = ["teal", "blue", "amber", "rose", "navy", "violet"];
   var LOCAL_PROFILE_KEY = "studyGroup.localProfile.v1";
   var SIGNED_OUT_FEED_PROMPT = "Sign in with Google to view & post check-ins and comments";
-  var SIGNED_OUT_HELP_PROMPT = "Sign in with Google to ask a question or help out";
+  var SIGNED_OUT_HELP_PROMPT = "Sign in with Google to use the Chat Room";
   var SIGNED_OUT_BOARD_PROMPT = "Sign in with Google to see the group progress board and track alongside everyone";
   var MODERATOR_EMAIL_HASH = "e9b81c2740219325f6baa6275d6e006da74e3e92408c03c812df5b15fb9d3303";
   var COURSE_TAGS = [
@@ -1187,7 +1187,7 @@
       state.helpBoard = questions;
     } catch (err) {
       state.helpBoard = [];
-      setStatus("The help board could not be loaded.");
+      setStatus("The Chat Room could not be loaded.");
     }
     renderHelpBoard();
   }
@@ -1542,12 +1542,12 @@
     }
     if (signinNote) {
       signinNote.textContent = live
-        ? "Browse the current course, the Study Group Practice Pre-Test, syllabus, flashcards, and quizzes without an account. Sign in to save progress, pick a 1–7 character display name and avatar, check in, comment, and use Need a little help."
+        ? "Browse the current course, the Study Group Practice Pre-Test, syllabus, flashcards, and quizzes without an account. Sign in to save progress, pick a 1–7 character display name and avatar, check in, comment, and use the Chat Room to ask for help."
         : "Explore the current course, the Study Group Practice Pre-Test, syllabus, flashcards, and quizzes without an account.";
     }
     if (hubNote) {
       hubNote.textContent = live
-        ? "Browse freely. Sign in with Google to save progress, pick a 1–7 character display name and avatar, check in, comment, ask for help, and see the group progress board. We store only an opaque account id, display name, avatar, progress, check-ins, comments, help posts, and a progress summary."
+        ? "Browse freely. Sign in with Google to save progress, pick a 1–7 character display name and avatar, check in, comment, use the Chat Room to ask for help, and see the group progress board. We store only an opaque account id, display name, avatar, progress, check-ins, comments, Chat Room posts, and a progress summary."
         : "Browse freely. Course pages stay open without an account. Progress stays on this device until you sign in.";
     }
     if (toolbarHint) {
@@ -1585,6 +1585,9 @@
     var panel = document.getElementById("study-toolbar");
     var backdrop = document.getElementById("toolbar-backdrop");
     if (!panel) return;
+    if (root.DrawerSwipe && typeof root.DrawerSwipe.clearDragStyles === "function") {
+      root.DrawerSwipe.clearDragStyles(panel);
+    }
     panel.classList.toggle("is-open", state.toolbarOpen);
     panel.setAttribute("aria-hidden", state.toolbarOpen || window.matchMedia("(min-width: 1100px)").matches ? "false" : "true");
     if (backdrop) backdrop.hidden = !state.toolbarOpen || window.matchMedia("(min-width: 1100px)").matches;
@@ -1820,6 +1823,9 @@
     if (!panel) return;
     var pinned = progressPinned();
     var open = pinned || state.progressOpen;
+    if (root.DrawerSwipe && typeof root.DrawerSwipe.clearDragStyles === "function") {
+      root.DrawerSwipe.clearDragStyles(panel);
+    }
     panel.classList.toggle("is-open", open);
     panel.setAttribute("aria-hidden", open && state.view === "hub" ? "false" : "true");
     if (backdrop) backdrop.hidden = pinned || !state.progressOpen || state.view !== "hub";
@@ -2307,6 +2313,8 @@
     onProgressChange: function () {
       renderProgressSidebar();
     },
+    closeProgress: function () { setProgressOpen(false); },
+    closeToolbar: function () { setToolbarOpen(false); },
     focusCourseDiscussion: focusCourseDiscussion
   };
 })(window);

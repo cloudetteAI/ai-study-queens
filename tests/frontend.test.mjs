@@ -72,6 +72,7 @@ describe("AI Study Group Firebase frontend", () => {
       "js/catalog.js",
       "js/course-genai-leader.js",
       "js/cyborg-avatar.js",
+      "js/drawer-swipe.js",
       "js/main.js",
       "README.md"
     ].map(read).join("\n");
@@ -132,8 +133,17 @@ describe("AI Study Group Firebase frontend", () => {
     const html = read("index.html");
     const platform = read("js/platform.js");
     assert.match(html, /id="profile-nickname" maxlength="7"/);
-    assert.match(html, /Sign in with Google to ask a question or help out/);
+    assert.match(html, /Sign in with Google to use the Chat Room/);
     assert.match(html, /Sign in with Google to see the group progress board and track alongside everyone/);
+    assert.match(html, /id="hub-nav"/);
+    assert.match(html, /Chat Room/);
+    assert.doesNotMatch(html, /id="bottom-nav"/);
+    assert.doesNotMatch(html, /id="desktop-nav"/);
+    assert.match(read("app.js"), /label: "Chat Room"/);
+    assert.doesNotMatch(read("app.js"), /label: "Help"/);
+    assert.match(read("styles.css"), /position: sticky/);
+    assert.match(read("styles.css"), /\.hub-nav/);
+    assert.match(read("styles.css"), /scroll-margin-top: calc\(var\(--sticky-header-h\)/);
     assert.match(platform, /signInWithPopup/);
     assert.match(platform, /signInWithRedirect/);
     assert.match(platform, /helpBoard/);
@@ -181,6 +191,8 @@ describe("AI Study Group Firebase frontend", () => {
     assert.match(html, /<video[\s\S]*playsinline/);
     assert.match(html, /preload="metadata"/);
     assert.match(html, /id="learning-hero-card"/);
+    assert.match(html, /class="intro-video-card"/);
+    assert.doesNotMatch(html, /learning-hero-card intro-video-card/);
     assert.match(html, /Current course:<\/strong> Google Cloud Generative AI Leader \(5 official Google Skills courses\)/);
     assert.match(html, /Self-paced 2-week or 4-week track with progress sync, course discussions &amp; Q&amp;A board/);
     assert.match(html, /Women &amp; Wine Zoom #1 \(early January\) &amp; Zoom #2 \(late January\)/);
@@ -194,9 +206,13 @@ describe("AI Study Group Firebase frontend", () => {
     assert.match(html, /id="cyborg-preview-canvas"/);
     assert.match(html, /Honey Cyborg|Cyborg Avatar Studio/);
     assert.match(css, /object-fit: cover/);
-    assert.match(css, /\.learning-hero-card/);
+    assert.match(css, /object-fit: contain/);
+    assert.doesNotMatch(css, /\.learning-hero-card/);
     assert.match(css, /\.intro-video-card/);
-    assert.match(css, /max-width: 460px/);
+    assert.match(css, /max-width: 440px/);
+    assert.match(css, /#intro-video-title/);
+    assert.match(css, /color: #1e2a3a/);
+    assert.match(css, /aspect-ratio: 16 \/ 9/);
     assert.match(css, /\.study-avatar-photo/);
     assert.match(platform, /use-cyborg-avatar/);
     assert.match(platform, /isStoredPhotoAvatar/);
@@ -213,10 +229,61 @@ describe("AI Study Group Firebase frontend", () => {
       "js/catalog.js",
       "js/course-genai-leader.js",
       "js/cyborg-avatar.js",
+      "js/drawer-swipe.js",
       "js/main.js"
     ].forEach((file) => {
       const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
       assert.equal(result.status, 0, result.stderr || file);
     });
+  });
+
+  it("busts stale mobile caches for HTML, CSS, and JS", () => {
+    const html = read("index.html");
+    const privacy = read("privacy.html");
+    const hosting = JSON.parse(read("firebase.json"));
+    [
+      "styles.css?v=20261225d",
+      "js/redirect.js?v=20261225d",
+      "js/firebase-init.js?v=20261225d",
+      "js/cyborg-avatar.js?v=20261225d",
+      "js/drawer-swipe.js?v=20261225d",
+      "app.js?v=20261225d"
+    ].forEach((asset) => {
+      assert.match(html, new RegExp(asset.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    });
+    assert.match(privacy, /styles\.css\?v=20261225d/);
+    assert.match(privacy, /js\/redirect\.js\?v=20261225d/);
+    const cacheHeaders = hosting.hosting.headers.filter((entry) =>
+      (entry.headers || []).some((header) => header.key === "Cache-Control")
+    );
+    const sources = cacheHeaders.map((entry) => entry.source);
+    ["/", "**/*.html", "**/*.css", "**/*.js"].forEach((source) => {
+      assert.ok(sources.includes(source), source);
+    });
+    cacheHeaders.forEach((entry) => {
+      const cache = entry.headers.find((header) => header.key === "Cache-Control");
+      assert.match(cache.value, /no-cache/);
+      assert.match(cache.value, /must-revalidate/);
+    });
+  });
+
+  it("lets the mobile personal progress drawer swipe closed", () => {
+    const html = read("index.html");
+    const css = read("styles.css");
+    const app = read("app.js");
+    const swipe = read("js/drawer-swipe.js");
+    assert.match(html, /js\/drawer-swipe\.js/);
+    assert.match(html, /Swipe left to close/);
+    assert.match(html, /drawer-handle-left/);
+    assert.match(css, /\.drawer-handle-left/);
+    assert.match(css, /touch-action: pan-y/);
+    assert.match(app, /DrawerSwipe\.bindHubDrawers/);
+    assert.match(swipe, /touchstart/);
+    assert.match(swipe, /touchmove/);
+    assert.match(swipe, /touchend/);
+    assert.match(swipe, /touchcancel/);
+    assert.match(swipe, /CLOSE_RATIO: CLOSE_RATIO/);
+    assert.match(read("js/platform.js"), /closeProgress/);
+    assert.match(read("firestore.rules"), /helpBoard/);
   });
 });
