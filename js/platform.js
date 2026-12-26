@@ -18,6 +18,7 @@
   var ACCENTS = ["teal", "blue", "amber", "rose", "navy", "violet"];
   var LOCAL_PROFILE_KEY = "studyGroup.localProfile.v1";
   var PACE_KEY = "studyGroup.pace.v1";
+  var COMMIT_KEY = "studyGroup.commit.v1";
   var LOCAL_PROGRESS_PREFIX = "studyGroup.localProgress.";
   var SIGNED_OUT_FEED_PROMPT = "Sign in with Google to check in and comment";
   var SIGNED_OUT_HELP_PROMPT = "Sign in with Google to use the Chat Room";
@@ -449,6 +450,7 @@
     var keysToRemove = {};
     keysToRemove[LOCAL_PROFILE_KEY] = true;
     keysToRemove[PACE_KEY] = true;
+    keysToRemove[COMMIT_KEY] = true;
     keysToRemove["studyGroup.genaiLeader.v1"] = true;
     ((root.StudyCatalog && root.StudyCatalog.courses) || []).forEach(function (course) {
       if (!course || !course.id) return;
@@ -468,6 +470,11 @@
       root.StudyPace.reset();
     } else {
       try { localStorage.removeItem(PACE_KEY); } catch (err) {}
+    }
+    if (root.StudyPace && typeof root.StudyPace.resetCommit === "function") {
+      root.StudyPace.resetCommit();
+    } else {
+      try { localStorage.removeItem(COMMIT_KEY); } catch (err) {}
     }
     if (root.CourseApp && typeof root.CourseApp.resetLocal === "function") {
       root.CourseApp.resetLocal();
@@ -616,6 +623,9 @@
     renderProgressSidebar();
     renderHelpBoard();
     renderGroupBoard();
+    if (root.StudyPace && typeof root.StudyPace.syncCommit === "function") {
+      root.StudyPace.syncCommit();
+    }
     await loadFeed();
   }
 
@@ -1092,6 +1102,48 @@
         updatedAt: fb.firestoreMod.serverTimestamp()
       }
     );
+  }
+
+  function looksLikeEmail(value) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  }
+
+  function sessionEmail() {
+    return state.session && state.session.email ? String(state.session.email).trim() : "";
+  }
+
+  function sessionNickname() {
+    if (!state.session || !state.profileComplete || !nicknameIsValid(state.profile.nickname)) return "";
+    return sanitizeNickname(state.profile.nickname);
+  }
+
+  async function saveCommitment(details) {
+    var fb = firebase();
+    if (!fb || !state.firebaseReady) {
+      throw new Error("unavailable");
+    }
+    var email = String((details && details.email) || "").trim().toLowerCase();
+    var pace = sanitizePace(details && details.pace) || currentPaceId();
+    if (!email || email.length < 5 || email.length > 160 || !looksLikeEmail(email)) {
+      throw new Error("invalid email");
+    }
+    var payload = {
+      email: email,
+      pace: pace,
+      courseId: "genai-leader",
+      active: true,
+      welcomeEmailSent: false,
+      createdAt: fb.firestoreMod.serverTimestamp(),
+      updatedAt: fb.firestoreMod.serverTimestamp()
+    };
+    if (state.session && state.session.uid) payload.uid = state.session.uid;
+    var nickname = sessionNickname();
+    if (nickname) payload.nickname = nickname;
+    await fb.firestoreMod.addDoc(
+      fb.firestoreMod.collection(fb.db, "commitments"),
+      payload
+    );
+    return payload;
   }
 
   function openProfileDialog(force) {
@@ -1615,7 +1667,7 @@
     var toolbarHint = document.getElementById("toolbar-signin-hint");
     if (signinCopy) {
       signinCopy.textContent = live
-        ? "Sign in with Google to save progress across devices. We never store your email or legal name."
+        ? "Sign in with Google to save progress across devices. Your Google email stays private unless you choose study-plan emails."
         : "Browse the study hub, take the Study Group Practice Pre-Test, and invite a friend without an account.";
     }
     setPrivacyCopy(
@@ -2309,6 +2361,9 @@
             renderChrome();
             renderToolbar();
             renderProgressSidebar();
+            if (root.StudyPace && typeof root.StudyPace.syncCommit === "function") {
+              root.StudyPace.syncCommit();
+            }
             loadFeed();
             loadHelpBoard();
             loadGroupBoard();
@@ -2365,6 +2420,9 @@
       var course = root.StudyCatalog.get(state.courseId);
       root.CourseApp.start(course, loadLocalProgress(state.courseId));
     }
+    if (root.StudyPace && typeof root.StudyPace.syncCommit === "function") {
+      root.StudyPace.syncCommit();
+    }
   }
 
   root.StudyPlatform = {
@@ -2379,6 +2437,8 @@
     getCourseId: function () { return state.courseId; },
     isPreview: function () { return !state.firebaseReady; },
     isSignedIn: function () { return Boolean(state.session); },
+    sessionEmail: sessionEmail,
+    saveCommitment: saveCommitment,
     onViewChange: function (view) {
       if (view === "help") loadHelpBoard();
       if (view === "board") loadGroupBoard();

@@ -42,6 +42,13 @@ service cloud.firestore {
     //   completedIds, completedCount, totalCount,
     //   currentStage, currentCourse, updatedAt
     //
+    // commitments/{commitmentId}
+    //   email, pace, courseId, active, welcomeEmailSent,
+    //   createdAt, updatedAt
+    //   optional uid, nickname
+    //   Private study-plan email list. Visitors may create.
+    //   Only the moderator may read, update, or delete.
+    //
     // ===============================================================
 
     function signedIn() {
@@ -104,6 +111,29 @@ service cloud.firestore {
     function validOptionalPace() {
       return !('pace' in request.resource.data)
         || validPace(request.resource.data.pace);
+    }
+
+    function validCommitmentEmail(value) {
+      return value is string
+        && value.size() >= 5
+        && value.size() <= 160
+        && value.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function validCommitmentCreate() {
+      return request.resource.data.keys().hasOnly(['email', 'pace', 'courseId', 'active', 'welcomeEmailSent', 'createdAt', 'updatedAt', 'uid', 'nickname'])
+        && request.resource.data.keys().hasAll(['email', 'pace', 'courseId', 'active', 'welcomeEmailSent', 'createdAt', 'updatedAt'])
+        && validCommitmentEmail(request.resource.data.email)
+        && validPace(request.resource.data.pace)
+        && request.resource.data.courseId == 'genai-leader'
+        && request.resource.data.active == true
+        && request.resource.data.welcomeEmailSent == false
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && (!('uid' in request.resource.data)
+          || (signedIn() && request.resource.data.uid == request.auth.uid))
+        && (!('nickname' in request.resource.data)
+          || validNickname(request.resource.data.nickname));
     }
 
     function validNote(value) {
@@ -362,6 +392,11 @@ service cloud.firestore {
         && request.resource.data.currentCourse.size() <= 40
         && request.resource.data.updatedAt is timestamp;
       allow delete: if (request.auth != null && request.auth.uid == userId) || isModerator();
+    }
+
+    match /commitments/{commitmentId} {
+      allow create: if validCommitmentCreate();
+      allow read, update, delete: if isModerator();
     }
 
     match /{document=**} {

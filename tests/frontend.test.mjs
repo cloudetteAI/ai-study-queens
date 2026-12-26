@@ -267,17 +267,17 @@ describe("AI Study Group Firebase frontend", () => {
     const privacy = read("privacy.html");
     const hosting = JSON.parse(read("firebase.json"));
     [
-      "styles.css?v=20261226a",
-      "js/redirect.js?v=20261226a",
-      "js/firebase-init.js?v=20261226a",
-      "js/cyborg-avatar.js?v=20261226a",
-      "js/drawer-swipe.js?v=20261226a",
-      "app.js?v=20261226a"
+      "styles.css?v=20261226b",
+      "js/redirect.js?v=20261226b",
+      "js/firebase-init.js?v=20261226b",
+      "js/cyborg-avatar.js?v=20261226b",
+      "js/drawer-swipe.js?v=20261226b",
+      "app.js?v=20261226b"
     ].forEach((asset) => {
       assert.match(html, new RegExp(asset.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
     });
-    assert.match(privacy, /styles\.css\?v=20261226a/);
-    assert.match(privacy, /js\/redirect\.js\?v=20261226a/);
+    assert.match(privacy, /styles\.css\?v=20261226b/);
+    assert.match(privacy, /js\/redirect\.js\?v=20261226b/);
     const cacheHeaders = hosting.hosting.headers.filter((entry) =>
       (entry.headers || []).some((header) => header.key === "Cache-Control")
     );

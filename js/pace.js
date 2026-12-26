@@ -2,7 +2,18 @@
   "use strict";
 
   var PACE_KEY = "studyGroup.pace.v1";
+  var COMMIT_KEY = "studyGroup.commit.v1";
   var PRETEST_NOTE = "Written for our study group based on Google's official exam domains and scored locally in your browser—not an official Google exam.";
+  var COACH_QUOTES = [
+    "Champions keep showing up, one practice at a time.",
+    "Small daily reps beat a perfect plan you never start.",
+    "Stay with the next drill. That's how the game is won.",
+    "You don't have to be perfect. You have to keep moving.",
+    "The team that reviews together finishes stronger.",
+    "Protect the basics, then take the next shot.",
+    "Hard weeks build the habits that carry you through exam day.",
+    "Trust the work you already put in, then do today's work."
+  ];
   var ZOOM_OPTIONS = [
     "Women & Wine Zoom #1: early January, in two weeks (2-week pace)",
     "Women & Wine Zoom #2: end of January (4-week pace)"
@@ -106,6 +117,32 @@
     return planLines(pace || currentPace()).join("\n");
   }
 
+  function randomCoachQuote() {
+    return COACH_QUOTES[Math.floor(Math.random() * COACH_QUOTES.length)];
+  }
+
+  function emailPlanBody(pace, quote) {
+    return [
+      quote || randomCoachQuote(),
+      "",
+      planText(pace),
+      "",
+      "Want to stop weekly reminders? Reply to this email and we'll take you off the list."
+    ].join("\n");
+  }
+
+  function reminderEmailBody(pace, quote) {
+    return [
+      "Your weekly AI Study Group reminder.",
+      "",
+      quote || randomCoachQuote(),
+      "",
+      planText(pace),
+      "",
+      "Want to stop these emails? Reply and we'll take you off the list."
+    ].join("\n");
+  }
+
   function icsEscape(value) {
     return String(value || "")
       .replace(/\\/g, "\\\\")
@@ -181,9 +218,145 @@
     });
   }
 
-  function emailValue(rootNode) {
-    var input = rootNode ? rootNode.querySelector(".pace-email") : document.querySelector(".pace-email");
-    return input ? input.value.trim() : "";
+  function normalizeEmail(value) {
+    return String(value || "").trim().toLowerCase();
+  }
+
+  function readCommitState() {
+    try {
+      var raw = localStorage.getItem(COMMIT_KEY);
+      var parsed = raw ? JSON.parse(raw) : null;
+      if (!parsed || typeof parsed !== "object") return { status: "prompt" };
+      if (parsed.status === "form" || parsed.status === "done" || parsed.status === "dismissed") return parsed;
+    } catch (err) {}
+    return { status: "prompt" };
+  }
+
+  function writeCommitState(next) {
+    try { localStorage.setItem(COMMIT_KEY, JSON.stringify(next || { status: "prompt" })); } catch (err) {}
+  }
+
+  function setCommitFeedback(message) {
+    document.querySelectorAll("[data-commit-feedback]").forEach(function (node) {
+      node.textContent = message || "";
+    });
+  }
+
+  function commitEmailValue(rootNode) {
+    var input = rootNode ? rootNode.querySelector(".commit-email") : document.querySelector(".commit-email");
+    return input ? normalizeEmail(input.value) : "";
+  }
+
+  function mailtoHref(email, pace, quote) {
+    return "mailto:" + (email ? encodeURIComponent(email) : "") +
+      "?subject=" + encodeURIComponent("My AI Study Group plan · " + pace.label) +
+      "&body=" + encodeURIComponent(emailPlanBody(pace, quote));
+  }
+
+  function prefillCommitEmail() {
+    var platform = root.StudyPlatform;
+    var sessionEmail = platform && typeof platform.sessionEmail === "function" ? platform.sessionEmail() : "";
+    if (!sessionEmail) return;
+    document.querySelectorAll(".commit-email").forEach(function (input) {
+      if (!input.value) input.value = sessionEmail;
+    });
+  }
+
+  function renderCommitCards() {
+    var state = readCommitState();
+    var pace = currentPace();
+    if (!pace) return;
+    var status = state.status || "prompt";
+    document.querySelectorAll("[data-commit-root]").forEach(function (card) {
+      var prompt = card.querySelector("[data-commit-prompt]");
+      var form = card.querySelector("[data-commit-form]");
+      var done = card.querySelector("[data-commit-done]");
+      var note = card.querySelector("[data-commit-note]");
+      if (prompt) prompt.hidden = status !== "prompt";
+      if (form) form.hidden = status !== "form";
+      if (done) done.hidden = status !== "done";
+      if (note) note.hidden = status !== "dismissed";
+      card.querySelectorAll("[data-commit-pace-label]").forEach(function (node) {
+        node.textContent = pace.label;
+      });
+      if (status === "done") {
+        var copy = card.querySelector("[data-commit-done-copy]");
+        if (copy) {
+          copy.textContent = "You're on the " + pace.label + ". Your study plan and weekly reminders are queued for " + (state.email || "your email") + ".";
+        }
+        var mail = card.querySelector("[data-commit-mailto]");
+        if (mail) mail.setAttribute("href", mailtoHref(state.email || "", pace, state.quote));
+      }
+    });
+    if (status === "form") {
+      if (state.email) {
+        document.querySelectorAll(".commit-email").forEach(function (input) {
+          if (!input.value) input.value = state.email;
+        });
+      }
+      prefillCommitEmail();
+    }
+  }
+
+  function showCommitForm() {
+    writeCommitState({ status: "form" });
+    renderCommitCards();
+    var first = document.querySelector("[data-commit-form]:not([hidden]) .commit-email");
+    if (first) first.focus();
+  }
+
+  function dismissCommit() {
+    writeCommitState({ status: "dismissed" });
+    renderCommitCards();
+  }
+
+  async function waitForFirebase() {
+    if (root.StudyFirebaseReady) {
+      try { await root.StudyFirebaseReady; } catch (err) {}
+    }
+    return root.StudyFirebase || null;
+  }
+
+  async function submitCommit(rootNode) {
+    var email = commitEmailValue(rootNode);
+    if (!email || !looksLikeEmail(email) || email.length < 5 || email.length > 160) {
+      setCommitFeedback("Enter a valid email so we can send your study plan.");
+      return;
+    }
+    var pace = currentPace();
+    var quote = randomCoachQuote();
+    setCommitFeedback("Saving your commitment…");
+    try {
+      await waitForFirebase();
+      if (!root.StudyPlatform || typeof root.StudyPlatform.saveCommitment !== "function") {
+        throw new Error("unavailable");
+      }
+      await root.StudyPlatform.saveCommitment({ email: email, pace: pace.id });
+      writeCommitState({ status: "done", email: email, pace: pace.id, quote: quote });
+      renderCommitCards();
+      setCommitFeedback("");
+    } catch (err) {
+      setCommitFeedback("Could not save your commitment. Try again in a moment.");
+    }
+  }
+
+  function syncCommitEmail(source) {
+    var value = source ? source.value : "";
+    setCommitFeedback("");
+    document.querySelectorAll(".commit-email").forEach(function (input) {
+      if (input !== source) input.value = value;
+    });
+    var state = readCommitState();
+    if (state.status === "form") {
+      state.email = normalizeEmail(value);
+      writeCommitState(state);
+    }
+  }
+
+  function resetCommit() {
+    try { localStorage.removeItem(COMMIT_KEY); } catch (err) {}
+    renderCommitCards();
+    setCommitFeedback("");
   }
 
   async function copyText(text) {
@@ -253,6 +426,7 @@
       button.classList.toggle("is-selected", selected);
     });
     renderPlanCards();
+    renderCommitCards();
   }
 
   function refreshPaceUi() {
@@ -285,20 +459,6 @@
     setFeedback("");
   }
 
-  function emailPlan(rootNode) {
-    var email = emailValue(rootNode);
-    if (email && !looksLikeEmail(email)) {
-      setFeedback("Enter a valid email, or leave it blank to fill in your mail app.");
-      return;
-    }
-    var pace = currentPace();
-    var href = "mailto:" + (email ? encodeURIComponent(email) : "") +
-      "?subject=" + encodeURIComponent("My AI Study Group plan · " + pace.label) +
-      "&body=" + encodeURIComponent(planText(pace));
-    window.location.href = href;
-    setFeedback("Opening your mail app with your selected study plan.");
-  }
-
   async function copyPlan() {
     try {
       await copyText(planText());
@@ -326,20 +486,40 @@
       selectPace(paceButton.getAttribute("data-pace-choice"));
       return;
     }
+    var commitButton = event.target.closest("[data-commit-action]");
+    if (commitButton) {
+      var commitAction = commitButton.getAttribute("data-commit-action");
+      if (commitAction === "yes") showCommitForm();
+      if (commitAction === "not-yet") dismissCommit();
+      return;
+    }
     var actionNode = event.target.closest("[data-pace-action]");
     if (!actionNode) return;
     var action = actionNode.getAttribute("data-pace-action");
-    var rootNode = actionNode.closest("[data-pace-root]");
-    if (action === "email-plan") emailPlan(rootNode);
     if (action === "copy-plan") copyPlan();
     if (action === "download-txt") downloadTxt();
     if (action === "download-ics") downloadIcs();
+  }
+
+  function onSubmit(event) {
+    var form = event.target.closest("[data-commit-form]");
+    if (!form) return;
+    event.preventDefault();
+    submitCommit(form.closest("[data-commit-root]") || form);
+  }
+
+  function onInput(event) {
+    var input = event.target.closest(".commit-email");
+    if (!input) return;
+    syncCommitEmail(input);
   }
 
   function boot() {
     applyPace(readPace());
     syncCopy();
     document.addEventListener("click", onClick);
+    document.addEventListener("submit", onSubmit);
+    document.addEventListener("input", onInput);
   }
 
   applyPace(readPace());
@@ -350,8 +530,13 @@
     apply: function () { return applyPace(readPace()); },
     restore: restorePace,
     reset: resetPace,
+    resetCommit: resetCommit,
+    syncCommit: renderCommitCards,
     read: readPace,
     planText: planText,
+    emailPlanBody: emailPlanBody,
+    reminderEmailBody: reminderEmailBody,
+    coachQuotes: COACH_QUOTES.slice(),
     pretestNote: PRETEST_NOTE
   };
 
