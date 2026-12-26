@@ -489,7 +489,7 @@
     ],
 
     coursesNote:
-      "Total: 7h 45m. Google Skills (formerly Cloud Skills Boost): lessons are free with a Google account; some labs may require credits. Checking a course here also updates the weekly syllabus.",
+      "Total: 7h 45m. Lessons are free with a Google account; some labs may require credits.",
 
     quiz: [
       {
@@ -1065,8 +1065,8 @@
       label: "2-Week Pace",
       hoursLabel: "~4 hrs/week",
       subtitle: "2-week study group guide",
-      heroLead: "We are currently studying for Google Cloud Generative AI Leader together. Choose a 2-week or 4-week pace, start with the Study Group Practice Pre-Test, and join the Women & Wine Zoom that matches your plan.",
-      planCopy: "This 2-week pace covers the Google Skills path quickly, then meets for Women & Wine Zoom #1 in early January. If you want a slower rhythm, switch to the 4-week pace — both Zoom options stay listed so nobody feels behind.",
+      heroLead: "Study Google Cloud Generative AI Leader together. Pick a 2-week or 4-week pace, start with the Study Group Practice Pre-Test, and join the Women & Wine Zoom that matches your plan.",
+      planCopy: "This 2-week pace covers the Google Skills path quickly, then meets for Women & Wine Zoom #1 in early January. Switch to the 4-week pace if you want a slower rhythm.",
       weeks: COURSE_DATA.weeks,
       studyHours: COURSE_DATA.overview.studyHours,
       prepCall: {
@@ -1091,8 +1091,8 @@
       label: "4-Week Pace",
       hoursLabel: "~2 hrs/week",
       subtitle: "4-week study group guide",
-      heroLead: "We are currently studying for Google Cloud Generative AI Leader together. Choose a 2-week or 4-week pace, start with the Study Group Practice Pre-Test, and join the Women & Wine Zoom that matches your plan.",
-      planCopy: "This 4-week pace spreads the Google Skills path to about 2 hours a week, then meets for Women & Wine Zoom #2 at the end of January. If you want a faster rhythm, switch to the 2-week pace — both Zoom options stay listed so nobody feels behind.",
+      heroLead: "Study Google Cloud Generative AI Leader together. Pick a 2-week or 4-week pace, start with the Study Group Practice Pre-Test, and join the Women & Wine Zoom that matches your plan.",
+      planCopy: "This 4-week pace spreads the Google Skills path to about 2 hours a week, then meets for Women & Wine Zoom #2 at the end of January. Switch to the 2-week pace if you want a faster rhythm.",
       weeks: FOUR_WEEK_WEEKS,
       studyHours: {
         totalLabel: "about 8–10h",

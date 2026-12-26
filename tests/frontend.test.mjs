@@ -110,7 +110,8 @@ describe("AI Study Group Firebase frontend", () => {
     assert.match(platform, /toggle-like/);
     assert.match(platform, /likes/);
     assert.match(platform, /courseTag/);
-    assert.match(platform, /Guest · local progress/);
+    assert.match(platform, /text: "Guest"/);
+    assert.match(platform, /Progress stays on this device until you sign in/);
     assert.match(app, /renderCoursesTable/);
     assert.match(app, /jump-discuss/);
     assert.match(app, /getProgressView/);
@@ -134,7 +135,7 @@ describe("AI Study Group Firebase frontend", () => {
     const platform = read("js/platform.js");
     assert.match(html, /id="profile-nickname" maxlength="7"/);
     assert.match(html, /Sign in with Google to use the Chat Room/);
-    assert.match(html, /Sign in with Google to see the group progress board and track alongside everyone/);
+    assert.match(html, /Sign in with Google to see the group progress board/);
     assert.match(html, /id="hub-nav"/);
     assert.match(html, /Chat Room/);
     assert.doesNotMatch(html, /id="bottom-nav"/);
@@ -174,7 +175,7 @@ describe("AI Study Group Firebase frontend", () => {
     assert.doesNotMatch(csp.value, /unsafe-inline|unsafe-eval|\*/);
   });
 
-  it("features the compact honey cyborg intro video and cyborg avatar studio", () => {
+  it("features the honey cyborg intro video and cyborg photo avatar studio", () => {
     const html = read("index.html");
     const css = read("styles.css");
     const platform = read("js/platform.js");
@@ -192,10 +193,9 @@ describe("AI Study Group Firebase frontend", () => {
     assert.match(html, /preload="metadata"/);
     assert.match(html, /id="learning-hero-card"/);
     assert.match(html, /class="intro-video-card"/);
+    assert.match(html, /id="intro-video-title">Welcome</);
     assert.doesNotMatch(html, /learning-hero-card intro-video-card/);
-    assert.match(html, /Current course:<\/strong> Google Cloud Generative AI Leader \(5 official Google Skills courses\)/);
-    assert.match(html, /Self-paced 2-week or 4-week track with progress sync, course discussions &amp; Q&amp;A board/);
-    assert.match(html, /Women &amp; Wine Zoom #1 \(early January\) &amp; Zoom #2 \(late January\)/);
+    assert.doesNotMatch(html, /21-second|15-second|21s|compact intro|welcome video card|Q&amp;A board/);
     const hubStart = html.indexOf('id="hub-shell"');
     const videoIndex = html.indexOf("<video");
     const heroIndex = html.indexOf('<header class="hero">');
@@ -204,7 +204,7 @@ describe("AI Study Group Firebase frontend", () => {
     assert.match(html, /id="cyborg-photo-input"/);
     assert.match(html, /accept="image\/\*"/);
     assert.match(html, /id="cyborg-preview-canvas"/);
-    assert.match(html, /Honey Cyborg|Cyborg Avatar Studio/);
+    assert.match(html, /Cyborg Photo Avatar Studio/);
     assert.match(css, /object-fit: cover/);
     assert.match(css, /object-fit: contain/);
     assert.doesNotMatch(css, /\.learning-hero-card/);
@@ -217,6 +217,27 @@ describe("AI Study Group Firebase frontend", () => {
     assert.match(platform, /use-cyborg-avatar/);
     assert.match(platform, /isStoredPhotoAvatar/);
     assert.match(platform, /study-avatar-photo/);
+  });
+
+  it("keeps user-facing copy plain, brief, and consistent", () => {
+    const html = read("index.html");
+    const privacy = read("privacy.html");
+    const platform = read("js/platform.js");
+    const app = read("app.js");
+    const visible = [html, privacy, platform, app, read("js/pace.js"), read("js/cyborg-avatar.js")].join("\n");
+    assert.doesNotMatch(visible, /opaque account|opaque Firebase|opaque user ID|21-second|15-second study group welcome/);
+    assert.doesNotMatch(html, /Help board|Need a little help|Q&amp;A board|Courses table/);
+    assert.doesNotMatch(app, /Help board|Need a little help|label: "Help"|label: "Progress"/);
+    assert.match(html, /Chat Room/);
+    assert.match(app, /label: "Board"/);
+    assert.match(html, /href="privacy.html">Privacy details/);
+    assert.match(html, /id="signin-privacy-note"/);
+    assert.match(html, /id="hub-privacy-note"/);
+    assert.match(html, /data-privacy-copy/);
+    assert.match(platform, /data-privacy-copy/);
+    assert.doesNotMatch(platform, /opaque account id/);
+    assert.match(privacy, /A private account ID from Google Sign-In/);
+    assert.match(app, /label: "Chat Room"/);
   });
 
   it("passes JavaScript syntax checks", () => {
@@ -242,17 +263,17 @@ describe("AI Study Group Firebase frontend", () => {
     const privacy = read("privacy.html");
     const hosting = JSON.parse(read("firebase.json"));
     [
-      "styles.css?v=20261225d",
-      "js/redirect.js?v=20261225d",
-      "js/firebase-init.js?v=20261225d",
-      "js/cyborg-avatar.js?v=20261225d",
-      "js/drawer-swipe.js?v=20261225d",
-      "app.js?v=20261225d"
+      "styles.css?v=20261225e",
+      "js/redirect.js?v=20261225e",
+      "js/firebase-init.js?v=20261225e",
+      "js/cyborg-avatar.js?v=20261225e",
+      "js/drawer-swipe.js?v=20261225e",
+      "app.js?v=20261225e"
     ].forEach((asset) => {
       assert.match(html, new RegExp(asset.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
     });
-    assert.match(privacy, /styles\.css\?v=20261225d/);
-    assert.match(privacy, /js\/redirect\.js\?v=20261225d/);
+    assert.match(privacy, /styles\.css\?v=20261225e/);
+    assert.match(privacy, /js\/redirect\.js\?v=20261225e/);
     const cacheHeaders = hosting.hosting.headers.filter((entry) =>
       (entry.headers || []).some((header) => header.key === "Cache-Control")
     );

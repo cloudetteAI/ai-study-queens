@@ -266,7 +266,7 @@
     if (root.StudyPlatform && typeof root.StudyPlatform.onPaceChange === "function") {
       root.StudyPlatform.onPaceChange();
     }
-    setFeedback(currentPace().label + " is selected. Your plan stays on this device.");
+    setFeedback(currentPace().label + " is selected.");
   }
 
   function emailPlan(rootNode) {
