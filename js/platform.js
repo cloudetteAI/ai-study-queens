@@ -17,9 +17,9 @@
   ];
   var ACCENTS = ["teal", "blue", "amber", "rose", "navy", "violet"];
   var LOCAL_PROFILE_KEY = "studyGroup.localProfile.v1";
-  var SIGNED_OUT_FEED_PROMPT = "Sign in with Google to view & post check-ins and comments";
+  var SIGNED_OUT_FEED_PROMPT = "Sign in with Google to check in and comment";
   var SIGNED_OUT_HELP_PROMPT = "Sign in with Google to use the Chat Room";
-  var SIGNED_OUT_BOARD_PROMPT = "Sign in with Google to see the group progress board and track alongside everyone";
+  var SIGNED_OUT_BOARD_PROMPT = "Sign in with Google to see the group progress board";
   var MODERATOR_EMAIL_HASH = "e9b81c2740219325f6baa6275d6e006da74e3e92408c03c812df5b15fb9d3303";
   var COURSE_TAGS = [
     { id: "general", label: "General" },
@@ -894,7 +894,7 @@
       );
       await loadGroupBoard();
     } catch (err) {
-      setStatus("Could not delete that progress board entry.");
+      setStatus("Could not remove that member from the progress board.");
     }
   }
 
@@ -1102,7 +1102,7 @@
     });
     var dataUrl = helper.exportCompactDataUrl(canvas);
     if (!helper.isCompactPhotoAvatar(dataUrl)) {
-      setProfileFeedback("That photo could not be saved as a compact cyborg avatar. Try another image.");
+      setProfileFeedback("That photo could not be saved. Try another image.");
       return;
     }
     state.profile.avatarId = dataUrl;
@@ -1416,7 +1416,7 @@
         return bar;
       })(),
       el("p", { className: "board-meta", text: member.completedCount + " / " + member.totalCount + " checked off" }),
-      el("div", { className: "board-badges" }, badges.length ? badges : [el("span", { className: "empty-state", text: "No checkoffs yet" })]),
+      el("div", { className: "board-badges" }, badges.length ? badges : [el("span", { className: "empty-state", text: "Nothing checked off yet" })]),
       state.isModerator && state.session && member.uid !== state.session.uid
         ? el("button", {
           type: "button",
@@ -1529,6 +1529,13 @@
     }));
   }
 
+  function setPrivacyCopy(note, message) {
+    if (!note) return;
+    var copy = note.querySelector("[data-privacy-copy]");
+    if (copy) copy.textContent = message;
+    else note.textContent = message;
+  }
+
   function updateSignInCopy() {
     var live = state.firebaseReady;
     var signinCopy = document.getElementById("signin-copy");
@@ -1537,19 +1544,21 @@
     var toolbarHint = document.getElementById("toolbar-signin-hint");
     if (signinCopy) {
       signinCopy.textContent = live
-        ? "Sign in with Google to sync progress across devices. We never create a password here, and we never store your email or legal name."
+        ? "Sign in with Google to save progress across devices. We never store your email or legal name."
         : "Browse the study hub, take the Study Group Practice Pre-Test, and invite a friend without an account.";
     }
-    if (signinNote) {
-      signinNote.textContent = live
-        ? "Browse the current course, the Study Group Practice Pre-Test, syllabus, flashcards, and quizzes without an account. Sign in to save progress, pick a 1–7 character display name and avatar, check in, comment, and use the Chat Room to ask for help."
-        : "Explore the current course, the Study Group Practice Pre-Test, syllabus, flashcards, and quizzes without an account.";
-    }
-    if (hubNote) {
-      hubNote.textContent = live
-        ? "Browse freely. Sign in with Google to save progress, pick a 1–7 character display name and avatar, check in, comment, use the Chat Room to ask for help, and see the group progress board. We store only an opaque account id, display name, avatar, progress, check-ins, comments, Chat Room posts, and a progress summary."
-        : "Browse freely. Course pages stay open without an account. Progress stays on this device until you sign in.";
-    }
+    setPrivacyCopy(
+      signinNote,
+      live
+        ? "You can browse without an account. Sign in to save progress, check in, and use the Chat Room."
+        : "You can browse the course and take the Study Group Practice Pre-Test without an account."
+    );
+    setPrivacyCopy(
+      hubNote,
+      live
+        ? "Sign in with Google to save progress across devices."
+        : "Progress stays on this device until you sign in."
+    );
     if (toolbarHint) {
       toolbarHint.textContent = state.session
         ? ""
@@ -1568,7 +1577,9 @@
     var switcher = document.getElementById("course-switcher");
     if (switcher) {
       while (switcher.firstChild) switcher.removeChild(switcher.firstChild);
-      (root.StudyCatalog.courses || []).forEach(function (course) {
+      var catalogCourses = root.StudyCatalog.courses || [];
+      switcher.hidden = catalogCourses.length < 2;
+      catalogCourses.forEach(function (course) {
         switcher.appendChild(el("button", {
           type: "button",
           className: "course-chip",
@@ -1614,7 +1625,7 @@
     if (checkins) {
       while (checkins.firstChild) checkins.removeChild(checkins.firstChild);
       if (!signedIn) {
-        checkins.appendChild(el("p", { className: "empty-state", text: SIGNED_OUT_FEED_PROMPT }));
+        checkins.appendChild(el("p", { className: "empty-state", text: "Check-ins appear here after you sign in." }));
       } else {
         var list = state.feed.checkins || [];
         if (!list.length) {
@@ -1646,7 +1657,7 @@
     if (comments) {
       while (comments.firstChild) comments.removeChild(comments.firstChild);
       if (!signedIn) {
-        comments.appendChild(el("p", { className: "empty-state", text: SIGNED_OUT_FEED_PROMPT }));
+        comments.appendChild(el("p", { className: "empty-state", text: "Comments appear here after you sign in." }));
       } else {
         var thread = (state.feed.comments || []).filter(function (comment) {
           return state.commentFilter === "all" || sanitizeCourseTag(comment.courseTag) === state.commentFilter;
@@ -1838,11 +1849,11 @@
         identity.appendChild(avatarNode(state.profile, ""));
         identity.appendChild(el("div", {}, [
           el("strong", { text: state.profile.nickname || "Study" }),
-          el("p", { className: "board-meta", text: "Signed in · synced progress" })
+          el("p", { className: "board-meta", text: "Progress is saved" })
         ]));
       } else {
         identity.appendChild(el("div", { className: "guest-progress" }, [
-          el("strong", { text: "Guest · local progress" }),
+          el("strong", { text: "Guest" }),
           el("p", { className: "board-meta", text: "Progress stays on this device until you sign in." })
         ]));
       }
@@ -1884,7 +1895,7 @@
             "aria-label": (course.done ? "Mark incomplete: " : "Mark complete: ") + course.title,
             "data-action": "toggle-course",
             "data-id": course.id,
-            text: "✓"
+            text: course.done ? "✓" : ""
           }),
           el("div", {}, [
             el("strong", { text: "Course " + course.number }),

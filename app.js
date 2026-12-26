@@ -6,11 +6,11 @@
 
   var NAV = [
     { id: "plan", label: "Plan" },
-    { id: "domains", label: "Domains" },
+    { id: "help", label: "Chat Room" },
     { id: "courses", label: "Courses" },
     { id: "quiz", label: "Quiz" },
     { id: "cards", label: "Cards" },
-    { id: "help", label: "Chat Room" },
+    { id: "domains", label: "Domains" },
     { id: "board", label: "Board" },
     { id: "links", label: "Links" }
   ];
@@ -429,8 +429,8 @@
     var pace = root.StudyPace && root.StudyPace.current ? root.StudyPace.current() : null;
     var hoursLabel = pace && pace.hoursLabel ? pace.hoursLabel : "~4 hrs/week";
     if (els.coursesTableNote) {
-      els.coursesTableNote.textContent = "Courses 1–5 of the Google Cloud Generative AI Leader path. Estimated study time follows your " +
-        ((pace && pace.label) || "2-Week Pace") + " (" + hoursLabel + "). Check a course off here and your personal sidebar, weekly plan, and group board stay in sync.";
+      els.coursesTableNote.textContent = "Courses 1–5 of the Google Cloud Generative AI Leader path. Study time follows your " +
+        ((pace && pace.label) || "2-Week Pace") + " (" + hoursLabel + ").";
     }
     clear(els.coursesTableBody);
     data.courses.forEach(function (course) {
@@ -446,7 +446,7 @@
             "aria-label": (done ? "Mark incomplete: " : "Mark complete: ") + course.title,
             "data-action": "toggle-course",
             "data-id": course.id,
-            text: "✓"
+            text: done ? "✓" : ""
           })
         ]),
         el("td", {}, [
@@ -493,23 +493,21 @@
       clear(rootNode);
 
       var start = el("article", { className: "overview-card" }, [
-        el("p", { className: "section-kicker", text: "Google Skills setup" }),
-        el("h3", { text: "Get started on the learning path" }),
-        el("p", { text: "Sign in with a personal Google or Gmail account, enroll in the path or start Course 1. Lessons and videos are free; optional labs may need credits." })
+        el("h3", { text: "Google Skills" }),
+        el("p", { text: "Sign in with a personal Google account, then enroll or start Course 1. Lessons and videos are free; optional labs may need credits." })
       ]);
       start.appendChild(externalLink(data.skills.pathUrl, "Open Google Skills path"));
 
       var cert = el("article", { className: "overview-card" }, [
-        el("p", { className: "section-kicker", text: "Official certification" }),
         el("h3", { text: "Google Cloud Generative AI Leader" }),
-        el("p", { text: "Open the official certification page for exam format, domains, and registration steps." })
+        el("p", { text: "Exam format, domains, and registration are on the official certification page." })
       ]);
       if (overview.certificationUrl) {
         cert.appendChild(externalLink(overview.certificationUrl, "Open official certification page"));
       }
 
       var hoursCard = el("article", { className: "overview-card" }, [
-        el("p", { className: "section-kicker", text: "Estimated study hours" }),
+        el("p", { className: "section-kicker", text: "Study hours" }),
         el("h3", { text: ((data.meta && data.meta.paceId) === "4-week" ? "4-week" : "2-week") + " study plan" }),
         el("div", { className: "hours-badge", text: (hours.totalLabel || "TBA") + " total" }),
         el("p", { text: hours.note || "" })
@@ -534,20 +532,18 @@
         el("p", { className: "section-kicker", text: call.kicker || "Women & Wine" }),
         el("h3", { text: call.title || "Women & Wine" }),
         el("p", { text: call.summary || "One live 1-hour Zoom prep call to review together before booking or sitting the exam." }),
-        el("p", { text: "Zoom #1 is in early January for the 2-week pace. Zoom #2 is at the end of January for the 4-week pace." })
+        el("p", { text: "Zoom #1 is in early January. Zoom #2 is at the end of January." })
       ]);
       if (prepCallReady(call)) {
         zoom.appendChild(el("p", { text: call.date + " · " + call.time + " · " + call.timezone }));
         zoom.appendChild(externalLink(call.zoomUrl, "Join Zoom call"));
       } else {
-        zoom.appendChild(el("p", { className: "tba-note", text: "Date & Zoom link TBA — coming soon" }));
-        zoom.appendChild(el("p", { text: "We will share the exact date, time, timezone, and Zoom link here once set." }));
+        zoom.appendChild(el("p", { className: "tba-note", text: "Date and Zoom link coming soon" }));
       }
 
       var pretest = el("article", { className: "overview-card" }, [
-        el("p", { className: "section-kicker", text: "Start here" }),
         el("h3", { text: "Study Group Practice Pre-Test" }),
-        el("p", { text: "Written for our study group based on Google's official exam domains and scored locally in your browser—not an official Google exam. About 20 minutes as you start Week 1." })
+        el("p", { text: "About 20 minutes. Scored in your browser. Not an official Google exam." })
       ]);
       if (state.pretest.completed) {
         var compare = "Practice pre-test: " + state.pretest.score + " / " + (state.pretest.total || pretestQuestions().length);
@@ -594,7 +590,7 @@
           "aria-label": (done ? "Mark incomplete: " : "Mark complete: ") + lesson.title,
           "data-action": action,
           "data-id": lesson.kind === "course-part" ? lesson.id : lesson.courseId,
-          text: "✓"
+          text: done ? "✓" : ""
         }),
         el("div", {}, [
           el("p", { className: "day-when", text: lesson.kicker + " · " + lesson.duration }),
@@ -618,7 +614,7 @@
           "aria-label": (done ? "Mark incomplete: " : "Mark complete: ") + (call.title || task.title),
           "data-action": "toggle-task",
           "data-id": task.id,
-          text: "✓"
+          text: done ? "✓" : ""
         }),
         el("div", {}, [
           el("p", { className: "day-when", text: (overviewConfig().prepCall && overviewConfig().prepCall.kicker) || "Women & Wine" }),
@@ -631,7 +627,7 @@
       card.appendChild(el("p", { className: "course-meta", text: call.date + " · " + call.time + " · " + call.timezone }));
       card.appendChild(externalLink(call.zoomUrl, "Join Zoom call"));
     } else {
-      card.appendChild(el("p", { className: "tba-note", text: "Date & Zoom link TBA — coming soon" }));
+      card.appendChild(el("p", { className: "tba-note", text: "Date and Zoom link coming soon" }));
     }
     return card;
   }
@@ -647,7 +643,7 @@
           "aria-label": (done ? "Study Group Practice Pre-Test complete: " : "Start Study Group Practice Pre-Test: ") + task.title,
           "data-action": "start-pretest",
           "data-platform": "start-pretest",
-          text: "✓"
+          text: done ? "✓" : ""
         }),
         el("div", {}, [
           el("p", { className: "day-when", text: "Week 1 · 20m" }),
@@ -679,7 +675,7 @@
           "aria-label": (done ? "Mark incomplete: " : "Mark complete: ") + task.title,
           "data-action": "toggle-task",
           "data-id": task.id,
-          text: "✓"
+          text: done ? "✓" : ""
         }),
         el("div", {}, [
           el("h3", { text: task.title }),
@@ -733,7 +729,7 @@
     });
     els.weekPanel.appendChild(lessons);
 
-    els.weekPanel.appendChild(el("h3", { className: "block-title", text: "Day-by-day pacing" }));
+    els.weekPanel.appendChild(el("h3", { className: "block-title", text: "Day by day" }));
     var list = el("div", { className: "stack" });
     week.days.forEach(function (day) {
       var done = state.days[day.id] === true;
@@ -745,7 +741,7 @@
           "aria-label": (done ? "Mark incomplete: " : "Mark complete: ") + day.when + " " + day.title,
           "data-action": "toggle-day",
           "data-id": day.id,
-          text: "✓"
+          text: done ? "✓" : ""
         }),
         el("div", {}, [
           el("p", { className: "day-when", text: day.when }),
@@ -757,7 +753,7 @@
     });
     els.weekPanel.appendChild(list);
     els.weekPanel.appendChild(el("aside", { className: "discussion-prompt" }, [
-      el("strong", { text: week.label + " Study Group Discussion Prompt" }),
+      el("strong", { text: week.label + " discussion prompt" }),
       el("p", { text: week.discussionPrompt })
     ]));
     els.weekPanel.appendChild(el("aside", { className: "security-lens" }, [
@@ -836,7 +832,7 @@
             "aria-label": (done ? "Mark incomplete: " : "Mark complete: ") + course.title,
             "data-action": "toggle-course",
             "data-id": course.id,
-            text: "✓"
+            text: done ? "✓" : ""
           }),
           el("div", { className: "course-num", text: String(course.number) }),
           el("div", {}, [
@@ -906,7 +902,7 @@
     if (ui.retryMode && questions.length === 0) {
       els.quizPanel.appendChild(el("div", { className: "score-box" }, [
         el("strong", { text: "No missed questions" }),
-        el("p", { text: "Every answered item in this filter is correct. Try another domain or restart the quiz." })
+        el("p", { text: "You got every answered question in this set right. Try another domain or restart the quiz." })
       ]));
       els.quizPanel.appendChild(quizActionRow(false));
       return;
@@ -920,8 +916,8 @@
     if (ui.quizIndex >= questions.length) {
       var correct = questions.filter(function (q) { return bag.answers[q.id] === q.answer; }).length;
       var summaryCopy = ui.pretestMode
-        ? "Practice pre-test score saved locally in your browser. Compare it later with the full practice quiz."
-        : "Study-group practice score for this set. Official sample questions live in Resources.";
+        ? "Practice pre-test score saved in your browser. Compare it later with the full practice quiz."
+        : "Study-group practice score for this set. Official sample questions are in Links.";
       if (!ui.pretestMode && state.pretest.completed) {
         summaryCopy = "Later quiz: " + correct + " / " + questions.length + ". Study Group Practice Pre-Test: " + state.pretest.score + " / " + (state.pretest.total || pretestQuestions().length) + ".";
       }

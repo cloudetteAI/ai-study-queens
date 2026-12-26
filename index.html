@@ -7,17 +7,17 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>AI Study Group</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=20261225d">
-  <script src="js/redirect.js?v=20261225d"></script>
-  <script type="module" src="js/firebase-init.js?v=20261225d"></script>
-  <script src="js/catalog.js?v=20261225d" defer></script>
-  <script src="js/course-genai-leader.js?v=20261225d" defer></script>
-  <script src="js/pace.js?v=20261225d" defer></script>
-  <script src="js/cyborg-avatar.js?v=20261225d" defer></script>
-  <script src="js/drawer-swipe.js?v=20261225d" defer></script>
-  <script src="app.js?v=20261225d" defer></script>
-  <script src="js/platform.js?v=20261225d" defer></script>
-  <script src="js/main.js?v=20261225d" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261225e">
+  <script src="js/redirect.js?v=20261225e"></script>
+  <script type="module" src="js/firebase-init.js?v=20261225e"></script>
+  <script src="js/catalog.js?v=20261225e" defer></script>
+  <script src="js/course-genai-leader.js?v=20261225e" defer></script>
+  <script src="js/pace.js?v=20261225e" defer></script>
+  <script src="js/cyborg-avatar.js?v=20261225e" defer></script>
+  <script src="js/drawer-swipe.js?v=20261225e" defer></script>
+  <script src="app.js?v=20261225e" defer></script>
+  <script src="js/platform.js?v=20261225e" defer></script>
+  <script src="js/main.js?v=20261225e" defer></script>
 </head>
 <body class="is-landing">
   <a class="skip-link" id="skip-link" href="#landing-main">Skip to welcome</a>
@@ -40,7 +40,7 @@
     <div class="auth-actions" id="auth-actions"></div>
     <button type="button" class="btn btn-ghost progress-toggle hub-only" data-platform="toggle-progress">My progress</button>
     <button type="button" class="btn btn-ghost invite-toggle hub-only" data-platform="open-invite">Forward invite</button>
-    <button type="button" class="btn btn-primary toolbar-toggle hub-only" data-platform="toggle-toolbar">Study group</button>
+    <button type="button" class="btn btn-primary toolbar-toggle hub-only" data-platform="toggle-toolbar">This week</button>
     <nav class="hub-nav hub-only" id="hub-nav" aria-label="Course sections"></nav>
   </div>
 
@@ -49,46 +49,44 @@
       <p class="eyebrow">Kickoff December 24, 2026</p>
       <h1 id="landing-title">AI Study Group</h1>
       <p class="landing-tagline">Currently studying for: Google Cloud Generative AI Leader</p>
-      <p class="hero-lead" data-pace-lead>We are currently studying for Google Cloud Generative AI Leader together. Choose a 2-week or 4-week pace, start with the Study Group Practice Pre-Test, and join the Women &amp; Wine Zoom that matches your plan.</p>
+      <p class="hero-lead" data-pace-lead>Study Google Cloud Generative AI Leader together. Pick a 2-week or 4-week pace, start with the Study Group Practice Pre-Test, and join the Women &amp; Wine Zoom that matches your plan.</p>
       <div class="landing-hero-actions">
         <button type="button" class="btn btn-primary" data-platform="start-pretest">Take the Practice Pre-Test</button>
         <a class="btn btn-ghost" href="https://www.skills.google/paths/1951" target="_blank" rel="noopener noreferrer">Open Google Skills</a>
-        <button type="button" class="btn btn-ghost" data-platform="open-invite">Forward the invite</button>
+        <button type="button" class="btn btn-ghost" data-platform="open-invite">Forward invite</button>
       </div>
     </div>
 
     <section class="card pace-card" id="pace-panel-landing" data-pace-root aria-labelledby="pace-title">
-      <p class="section-kicker">Choose your pace</p>
       <h2 id="pace-title">2-Week Pace or 4-Week Pace</h2>
-      <p class="section-copy">Pick the rhythm that fits your week. The choice stays on this device and follows you into the study hub.</p>
+      <p class="section-copy">Pick the pace that fits your week. You can change it later.</p>
       <div class="pace-choices" role="group" aria-label="Study pace">
         <button type="button" class="btn btn-ghost pace-choice" data-pace-choice="2-week" aria-pressed="true">2-Week Pace (~4 hrs/week)</button>
         <button type="button" class="btn btn-ghost pace-choice" data-pace-choice="4-week" aria-pressed="false">4-Week Pace (~2 hrs/week)</button>
       </div>
-      <p class="zoom-options">Women &amp; Wine Zoom #1 is in early January for the 2-week pace. Women &amp; Wine Zoom #2 is at the end of January for the 4-week pace. Both options stay listed so nobody feels behind.</p>
+      <p class="zoom-options">Women &amp; Wine Zoom #1 is in early January for the 2-week pace. Women &amp; Wine Zoom #2 is at the end of January for the 4-week pace.</p>
       <div class="plan-export">
-        <label for="pace-email-landing">Email to myself <span class="optional-label">(optional)</span></label>
+        <label for="pace-email-landing">Your email <span class="optional-label">(optional)</span></label>
         <input class="search-field pace-email" id="pace-email-landing" type="email" maxlength="120" placeholder="you@example.com" autocomplete="email" inputmode="email">
         <div class="invite-actions">
           <button type="button" class="btn btn-primary" data-pace-action="email-plan">Email to myself</button>
           <button type="button" class="btn btn-ghost" data-pace-action="copy-plan">Copy plan</button>
-          <button type="button" class="btn btn-ghost" data-pace-action="download-txt">Download Plan (.txt)</button>
-          <button type="button" class="btn btn-ghost" data-pace-action="download-ics">Add to Calendar (.ics)</button>
+          <button type="button" class="btn btn-ghost" data-pace-action="download-txt">Download plan</button>
+          <button type="button" class="btn btn-ghost" data-pace-action="download-ics">Add to calendar</button>
         </div>
         <p class="invite-feedback" data-pace-feedback role="status" aria-live="polite"></p>
       </div>
     </section>
 
     <section class="card start-card" id="landing-main" aria-labelledby="start-title">
-      <p class="section-kicker">Start here</p>
-      <h2 id="start-title">How to get started today</h2>
-      <p class="section-copy">Use a personal Google or Gmail account for Google Skills. You can study on this site without creating an account here.</p>
+      <h2 id="start-title">Get started</h2>
+      <p class="section-copy">Use a personal Google account for Google Skills. You can study here without an account.</p>
       <ol class="start-steps">
-        <li>Open the Google Skills path (formerly Cloud Skills Boost): <a class="ext-link" href="https://www.skills.google/paths/1951" target="_blank" rel="noopener noreferrer">skills.google/paths/1951</a>.</li>
-        <li>Sign in with a personal Google or Gmail account, then enroll in the path or start Course 1.</li>
+        <li>Open the Google Skills path: <a class="ext-link" href="https://www.skills.google/paths/1951" target="_blank" rel="noopener noreferrer">skills.google/paths/1951</a>.</li>
+        <li>Sign in with a personal Google account, then enroll or start Course 1.</li>
         <li>Lessons and videos are free. Optional labs may need credits.</li>
-        <li>Read the official certification page for exam format, domains, and registration.</li>
-        <li>Take the 20-minute Study Group Practice Pre-Test on this site so you can compare your score later. Written for our study group based on Google's official exam domains and scored locally in your browser—not an official Google exam.</li>
+        <li>Read the official certification page for exam format and registration.</li>
+        <li>Take the 20-minute Study Group Practice Pre-Test. It is scored in your browser and is not an official Google exam.</li>
       </ol>
       <div class="landing-hero-actions">
         <a class="btn btn-primary" href="https://cloud.google.com/learn/certification/generative-ai-leader" target="_blank" rel="noopener noreferrer">Official certification page</a>
@@ -99,8 +97,8 @@
 
     <section class="card course-showcase" aria-labelledby="course1-title">
       <p class="section-kicker" data-pace-kicker>2-Week Pace · ~4 hrs/week · Kickoff December 24, 2026</p>
-      <h2 id="course1-title">Currently studying for: Google Cloud Generative AI Leader</h2>
-      <p class="section-copy" data-pace-plan-copy>This 2-week pace covers the Google Skills path quickly, then meets for Women &amp; Wine Zoom #1 in early January. If you want a slower rhythm, switch to the 4-week pace — both Zoom options stay listed so nobody feels behind.</p>
+      <h2 id="course1-title">Study plan</h2>
+      <p class="section-copy" data-pace-plan-copy>This 2-week pace covers the Google Skills path quickly, then meets for Women &amp; Wine Zoom #1 in early January. Switch to the 4-week pace if you want a slower rhythm.</p>
       <div class="plan-grid" id="plan-grid" data-plan-grid></div>
       <div class="course-overview" id="landing-overview" data-course-overview></div>
       <div class="landing-hero-actions">
@@ -111,42 +109,38 @@
 
     <div class="landing-grid">
       <section class="card landing-card" aria-labelledby="invite-title">
-        <p class="section-kicker">Study together</p>
-        <h2 id="invite-title">Forward the invite</h2>
-        <p class="section-copy">Share the AI Study Group with a friend. Email stays on this device and only opens your mail app.</p>
+        <h2 id="invite-title">Forward invite</h2>
+        <p class="section-copy">Share the study group with a friend. Email opens in your mail app.</p>
         <div class="invite-panel" data-invite-root>
           <label for="invite-email">Friend's email <span class="optional-label">(optional)</span></label>
           <input class="search-field invite-email" id="invite-email" type="email" maxlength="120" placeholder="friend@example.com" autocomplete="off" inputmode="email">
           <div class="invite-actions">
-            <button type="button" class="btn btn-primary" data-platform="email-invite">Email Invite</button>
-            <button type="button" class="btn btn-ghost" data-platform="copy-invite-link">Copy Invite Link</button>
-            <button type="button" class="btn btn-ghost" data-platform="copy-invite-message">Copy Invite Message</button>
+            <button type="button" class="btn btn-primary" data-platform="email-invite">Email invite</button>
+            <button type="button" class="btn btn-ghost" data-platform="copy-invite-link">Copy invite link</button>
+            <button type="button" class="btn btn-ghost" data-platform="copy-invite-message">Copy invite message</button>
           </div>
           <p class="invite-feedback" role="status" aria-live="polite"></p>
         </div>
       </section>
 
       <section class="card landing-card help-teaser" aria-labelledby="help-teaser-title">
-        <p class="section-kicker">Study together</p>
         <h2 id="help-teaser-title">Chat Room</h2>
-        <p class="section-copy">Stuck on a Google Skills lesson or an exam domain? Use the Chat Room to ask for help and raise questions to the community. Display names stay at 7 characters so everyone can stay anonymous.</p>
+        <p class="section-copy">Ask a question or help someone else. Display names are 7 characters max.</p>
         <button type="button" class="btn btn-primary" data-platform="open-help">Open the Chat Room</button>
       </section>
 
       <section class="card landing-card" aria-labelledby="board-teaser-title">
-        <p class="section-kicker">Study together</p>
         <h2 id="board-teaser-title">Group Progress Board</h2>
-        <p class="section-copy">See who is checking off the same courses and weeks as you. Signed-in members appear with a short handle, avatar, and progress bar.</p>
+        <p class="section-copy">See how the group is moving through the courses.</p>
         <button type="button" class="btn btn-primary" data-platform="open-board">Open the progress board</button>
       </section>
 
       <section class="card landing-card" aria-labelledby="signin-title">
-        <p class="section-kicker">Welcome in</p>
         <h2 id="signin-title">Sign in</h2>
-        <p class="section-copy" id="signin-copy">Sign in with Google to sync progress across devices. We never create a password here, and we never store your email or legal name.</p>
+        <p class="section-copy" id="signin-copy">Sign in with Google to save progress across devices. We never store your email or legal name.</p>
         <div class="auth-actions landing-auth" id="auth-actions-landing"></div>
         <p class="platform-status" id="landing-status" role="status"></p>
-        <p class="privacy-note" id="signin-privacy-note">Browse the current course, the Study Group Practice Pre-Test, syllabus, flashcards, and quizzes without an account. Sign in to save progress, pick a short display name and avatar, check in, comment, and use the Chat Room to ask for help.</p>
+        <p class="privacy-note" id="signin-privacy-note"><span data-privacy-copy>You can browse without an account. Sign in to save progress, check in, and use the Chat Room.</span> <a href="privacy.html">Privacy details</a></p>
         <button type="button" class="btn btn-primary landing-explore" data-platform="explore-course">Open the study hub</button>
       </section>
     </div>
@@ -155,6 +149,7 @@
   <div class="layout-shell hub-only" id="hub-shell">
     <div class="app-shell">
       <section class="intro-video-card" id="learning-hero-card" aria-labelledby="intro-video-title">
+        <h2 id="intro-video-title">Welcome</h2>
         <div class="intro-video-frame">
           <video
             id="honey-cyborg-intro"
@@ -165,47 +160,37 @@
             preload="metadata"
             width="960"
             height="540"
-            aria-label="Honey cyborg welcome video"
+            aria-label="Study group intro"
           >
-            Your browser does not support the welcome video.
+            Your browser cannot play this video.
           </video>
-        </div>
-        <div class="intro-video-copy">
-          <p class="section-kicker">Welcome</p>
-          <h2 id="intro-video-title">21-second study group welcome</h2>
-          <ul class="intro-video-highlights">
-            <li><strong>Current course:</strong> Google Cloud Generative AI Leader (5 official Google Skills courses)</li>
-            <li><strong>Format:</strong> Self-paced 2-week or 4-week track with progress sync, course discussions &amp; Q&amp;A board</li>
-            <li><strong>Upcoming Zoom calls:</strong> Women &amp; Wine Zoom #1 (early January) &amp; Zoom #2 (late January)</li>
-          </ul>
         </div>
       </section>
 
       <header class="hero">
         <p class="eyebrow" id="hero-kicker" data-pace-kicker>2-Week Pace · ~4 hrs/week · Kickoff December 24, 2026</p>
         <h1>Currently studying for: Google Cloud Generative AI Leader</h1>
-        <p class="hero-lead" data-pace-lead>We are currently studying for Google Cloud Generative AI Leader together. Choose a 2-week or 4-week pace, start with the Study Group Practice Pre-Test, and join the Women &amp; Wine Zoom that matches your plan.</p>
+        <p class="hero-lead" data-pace-lead>Study Google Cloud Generative AI Leader together. Pick a 2-week or 4-week pace, start with the Study Group Practice Pre-Test, and join the Women &amp; Wine Zoom that matches your plan.</p>
         <dl class="fact-grid" id="fact-grid"></dl>
         <div class="callout" id="naming-callout"></div>
       </header>
 
       <section class="card pace-card" id="pace-panel-hub" data-pace-root aria-labelledby="pace-title-hub">
-        <p class="section-kicker">Choose your pace</p>
         <h2 id="pace-title-hub">2-Week Pace or 4-Week Pace</h2>
-        <p class="section-copy">This matches the pace you picked on the welcome page. You can change it here anytime.</p>
+        <p class="section-copy">Change your pace here anytime.</p>
         <div class="pace-choices" role="group" aria-label="Study pace">
           <button type="button" class="btn btn-ghost pace-choice" data-pace-choice="2-week" aria-pressed="true">2-Week Pace (~4 hrs/week)</button>
           <button type="button" class="btn btn-ghost pace-choice" data-pace-choice="4-week" aria-pressed="false">4-Week Pace (~2 hrs/week)</button>
         </div>
-        <p class="zoom-options">Women &amp; Wine Zoom #1 is in early January for the 2-week pace. Women &amp; Wine Zoom #2 is at the end of January for the 4-week pace. Both options stay listed so nobody feels behind.</p>
+        <p class="zoom-options">Women &amp; Wine Zoom #1 is in early January for the 2-week pace. Women &amp; Wine Zoom #2 is at the end of January for the 4-week pace.</p>
         <div class="plan-export">
-          <label for="pace-email-hub">Email to myself <span class="optional-label">(optional)</span></label>
+          <label for="pace-email-hub">Your email <span class="optional-label">(optional)</span></label>
           <input class="search-field pace-email" id="pace-email-hub" type="email" maxlength="120" placeholder="you@example.com" autocomplete="email" inputmode="email">
           <div class="invite-actions">
             <button type="button" class="btn btn-primary" data-pace-action="email-plan">Email to myself</button>
             <button type="button" class="btn btn-ghost" data-pace-action="copy-plan">Copy plan</button>
-            <button type="button" class="btn btn-ghost" data-pace-action="download-txt">Download Plan (.txt)</button>
-            <button type="button" class="btn btn-ghost" data-pace-action="download-ics">Add to Calendar (.ics)</button>
+            <button type="button" class="btn btn-ghost" data-pace-action="download-txt">Download plan</button>
+            <button type="button" class="btn btn-ghost" data-pace-action="download-ics">Add to calendar</button>
           </div>
           <p class="invite-feedback" data-pace-feedback role="status" aria-live="polite"></p>
         </div>
@@ -214,9 +199,8 @@
       <section class="course-overview-panel" aria-labelledby="course-overview-title">
         <div class="section-head">
           <div>
-            <p class="section-kicker">Start here</p>
-            <h2 class="section-title" id="course-overview-title">Currently studying for: Google Cloud Generative AI Leader</h2>
-            <p class="section-copy" data-pace-plan-copy>Start with Google Skills, take the Study Group Practice Pre-Test, then follow the pace you selected. Official certification details and both Women &amp; Wine Zoom options stay on this page.</p>
+            <h2 class="section-title" id="course-overview-title">Study plan</h2>
+            <p class="section-copy" data-pace-plan-copy>This 2-week pace covers the Google Skills path quickly, then meets for Women &amp; Wine Zoom #1 in early January. Switch to the 4-week pace if you want a slower rhythm.</p>
           </div>
         </div>
         <div class="course-overview" id="course-overview" data-course-overview></div>
@@ -225,8 +209,7 @@
       <section class="progress-panel" aria-labelledby="progress-title">
         <div class="progress-head">
           <div>
-            <p class="section-kicker">Live progress</p>
-            <h2 id="progress-title">Overall study progress</h2>
+            <h2 id="progress-title">Your progress</h2>
           </div>
           <div class="progress-meter">
             <svg class="progress-ring" viewBox="0 0 72 72" aria-hidden="true">
@@ -241,13 +224,13 @@
         </div>
         <div class="metric-grid">
           <div class="metric"><span>Courses</span><strong id="metric-courses">0 / 5</strong></div>
-          <div class="metric"><span>Weekly milestones</span><strong id="metric-days">0 / 21</strong></div>
+          <div class="metric"><span>Weekly milestones</span><strong id="metric-days">0</strong></div>
           <div class="metric"><span>Flashcards mastered</span><strong id="metric-cards">0 / 18</strong></div>
           <div class="metric"><span>Quiz score</span><strong id="metric-quiz">Not started</strong></div>
           <div class="metric"><span>Study Group Practice Pre-Test</span><strong id="metric-pretest">Not started</strong></div>
         </div>
         <div class="privacy-row">
-          <p class="privacy-note" id="hub-privacy-note">Browse freely. Sign in with Google to save progress, pick a short display name and avatar, check in, comment, and use the Chat Room to ask for help and raise questions to the community. We store only an opaque account id, display name, avatar, progress, check-ins, comments, and Chat Room posts.</p>
+          <p class="privacy-note" id="hub-privacy-note"><span data-privacy-copy>Sign in with Google to save progress across devices.</span> <a href="privacy.html">Privacy details</a></p>
           <button type="button" class="btn btn-danger" id="reset-btn">Reset my progress</button>
         </div>
       </section>
@@ -255,9 +238,8 @@
       <section class="courses-table-panel card" id="hub-courses-table" aria-labelledby="courses-table-title">
         <div class="section-head">
           <div>
-            <p class="section-kicker">Google Skills path</p>
-            <h2 class="section-title" id="courses-table-title">Courses table</h2>
-            <p class="section-copy" id="courses-table-note">Courses 1–5 of the Google Cloud Generative AI Leader path. Check a course off here and your personal sidebar, weekly plan, and group board stay in sync.</p>
+            <h2 class="section-title" id="courses-table-title">Courses</h2>
+            <p class="section-copy" id="courses-table-note">Courses 1–5 of the Google Cloud Generative AI Leader path.</p>
           </div>
         </div>
         <div class="courses-table-wrap">
@@ -280,9 +262,8 @@
         <section class="section" id="view-plan" data-view="plan">
           <div class="section-head">
             <div>
-              <p class="section-kicker">Google Skills syllabus</p>
-              <h2 class="section-title">Weekly Google Skills curriculum</h2>
-              <p class="section-copy" data-pace-plan-copy>Follow the week-by-week Google Skills plan for your selected pace. Checkmarks sync with the Courses tab.</p>
+              <h2 class="section-title">Weekly plan</h2>
+              <p class="section-copy">Follow the week-by-week Google Skills plan for your pace.</p>
             </div>
           </div>
           <div class="seg" id="week-tabs" role="tablist" aria-label="Study weeks"></div>
@@ -292,9 +273,8 @@
         <section class="section hidden" id="view-domains" data-view="domains">
           <div class="section-head">
             <div>
-              <p class="section-kicker">Exam map</p>
-              <h2 class="section-title">4 exam domains</h2>
-              <p class="section-copy">Weights follow the official exam guide. Open a domain to review every sub-objective.</p>
+              <h2 class="section-title">Exam domains</h2>
+              <p class="section-copy">Open a domain to review the official objectives.</p>
             </div>
           </div>
           <div class="card">
@@ -307,8 +287,7 @@
         <section class="section hidden" id="view-courses" data-view="courses">
           <div class="section-head">
             <div>
-              <p class="section-kicker">Google Skills (formerly Cloud Skills Boost)</p>
-              <h2 class="section-title">5 official courses</h2>
+              <h2 class="section-title">Google Skills courses</h2>
               <p class="section-copy" id="courses-note"></p>
             </div>
           </div>
@@ -318,9 +297,8 @@
         <section class="section hidden" id="view-quiz" data-view="quiz">
           <div class="section-head">
             <div>
-              <p class="section-kicker">Practice</p>
               <h2 class="section-title">Study-group quiz</h2>
-              <p class="section-copy">Original practice questions for this study group. These are not official Google exam questions.</p>
+              <p class="section-copy">Practice questions for this study group. These are not official Google exam questions.</p>
             </div>
           </div>
           <div class="chip-row" id="quiz-filters" role="group" aria-label="Quiz domain filters"></div>
@@ -330,9 +308,8 @@
         <section class="section hidden" id="view-cards" data-view="cards">
           <div class="section-head">
             <div>
-              <p class="section-kicker">Terms</p>
               <h2 class="section-title">Flashcards &amp; glossary</h2>
-              <p class="section-copy">Tap a card to flip it. Mark “Got it” when the term feels solid.</p>
+              <p class="section-copy">Tap a card to flip it. Mark Got it when the term feels solid.</p>
             </div>
           </div>
           <label class="hidden" for="glossary-search">Search glossary</label>
@@ -344,9 +321,8 @@
         <section class="section hidden" id="view-help" data-view="help">
           <div class="section-head">
             <div>
-              <p class="section-kicker">Study group</p>
               <h2 class="section-title">Chat Room</h2>
-              <p class="section-copy">Use the Chat Room to ask for help and raise questions to the community. Tag a course or week if you want, and reply when you can help. Display names are 7 characters max.</p>
+              <p class="section-copy">Ask a question, tag a course or week if you like, and reply when you can help.</p>
             </div>
           </div>
           <div class="card help-board" id="help-board">
@@ -355,7 +331,7 @@
               <label for="help-title">Question title</label>
               <input class="search-field" id="help-title" maxlength="80" placeholder="What are you stuck on?">
               <label for="help-text">Question</label>
-              <textarea class="comment-input" id="help-text" maxlength="2000" placeholder="Share a little more detail"></textarea>
+              <textarea class="comment-input" id="help-text" maxlength="2000" placeholder="Add a few details"></textarea>
               <label for="help-topic">Course or week tag <span class="optional-label">(optional)</span></label>
               <input class="search-field" id="help-topic" maxlength="40" placeholder="Week 1 or Course 2">
               <button type="button" class="btn btn-primary" data-platform="post-question">Post question</button>
@@ -367,13 +343,12 @@
         <section class="section hidden" id="view-board" data-view="board">
           <div class="section-head">
             <div>
-              <p class="section-kicker">Study group</p>
               <h2 class="section-title">Group Progress Board</h2>
-              <p class="section-copy">See each member’s short handle, avatar, checked-off work, and who is at the same stage as you.</p>
+              <p class="section-copy">See each member’s progress and who is at the same stage as you.</p>
             </div>
           </div>
           <div class="card" id="progress-board">
-            <p class="empty-state" id="progress-board-prompt">Sign in with Google to see the group progress board and track alongside everyone</p>
+            <p class="empty-state" id="progress-board-prompt">Sign in with Google to see the group progress board</p>
             <div class="chip-row" id="board-filters" hidden></div>
             <div id="board-same-stage" hidden></div>
             <div id="board-members"></div>
@@ -383,9 +358,8 @@
         <section class="section hidden" id="view-links" data-view="links">
           <div class="section-head">
             <div>
-              <p class="section-kicker">Official sources</p>
               <h2 class="section-title">Resources &amp; links</h2>
-              <p class="section-copy">Use these Google and Pearson pages for the exam guide, registration, and testing rules.</p>
+              <p class="section-copy">Official pages for the exam guide, registration, and testing rules.</p>
             </div>
           </div>
           <div class="stack" id="resource-list"></div>
@@ -398,14 +372,13 @@
       <p class="drawer-swipe-hint">Swipe right to close</p>
       <div class="toolbar-head">
         <div>
-          <p class="section-kicker">Study group</p>
           <h2>This week</h2>
         </div>
         <button type="button" class="btn btn-ghost toolbar-close" data-platform="close-toolbar">Close</button>
       </div>
       <p class="platform-status" id="platform-status" role="status"></p>
       <div class="auth-actions" id="auth-actions-toolbar"></div>
-      <p class="privacy-note" id="toolbar-signin-hint">Sign in with Google to view &amp; post check-ins and comments</p>
+      <p class="privacy-note" id="toolbar-signin-hint">Sign in with Google to check in and comment</p>
 
       <section class="toolbar-block" id="profile-editor" hidden>
         <h3>Study profile</h3>
@@ -439,7 +412,6 @@
     <p class="drawer-swipe-hint">Swipe left to close</p>
     <div class="toolbar-head">
       <div>
-        <p class="section-kicker">You</p>
         <h2>Personal progress</h2>
       </div>
       <button type="button" class="btn btn-ghost progress-close" data-platform="close-progress">Close</button>
@@ -479,14 +451,14 @@
   <div class="dialog-backdrop" id="profile-dialog" hidden>
     <div class="dialog profile-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-dialog-title" aria-describedby="profile-dialog-copy">
       <h2 id="profile-dialog-title">Pick a display name &amp; avatar</h2>
-      <p id="profile-dialog-copy">Choose a short handle of up to 7 characters and a study avatar. Upload a photo to make a Cyborg Avatar in your browser, or pick a preset. We never store your email or legal name.</p>
+      <p id="profile-dialog-copy">Pick a display name of up to 7 characters and an avatar. Upload a photo for a Cyborg Avatar, or choose a preset.</p>
       <label for="profile-nickname">Display name</label>
       <input class="search-field" id="profile-nickname" maxlength="7" autocomplete="nickname" spellcheck="false">
       <p class="nickname-counter" id="nickname-counter">0 / 7</p>
       <p class="privacy-note">Use 1–7 characters. This is how other members will see you.</p>
       <section class="cyborg-studio" id="cyborg-studio" aria-labelledby="cyborg-studio-title">
-        <h3 id="cyborg-studio-title">Cyborg Avatar Studio</h3>
-        <p class="privacy-note">Upload a photo from your camera roll or computer. The cyborg look is created on this device with no extra service.</p>
+        <h3 id="cyborg-studio-title">Cyborg Photo Avatar Studio</h3>
+        <p class="privacy-note">Upload a photo. The cyborg look is made on this device.</p>
         <label class="btn btn-ghost cyborg-upload-label" for="cyborg-photo-input">Upload a photo</label>
         <input class="cyborg-photo-input" id="cyborg-photo-input" type="file" accept="image/*">
         <div class="cyborg-studio-preview" id="cyborg-studio-preview" hidden>
@@ -524,15 +496,15 @@
 
   <div class="dialog-backdrop" id="invite-dialog" hidden>
     <div class="dialog invite-dialog" role="dialog" aria-modal="true" aria-labelledby="invite-dialog-title">
-      <h2 id="invite-dialog-title">Forward the invite</h2>
-      <p>Share the AI Study Group with a friend. Email stays on this device and only opens your mail app.</p>
+      <h2 id="invite-dialog-title">Forward invite</h2>
+      <p>Share the study group with a friend. Email opens in your mail app.</p>
       <div class="invite-panel" data-invite-root>
         <label for="invite-email-dialog">Friend's email <span class="optional-label">(optional)</span></label>
         <input class="search-field invite-email" id="invite-email-dialog" type="email" maxlength="120" placeholder="friend@example.com" autocomplete="off" inputmode="email">
         <div class="invite-actions">
-          <button type="button" class="btn btn-primary" data-platform="email-invite">Email Invite</button>
-          <button type="button" class="btn btn-ghost" data-platform="copy-invite-link">Copy Invite Link</button>
-          <button type="button" class="btn btn-ghost" data-platform="copy-invite-message">Copy Invite Message</button>
+          <button type="button" class="btn btn-primary" data-platform="email-invite">Email invite</button>
+          <button type="button" class="btn btn-ghost" data-platform="copy-invite-link">Copy invite link</button>
+          <button type="button" class="btn btn-ghost" data-platform="copy-invite-message">Copy invite message</button>
         </div>
         <p class="invite-feedback" role="status" aria-live="polite"></p>
       </div>

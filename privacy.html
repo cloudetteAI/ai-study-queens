@@ -7,8 +7,8 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Privacy · AI Study Group</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=20261225d">
-  <script src="js/redirect.js?v=20261225d"></script>
+  <link rel="stylesheet" href="styles.css?v=20261225e">
+  <script src="js/redirect.js?v=20261225e"></script>
 </head>
 <body class="privacy-page">
   <a class="skip-link" href="#privacy-main">Skip to privacy details</a>
@@ -32,34 +32,33 @@
   <main class="privacy-shell" id="privacy-main">
     <header class="landing-hero">
       <p class="eyebrow">Privacy</p>
-      <h1>How the AI Study Group handles sign-in</h1>
-      <p class="landing-tagline">study together</p>
-      <p class="hero-lead">The AI Study Group uses Google Sign-In through Firebase Authentication only. There is no custom password login on this site, and there is no anonymous account.</p>
+      <h1>How sign-in works</h1>
+      <p class="hero-lead">Sign in with Google. This site does not create a password, and there is no anonymous account.</p>
     </header>
 
     <section class="card privacy-card">
       <h2>What we do not store</h2>
-      <p>Google Sign-In stays with Google and Firebase Authentication. The study database does not store emails, passwords, legal names, phone numbers, or Google profile photos. We do not keep your email address or legal name in Cloud Firestore. If you upload a photo for a Cyborg Avatar, only the compact transformed image is saved with your study profile.</p>
+      <p>Google handles sign-in. We do not store your email, password, legal name, phone number, or Google profile photo. If you upload a photo for a Cyborg Avatar, only the finished avatar image is saved with your study profile.</p>
     </section>
 
     <section class="card privacy-card">
       <h2>What we do store</h2>
-      <p>After you sign in, Cloud Firestore keeps only the study-group records needed to run the course:</p>
+      <p>After you sign in, we keep only the study-group records needed to run the course:</p>
       <ul class="privacy-list">
-        <li>The opaque Firebase user ID</li>
+        <li>A private account ID from Google Sign-In</li>
         <li>The short display name you choose, up to 7 characters</li>
-        <li>Your study avatar and accent color, including an optional photo you upload and transform into a Cyborg Avatar in your browser</li>
+        <li>Your study avatar and accent color, including an optional photo you turn into a Cyborg Avatar in your browser</li>
         <li>Course progress</li>
         <li>Weekly check-ins</li>
         <li>Comments, optional course tags, likes, and replies</li>
         <li>Chat Room questions and replies</li>
-        <li>A group progress summary with your short display name, avatar, pace, and completed course or task IDs</li>
+        <li>A group progress summary with your display name, avatar, pace, and completed work</li>
       </ul>
     </section>
 
     <section class="card privacy-card">
       <h2>Browsing without an account</h2>
-      <p>You can read the course, pick a pace, and take the Study Group Practice Pre-Test without signing in. Progress saved only in your browser stays on that device unless you sign in. After Google Sign-In, local progress is merged with your Cloud Firestore study records under your opaque user ID. Weekly check-ins, comments, the Chat Room, and the group progress board stay hidden until you sign in.</p>
+      <p>You can read the course, pick a pace, and take the Study Group Practice Pre-Test without signing in. Progress saved only in your browser stays on that device unless you sign in. After you sign in, that local progress is saved with your study profile. Weekly check-ins, comments, the Chat Room, and the group progress board stay hidden until you sign in.</p>
       <p><a class="ext-link" href="index.html">Back to the AI Study Group</a></p>
     </section>
   </main>
