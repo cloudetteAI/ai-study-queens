@@ -17,6 +17,8 @@
   ];
   var ACCENTS = ["teal", "blue", "amber", "rose", "navy", "violet"];
   var LOCAL_PROFILE_KEY = "studyGroup.localProfile.v1";
+  var PACE_KEY = "studyGroup.pace.v1";
+  var LOCAL_PROGRESS_PREFIX = "studyGroup.localProgress.";
   var SIGNED_OUT_FEED_PROMPT = "Sign in with Google to check in and comment";
   var SIGNED_OUT_HELP_PROMPT = "Sign in with Google to use the Chat Room";
   var SIGNED_OUT_BOARD_PROMPT = "Sign in with Google to see the group progress board";
@@ -29,6 +31,8 @@
     { id: "course-4", label: "Course 4" },
     { id: "course-5", label: "Course 5" }
   ];
+
+  var explicitSignOut = false;
 
   var state = {
     config: null,
@@ -190,6 +194,10 @@
 
   function sanitizeAccent(value) {
     return ACCENTS.indexOf(value) >= 0 ? value : "teal";
+  }
+
+  function sanitizePace(value) {
+    return value === "4-week" || value === "2-week" ? value : null;
   }
 
   function profileFromStore(data) {
@@ -406,6 +414,68 @@
     writeJson(LOCAL_PROFILE_KEY, state.profile);
   }
 
+  function currentPaceId() {
+    if (root.StudyPace && typeof root.StudyPace.read === "function") {
+      return sanitizePace(root.StudyPace.read()) || "2-week";
+    }
+    try {
+      var saved = localStorage.getItem(PACE_KEY);
+      if (saved === "4-week" || saved === "2-week") return saved;
+    } catch (err) {}
+    return "2-week";
+  }
+
+  function restorePace(paceId) {
+    var pace = sanitizePace(paceId);
+    if (!pace) return;
+    if (root.StudyPace && typeof root.StudyPace.restore === "function") {
+      root.StudyPace.restore(pace);
+      return;
+    }
+    try { localStorage.setItem(PACE_KEY, pace); } catch (err) {}
+  }
+
+  function localStorageKeyList() {
+    var keys = [];
+    try {
+      for (var i = 0; i < localStorage.length; i += 1) {
+        keys.push(localStorage.key(i));
+      }
+    } catch (err) {}
+    return keys;
+  }
+
+  function clearSignedInLocalState() {
+    var keysToRemove = {};
+    keysToRemove[LOCAL_PROFILE_KEY] = true;
+    keysToRemove[PACE_KEY] = true;
+    keysToRemove["studyGroup.genaiLeader.v1"] = true;
+    ((root.StudyCatalog && root.StudyCatalog.courses) || []).forEach(function (course) {
+      if (!course || !course.id) return;
+      keysToRemove[LOCAL_PROGRESS_PREFIX + course.id] = true;
+      keysToRemove[courseStorageKey(course.id)] = true;
+    });
+    localStorageKeyList().forEach(function (key) {
+      if (key && key.indexOf(LOCAL_PROGRESS_PREFIX) === 0) keysToRemove[key] = true;
+    });
+    Object.keys(keysToRemove).forEach(function (key) {
+      try { localStorage.removeItem(key); } catch (err) {}
+    });
+    state.progressByCourse = {};
+    state.profile = defaultProfile();
+    state.profileComplete = false;
+    if (root.StudyPace && typeof root.StudyPace.reset === "function") {
+      root.StudyPace.reset();
+    } else {
+      try { localStorage.removeItem(PACE_KEY); } catch (err) {}
+    }
+    if (root.CourseApp && typeof root.CourseApp.resetLocal === "function") {
+      root.CourseApp.resetLocal();
+    } else if (root.CourseApp && typeof root.CourseApp.applyProgress === "function") {
+      root.CourseApp.applyProgress(emptyProgress());
+    }
+  }
+
   async function writeUserDoc(progressByCourse) {
     var fb = firebase();
     var ref = userDocRef();
@@ -419,6 +489,7 @@
       nickname: sanitizeNickname(state.profile.nickname),
       avatar: sanitizeAvatar(state.profile.avatarId),
       accentColor: sanitizeAccent(state.profile.accentColor),
+      pace: currentPaceId(),
       progress: progress,
       updatedAt: fb.firestoreMod.serverTimestamp()
     });
@@ -446,6 +517,9 @@
     state.profileComplete = Boolean(remote && nicknameIsValid(remote.nickname) && remote.avatar);
     state.profile = remote ? profileFromStore(remote) : localProfile;
     persistLocalProfile();
+    if (remote && sanitizePace(remote.pace)) {
+      restorePace(remote.pace);
+    }
 
     var remoteProgress = {};
     if (remote && remote.progress && typeof remote.progress === "object") {
@@ -529,14 +603,19 @@
   }
 
   async function signOut() {
+    explicitSignOut = true;
     var fb = firebase();
     if (fb) {
       try { await fb.authMod.signOut(fb.auth); } catch (err) {}
     }
+    clearSignedInLocalState();
     clearSession();
+    explicitSignOut = false;
     renderChrome();
     renderToolbar();
     renderProgressSidebar();
+    renderHelpBoard();
+    renderGroupBoard();
     await loadFeed();
   }
 
@@ -913,14 +992,6 @@
   function courseData() {
     var course = root.StudyCatalog && root.StudyCatalog.get(state.courseId);
     return (course && course.data) || root.COURSE_DATA || {};
-  }
-
-  function currentPaceId() {
-    try {
-      var saved = localStorage.getItem("studyGroup.pace.v1");
-      if (saved === "4-week" || saved === "2-week") return saved;
-    } catch (err) {}
-    return "2-week";
   }
 
   function labelForId(id) {
@@ -2227,8 +2298,10 @@
         fb.authMod.onAuthStateChanged(fb.auth, function (user) {
           var work = Promise.resolve();
           if (user) {
+            explicitSignOut = false;
             work = syncSignedInUser(user);
           } else {
+            if (explicitSignOut) clearSignedInLocalState();
             clearSession();
           }
           work.finally(function () {
@@ -2319,7 +2392,9 @@
       renderToolbar();
       renderProgressSidebar();
       loadFeed();
-      if (state.session && state.profileComplete) writeBoardDoc().catch(function () {});
+      if (state.session && state.profileComplete) {
+        writeUserDoc(state.progressByCourse).catch(function () {});
+      }
     },
     onProgressChange: function () {
       renderProgressSidebar();

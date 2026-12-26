@@ -1340,6 +1340,23 @@
     state = loadState();
   }
 
+  function resetLocal() {
+    state = emptyState();
+    ui.quizIndex = 0;
+    ui.quizLocked = false;
+    ui.quizChoice = null;
+    ui.retryMode = false;
+    ui.cardIndex = 0;
+    ui.cardFlipped = false;
+    ui.pretestMode = false;
+    try {
+      if (data && data.meta && data.meta.storageKey) {
+        localStorage.removeItem(data.meta.storageKey);
+      }
+    } catch (err) {}
+    if (started) renderAll();
+  }
+
   function start(course, progress) {
     if (course && course.data) data = course.data;
     if (!data) return;
@@ -1376,6 +1393,7 @@
       applyLoadedState(progress);
       if (started) renderAll();
     },
+    resetLocal: resetLocal,
     setWeek: function (weekId) {
       ui.weekId = weekId;
       if (started) renderWeeks();

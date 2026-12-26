@@ -56,6 +56,10 @@ describe("AI Study Group Firebase frontend", () => {
     assert.match(rules, /data:image\/jpeg;base64/);
     assert.match(rules, /data:image\/png;base64/);
     assert.match(rules, /validPresetAvatar\(value\) \|\| validPhotoAvatar\(value\)/);
+    assert.match(rules, /function validPace\(value\)/);
+    assert.match(rules, /value in \['2-week', '4-week'\]/);
+    assert.match(rules, /validOptionalPace\(\)/);
+    assert.match(rules, /hasOnly\(\['nickname', 'avatar', 'accentColor', 'progress', 'pace', 'updatedAt'\]\)/);
     assert.match(rules, /icie\.aerameli@gmail\.com/);
   });
 
@@ -263,17 +267,17 @@ describe("AI Study Group Firebase frontend", () => {
     const privacy = read("privacy.html");
     const hosting = JSON.parse(read("firebase.json"));
     [
-      "styles.css?v=20261225e",
-      "js/redirect.js?v=20261225e",
-      "js/firebase-init.js?v=20261225e",
-      "js/cyborg-avatar.js?v=20261225e",
-      "js/drawer-swipe.js?v=20261225e",
-      "app.js?v=20261225e"
+      "styles.css?v=20261226a",
+      "js/redirect.js?v=20261226a",
+      "js/firebase-init.js?v=20261226a",
+      "js/cyborg-avatar.js?v=20261226a",
+      "js/drawer-swipe.js?v=20261226a",
+      "app.js?v=20261226a"
     ].forEach((asset) => {
       assert.match(html, new RegExp(asset.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
     });
-    assert.match(privacy, /styles\.css\?v=20261225e/);
-    assert.match(privacy, /js\/redirect\.js\?v=20261225e/);
+    assert.match(privacy, /styles\.css\?v=20261226a/);
+    assert.match(privacy, /js\/redirect\.js\?v=20261226a/);
     const cacheHeaders = hosting.hosting.headers.filter((entry) =>
       (entry.headers || []).some((header) => header.key === "Cache-Control")
     );
