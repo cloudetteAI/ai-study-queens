@@ -7,16 +7,17 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>AI Study Group</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
-  <script src="js/redirect.js"></script>
-  <script type="module" src="js/firebase-init.js"></script>
-  <script src="js/catalog.js" defer></script>
-  <script src="js/course-genai-leader.js" defer></script>
-  <script src="js/pace.js" defer></script>
-  <script src="js/cyborg-avatar.js" defer></script>
-  <script src="app.js" defer></script>
-  <script src="js/platform.js" defer></script>
-  <script src="js/main.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261225d">
+  <script src="js/redirect.js?v=20261225d"></script>
+  <script type="module" src="js/firebase-init.js?v=20261225d"></script>
+  <script src="js/catalog.js?v=20261225d" defer></script>
+  <script src="js/course-genai-leader.js?v=20261225d" defer></script>
+  <script src="js/pace.js?v=20261225d" defer></script>
+  <script src="js/cyborg-avatar.js?v=20261225d" defer></script>
+  <script src="js/drawer-swipe.js?v=20261225d" defer></script>
+  <script src="app.js?v=20261225d" defer></script>
+  <script src="js/platform.js?v=20261225d" defer></script>
+  <script src="js/main.js?v=20261225d" defer></script>
 </head>
 <body class="is-landing">
   <a class="skip-link" id="skip-link" href="#landing-main">Skip to welcome</a>
@@ -40,6 +41,7 @@
     <button type="button" class="btn btn-ghost progress-toggle hub-only" data-platform="toggle-progress">My progress</button>
     <button type="button" class="btn btn-ghost invite-toggle hub-only" data-platform="open-invite">Forward invite</button>
     <button type="button" class="btn btn-primary toolbar-toggle hub-only" data-platform="toggle-toolbar">Study group</button>
+    <nav class="hub-nav hub-only" id="hub-nav" aria-label="Course sections"></nav>
   </div>
 
   <section class="landing-view" id="landing-view" aria-labelledby="landing-title">
@@ -126,9 +128,9 @@
 
       <section class="card landing-card help-teaser" aria-labelledby="help-teaser-title">
         <p class="section-kicker">Study together</p>
-        <h2 id="help-teaser-title">Need a little help</h2>
-        <p class="section-copy">Stuck on a Google Skills lesson or an exam domain? Signed-in members can ask a short question and help each other out. Display names stay at 7 characters so everyone can stay anonymous.</p>
-        <button type="button" class="btn btn-primary" data-platform="open-help">Open the help board</button>
+        <h2 id="help-teaser-title">Chat Room</h2>
+        <p class="section-copy">Stuck on a Google Skills lesson or an exam domain? Use the Chat Room to ask for help and raise questions to the community. Display names stay at 7 characters so everyone can stay anonymous.</p>
+        <button type="button" class="btn btn-primary" data-platform="open-help">Open the Chat Room</button>
       </section>
 
       <section class="card landing-card" aria-labelledby="board-teaser-title">
@@ -144,7 +146,7 @@
         <p class="section-copy" id="signin-copy">Sign in with Google to sync progress across devices. We never create a password here, and we never store your email or legal name.</p>
         <div class="auth-actions landing-auth" id="auth-actions-landing"></div>
         <p class="platform-status" id="landing-status" role="status"></p>
-        <p class="privacy-note" id="signin-privacy-note">Browse the current course, the Study Group Practice Pre-Test, syllabus, flashcards, and quizzes without an account. Sign in to save progress, pick a short display name and avatar, check in, comment, and use the Need a little help board.</p>
+        <p class="privacy-note" id="signin-privacy-note">Browse the current course, the Study Group Practice Pre-Test, syllabus, flashcards, and quizzes without an account. Sign in to save progress, pick a short display name and avatar, check in, comment, and use the Chat Room to ask for help.</p>
         <button type="button" class="btn btn-primary landing-explore" data-platform="explore-course">Open the study hub</button>
       </section>
     </div>
@@ -152,7 +154,7 @@
 
   <div class="layout-shell hub-only" id="hub-shell">
     <div class="app-shell">
-      <section class="learning-hero-card intro-video-card" id="learning-hero-card" aria-labelledby="intro-video-title">
+      <section class="intro-video-card" id="learning-hero-card" aria-labelledby="intro-video-title">
         <div class="intro-video-frame">
           <video
             id="honey-cyborg-intro"
@@ -245,7 +247,7 @@
           <div class="metric"><span>Study Group Practice Pre-Test</span><strong id="metric-pretest">Not started</strong></div>
         </div>
         <div class="privacy-row">
-          <p class="privacy-note" id="hub-privacy-note">Browse freely. Sign in with Google to save progress, pick a short display name and avatar, check in, comment, and use the Need a little help board. We store only an opaque account id, display name, avatar, progress, check-ins, comments, and help-board posts.</p>
+          <p class="privacy-note" id="hub-privacy-note">Browse freely. Sign in with Google to save progress, pick a short display name and avatar, check in, comment, and use the Chat Room to ask for help and raise questions to the community. We store only an opaque account id, display name, avatar, progress, check-ins, comments, and Chat Room posts.</p>
           <button type="button" class="btn btn-danger" id="reset-btn">Reset my progress</button>
         </div>
       </section>
@@ -273,8 +275,6 @@
           </table>
         </div>
       </section>
-
-      <nav class="desktop-nav" id="desktop-nav" aria-label="Course sections"></nav>
 
       <main id="main">
         <section class="section" id="view-plan" data-view="plan">
@@ -345,12 +345,12 @@
           <div class="section-head">
             <div>
               <p class="section-kicker">Study group</p>
-              <h2 class="section-title">Need a little help</h2>
-              <p class="section-copy">Ask a short question, tag a course or week if you want, and reply when you can help. Display names are 7 characters max.</p>
+              <h2 class="section-title">Chat Room</h2>
+              <p class="section-copy">Use the Chat Room to ask for help and raise questions to the community. Tag a course or week if you want, and reply when you can help. Display names are 7 characters max.</p>
             </div>
           </div>
           <div class="card help-board" id="help-board">
-            <p class="empty-state" id="help-board-prompt">Sign in with Google to ask a question or help out</p>
+            <p class="empty-state" id="help-board-prompt">Sign in with Google to use the Chat Room</p>
             <div id="help-composer" hidden>
               <label for="help-title">Question title</label>
               <input class="search-field" id="help-title" maxlength="80" placeholder="What are you stuck on?">
@@ -394,6 +394,8 @@
     </div>
 
     <aside class="study-toolbar" id="study-toolbar" aria-label="Study group toolbar">
+      <div class="drawer-handle drawer-handle-right" aria-hidden="true"></div>
+      <p class="drawer-swipe-hint">Swipe right to close</p>
       <div class="toolbar-head">
         <div>
           <p class="section-kicker">Study group</p>
@@ -433,6 +435,8 @@
   </div>
 
   <aside class="progress-sidebar hub-only" id="progress-sidebar" aria-label="Personal progress">
+    <div class="drawer-handle drawer-handle-left" aria-hidden="true"></div>
+    <p class="drawer-swipe-hint">Swipe left to close</p>
     <div class="toolbar-head">
       <div>
         <p class="section-kicker">You</p>
@@ -466,8 +470,6 @@
 
   <div class="toolbar-backdrop hub-only" id="toolbar-backdrop" data-platform="close-toolbar" hidden></div>
   <div class="progress-backdrop hub-only" id="progress-backdrop" data-platform="close-progress" hidden></div>
-
-  <nav class="bottom-nav hub-only" id="bottom-nav" aria-label="Course sections"></nav>
 
   <footer class="site-footer">
     <p>AI Study Group · study together</p>

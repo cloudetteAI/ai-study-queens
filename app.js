@@ -10,7 +10,7 @@
     { id: "courses", label: "Courses" },
     { id: "quiz", label: "Quiz" },
     { id: "cards", label: "Cards" },
-    { id: "help", label: "Help" },
+    { id: "help", label: "Chat Room" },
     { id: "board", label: "Board" },
     { id: "links", label: "Links" }
   ];
@@ -35,8 +35,7 @@
     metricCards: document.getElementById("metric-cards"),
     metricQuiz: document.getElementById("metric-quiz"),
     metricPretest: document.getElementById("metric-pretest"),
-    desktopNav: document.getElementById("desktop-nav"),
-    bottomNav: document.getElementById("bottom-nav"),
+    hubNav: document.getElementById("hub-nav"),
     weekTabs: document.getElementById("week-tabs"),
     weekPanel: document.getElementById("week-panel"),
     weightChart: document.getElementById("weight-chart"),
@@ -318,21 +317,47 @@
     els.naming.appendChild(el("span", { text: data.exam.namingCallout }));
   }
 
+  function stickyHeaderOffset() {
+    var header = document.querySelector(".platform-top");
+    if (!header) return 12;
+    return Math.ceil(header.getBoundingClientRect().height) + 12;
+  }
+
+  function syncStickyHeaderOffset() {
+    document.documentElement.style.setProperty("--sticky-header-h", stickyHeaderOffset() - 12 + "px");
+  }
+
+  function scrollSectionIntoView(section) {
+    syncStickyHeaderOffset();
+    var top = section.getBoundingClientRect().top + window.scrollY - stickyHeaderOffset();
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  }
+
   function renderNav() {
-    [els.desktopNav, els.bottomNav].forEach(function (nav) {
-      clear(nav);
-      NAV.forEach(function (item) {
-        var btn = el("button", {
-          type: "button",
-          className: nav === els.desktopNav ? "btn btn-ghost nav-btn" : "nav-btn",
-          "data-action": "view",
-          "data-view": item.id,
-          text: item.label
-        });
-        if (ui.view === item.id) btn.setAttribute("aria-current", "page");
-        nav.appendChild(btn);
+    var nav = els.hubNav;
+    if (!nav) return;
+    clear(nav);
+    NAV.forEach(function (item) {
+      var btn = el("button", {
+        type: "button",
+        className: "nav-btn",
+        "data-action": "view",
+        "data-view": item.id,
+        text: item.label
       });
+      if (ui.view === item.id) btn.setAttribute("aria-current", "page");
+      nav.appendChild(btn);
     });
+    var current = nav.querySelector("[aria-current='page']");
+    if (current) {
+      var nextLeft = current.offsetLeft - 12;
+      if (typeof nav.scrollTo === "function") {
+        nav.scrollTo({ left: Math.max(0, nextLeft), behavior: "smooth" });
+      } else {
+        nav.scrollLeft = Math.max(0, nextLeft);
+      }
+    }
+    syncStickyHeaderOffset();
   }
 
   function showView(view, shouldScroll) {
@@ -347,7 +372,7 @@
     }
     if (shouldScroll) {
       var active = document.getElementById("view-" + view);
-      if (active) active.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (active) scrollSectionIntoView(active);
     }
   }
 
@@ -1335,6 +1360,10 @@
       document.addEventListener("keydown", function (event) {
         if (event.key === "Escape" && !els.resetDialog.hidden) closeReset();
       });
+      window.addEventListener("resize", syncStickyHeaderOffset);
+      if (root.DrawerSwipe && typeof root.DrawerSwipe.bindHubDrawers === "function") {
+        root.DrawerSwipe.bindHubDrawers();
+      }
       started = true;
     }
     ui.weekId = data.weeks[0].id;
