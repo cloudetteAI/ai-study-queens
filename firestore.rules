@@ -10,6 +10,7 @@ service cloud.firestore {
     //   avatar: string (preset study avatar id or compact data:image avatar)
     //   accentColor: string
     //   progress: map of course progress
+    //   pace: optional "2-week" | "4-week"
     //   updatedAt: timestamp
     //   NEVER email, legal name, or other IdP profile fields
     //
@@ -96,6 +97,15 @@ service cloud.firestore {
       return value is string && value in ['teal', 'blue', 'amber', 'rose', 'navy', 'violet'];
     }
 
+    function validPace(value) {
+      return value is string && value in ['2-week', '4-week'];
+    }
+
+    function validOptionalPace() {
+      return !('pace' in request.resource.data)
+        || validPace(request.resource.data.pace);
+    }
+
     function validNote(value) {
       return value is string && value.size() <= 1000;
     }
@@ -131,11 +141,12 @@ service cloud.firestore {
 
     function isValidUser() {
       return noPrivateIdentity()
-        && request.resource.data.keys().hasOnly(['nickname', 'avatar', 'accentColor', 'progress', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['nickname', 'avatar', 'accentColor', 'progress', 'pace', 'updatedAt'])
         && request.resource.data.keys().hasAll(['nickname', 'avatar', 'accentColor', 'progress', 'updatedAt'])
         && validNickname(request.resource.data.nickname)
         && validAvatar(request.resource.data.avatar)
         && validAccent(request.resource.data.accentColor)
+        && validOptionalPace()
         && request.resource.data.progress is map
         && request.resource.data.progress.size() <= 12
         && request.resource.data.updatedAt is timestamp;
@@ -336,8 +347,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasAll(['uid', 'nickname', 'avatar', 'accentColor', 'pace', 'completedIds', 'completedCount', 'totalCount', 'currentStage', 'currentCourse', 'updatedAt'])
         && validAvatar(request.resource.data.avatar)
         && validAccent(request.resource.data.accentColor)
-        && request.resource.data.pace is string
-        && request.resource.data.pace.size() <= 16
+        && validPace(request.resource.data.pace)
         && request.resource.data.completedIds is list
         && request.resource.data.completedIds.size() <= 80
         && request.resource.data.completedCount is int

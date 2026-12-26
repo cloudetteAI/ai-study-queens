@@ -255,18 +255,34 @@
     renderPlanCards();
   }
 
-  function selectPace(paceId) {
-    if (paceId !== "2-week" && paceId !== "4-week") return;
-    writePace(paceId);
-    applyPace(paceId);
+  function refreshPaceUi() {
+    applyPace(readPace());
     syncCopy();
     if (root.CourseApp && typeof root.CourseApp.applyPace === "function") {
       root.CourseApp.applyPace();
     }
-    if (root.StudyPlatform && typeof root.StudyPlatform.onPaceChange === "function") {
+  }
+
+  function selectPace(paceId, options) {
+    if (paceId !== "2-week" && paceId !== "4-week") return;
+    writePace(paceId);
+    refreshPaceUi();
+    if (!(options && options.persist === false) && root.StudyPlatform && typeof root.StudyPlatform.onPaceChange === "function") {
       root.StudyPlatform.onPaceChange();
     }
-    setFeedback(currentPace().label + " is selected.");
+    if (!(options && options.quiet)) {
+      setFeedback(currentPace().label + " is selected.");
+    }
+  }
+
+  function restorePace(paceId) {
+    selectPace(paceId, { persist: false, quiet: true });
+  }
+
+  function resetPace() {
+    try { localStorage.removeItem(PACE_KEY); } catch (err) {}
+    refreshPaceUi();
+    setFeedback("");
   }
 
   function emailPlan(rootNode) {
@@ -332,6 +348,9 @@
     boot: boot,
     current: currentPace,
     apply: function () { return applyPace(readPace()); },
+    restore: restorePace,
+    reset: resetPace,
+    read: readPace,
     planText: planText,
     pretestNote: PRETEST_NOTE
   };
